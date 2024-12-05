@@ -5,6 +5,13 @@
 
 static FILE* fixed_length_records_file;
 
+// Fixed length record:
+// ID: 4 bytes
+// name: 15 bytes
+// score: 1 byte
+// year: 1 byte
+// month: 1 byte
+// day: 1 byte
 struct _fixed_length_record {
     uint16_t id;
     char name[MAX_NAME_LENGTH];
@@ -15,6 +22,13 @@ struct _fixed_length_record {
 };
 typedef struct _fixed_length_record fixed_record;
 
+// Fixed length record:
+// ID: 4 bytes
+// name: variable length
+// score: 1 byte
+// year: 1 byte
+// month: 1 byte
+// day: 1 byte
 struct _variable_length_record {
     uint16_t id;
     char* name;
