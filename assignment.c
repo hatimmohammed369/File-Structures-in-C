@@ -3,6 +3,8 @@
 
 #define MAX_NAME_LENGTH 15
 
+static FILE* fixed_length_records_file;
+
 struct _fixed_length_record {
     uint16_t id;
     char name[MAX_NAME_LENGTH];
@@ -25,6 +27,8 @@ struct _variable_length_record {
 typedef struct _record variable_record;
 
 int main() {
+    fixed_length_records_file = fopen("./DATA_FIXED_LENGTH", "wr");
+
     while (1) {
         printf("Choose your file structure:\n");
         printf("1 - Fixed length records file\n");
