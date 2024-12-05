@@ -13,7 +13,7 @@ struct _fixed_length_record {
     uint8_t month;
     uint8_t day;
 };
-typedef struct _record fixed_record;
+typedef struct _fixed_length_record fixed_record;
 
 struct _variable_length_record {
     uint16_t id;
@@ -24,7 +24,9 @@ struct _variable_length_record {
     uint8_t month;
     uint8_t day;
 };
-typedef struct _record variable_record;
+typedef struct _variable_length_record variable_record;
+
+int add_fixed_length_record();
 
 int main() {
     fixed_length_records_file = fopen("./DATA_FIXED_LENGTH", "wr");
