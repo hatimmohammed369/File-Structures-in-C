@@ -1,6 +1,28 @@
+#include <stdint.h>
 #include <stdio.h>
 
 #define MAX_NAME_LENGTH 15
+
+struct _fixed_length_record {
+    uint16_t id;
+    char name[MAX_NAME_LENGTH];
+    uint8_t score;
+    uint8_t year;
+    uint8_t month;
+    uint8_t day;
+};
+typedef struct _record fixed_record;
+
+struct _variable_length_record {
+    uint16_t id;
+    char* name;
+    uint8_t name_length;
+    uint8_t score;
+    uint8_t year;
+    uint8_t month;
+    uint8_t day;
+};
+typedef struct _record variable_record;
 
 int main() {
     while (1) {
