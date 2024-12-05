@@ -37,7 +37,15 @@ int main() {
         int choice;
         scanf("%d", &choice);
         if (choice == 1) {
-            // pass
+            while (1) {
+                printf("Fixed length records data file menu:\n");
+                printf("1 - Add record\n");
+                printf("2 - Update record\n");
+                printf("3 - Delete record\n");
+                printf("4 - Access a record by ID");
+                printf("> ");
+                scanf("%d", &choice);
+            }
         } else if (choice == 2) {
             // pass
         } else {
