@@ -44,10 +44,10 @@ int add_fixed_length_record(
     uint16_t year, uint8_t month, uint8_t day
 ) {
     rewind(fixed_length_records_file);
-    if (!fseek(fixed_length_records_file, 0L, SEEK_SET)) {
+    if (fseek(fixed_length_records_file, 0L, SEEK_SET)) {
         fprintf(
             stderr,
-            "Failed to seek to '%s' file beginning",
+            "Failed to seek to '%s' file beginning\n",
             FIXED_LENGTH_RECORDS_FILE
         );
         return 0;
@@ -55,20 +55,25 @@ int add_fixed_length_record(
 
     int id_exists = 0;
     fixed_record* current = calloc(1, FIXED_LENGTH_RECORD_SIZE);
-    while (
-        fread(
-            current, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
-        )
-    ) {
-        if (current->id == id) {
-            id_exists = 1;
-            break;
+    while (1) {
+        if (
+            fread(
+                current, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+            ) == FIXED_LENGTH_RECORD_SIZE
+        ) {
+            if (current->id == id) {
+                id_exists = 1;
+                break;
+            }
+        } else {
+            fprintf(stderr, "Failed to read record in file '%s'", FIXED_LENGTH_RECORDS_FILE);
+            return -1;
         }
     }
 
     if (id_exists) return -1;
 
-    if (!fseek(fixed_length_records_file, 0, SEEK_END)) {
+    if (fseek(fixed_length_records_file, 0, SEEK_END)) {
         fprintf(
             stderr,
             "Failed to seek to '%s' file end\n",
@@ -91,13 +96,18 @@ int add_fixed_length_record(
 fixed_record* access_fixed_length_record_by_id(uint32_t id) {
     rewind(fixed_length_records_file);
     fixed_record* current = calloc(1, FIXED_LENGTH_RECORD_SIZE);
-    while (
-        fread(
-            current, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
-        )
-    ) {
-        if (current->id == id) {
-            return current;
+    while (1) {
+        if (
+            fread(
+                current, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+            ) == FIXED_LENGTH_RECORD_SIZE
+        ) {
+            if (current->id == id) {
+                return current;
+            }
+        } else {
+            fprintf(stderr, "Failed to read record in file '%s'", FIXED_LENGTH_RECORDS_FILE);
+            return NULL;
         }
     }
     return NULL;
