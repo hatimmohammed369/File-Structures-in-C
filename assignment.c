@@ -1,73 +1,243 @@
 #include <stdint.h>
+#include <string.h>
+#include <stdlib.h>
 #include <stdio.h>
 
-#define MAX_NAME_LENGTH 15
+static int MONTHS_DAYS[12] = {
+    31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+};
+
+static const char* MONTHS_NAMES[12] = {
+    "January", "Febuary", "March",
+    "April", "May", "June",
+    "July", "August", "September",
+    "October", "November", "December"
+};
+
+#define MAX_NAME_LENGTH 16
+#define FIXED_LENGTH_RECORDS_FILE "DATA_FIXED_LENGTH"
+#define FIXED_LENGTH_RECORD_SIZE 25
 
 static FILE* fixed_length_records_file;
 
-// Fixed length record:
+// Fixed length records:
 // ID: 4 bytes
-// name: 15 bytes
-// score: 1 byte
-// year: 1 byte
-// month: 1 byte
-// day: 1 byte
-struct _fixed_length_record {
-    uint16_t id;
+// Name: 16 bytes
+// Score: 1 byte
+// Year: 2 bytes
+// Month: 1 byte
+// Day: 1 byte
+// RECORD = 25 BYTES
+#pragma pack(push, 1)
+typedef struct {
+    uint32_t id;
     char name[MAX_NAME_LENGTH];
     uint8_t score;
-    uint8_t year;
+    uint16_t year;
     uint8_t month;
     uint8_t day;
-};
-typedef struct _fixed_length_record fixed_record;
+} fixed_record;
+#pragma pack(pop)
 
-// Fixed length record:
-// ID: 4 bytes
-// name: variable length
-// score: 1 byte
-// year: 1 byte
-// month: 1 byte
-// day: 1 byte
-struct _variable_length_record {
-    uint16_t id;
-    char* name;
-    uint8_t name_length;
-    uint8_t score;
-    uint8_t year;
-    uint8_t month;
-    uint8_t day;
-};
-typedef struct _variable_length_record variable_record;
+int add_fixed_length_record(
+    uint32_t id, const char* name, uint8_t score,
+    uint16_t year, uint8_t month, uint8_t day
+) {
+    rewind(fixed_length_records_file);
+    if (!fseek(fixed_length_records_file, 0L, SEEK_SET)) {
+        fprintf(
+            stderr,
+            "Failed to seek to '%s' file beginning",
+            FIXED_LENGTH_RECORDS_FILE
+        );
+        return 0;
+    }
 
-int add_fixed_length_record();
+    int id_exists = 0;
+    fixed_record* current = calloc(1, FIXED_LENGTH_RECORD_SIZE);
+    while (
+        fread(
+            current, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+        )
+    ) {
+        if (current->id == id) {
+            id_exists = 1;
+            break;
+        }
+    }
+
+    if (id_exists) return -1;
+
+    if (!fseek(fixed_length_records_file, 0, SEEK_END)) {
+        fprintf(
+            stderr,
+            "Failed to seek to '%s' file end\n",
+            FIXED_LENGTH_RECORDS_FILE
+        );
+        return 0;
+    }
+    fixed_record *new_record = calloc(1, FIXED_LENGTH_RECORD_SIZE);
+    new_record->id = id;
+    strncpy(&(new_record->name[0]), name, strlen(name));
+    new_record->score = score;
+    new_record->year = year;
+    new_record->month = month;
+    new_record->day = day;
+    return fwrite(
+        new_record, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+    ) == FIXED_LENGTH_RECORD_SIZE;
+}
+
+fixed_record* access_fixed_length_record_by_id(uint32_t id) {
+    rewind(fixed_length_records_file);
+    fixed_record* current = calloc(1, FIXED_LENGTH_RECORD_SIZE);
+    while (
+        fread(
+            current, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+        )
+    ) {
+        if (current->id == id) {
+            return current;
+        }
+    }
+    return NULL;
+}
 
 int main() {
-    fixed_length_records_file = fopen("./DATA_FIXED_LENGTH", "wr");
+    fixed_length_records_file = fopen(FIXED_LENGTH_RECORDS_FILE, "rb+");
+    if (!fixed_length_records_file) {
+        fprintf(
+            stderr,
+            "Error opening file '%s'\n",
+            FIXED_LENGTH_RECORDS_FILE
+        );
+        return EXIT_FAILURE;
+    }
 
     while (1) {
+    MAIN_MENU:
         printf("Choose your file structure:\n");
         printf("1 - Fixed length records file\n");
         printf("2 - Variable length records file\n");
+        printf("0 - Exit\n");
         printf("> ");
         int choice;
         scanf("%d", &choice);
-        if (choice == 1) {
+        if (choice == 0) goto EXIT;
+        else if (choice == 1) {
             while (1) {
-                printf("Fixed length records data file menu:\n");
+                printf("\nFixed length records data file menu:\n");
                 printf("1 - Add record\n");
                 printf("2 - Update record\n");
                 printf("3 - Delete record\n");
-                printf("4 - Access a record by ID");
+                printf("4 - Access a record by ID\n");
+                printf("5 - Previous menu\n");
+                printf("0 - Exit\n");
                 printf("> ");
                 scanf("%d", &choice);
+                if (choice == 0) goto EXIT;
+                else if (choice == 5) {
+                    printf("\n");
+                    goto MAIN_MENU;
+                }
+                else if (choice == 1) {
+                    // Add record
+                    printf("Add new record:\n");
+
+                    printf("ID > ");
+                    uint32_t id;
+                    scanf("%u", &id);
+
+                    printf("name > ");
+                    char name[MAX_NAME_LENGTH];
+                    scanf("%s", name);
+
+                READ_SCORE:
+                    printf("score > ");
+                    uint32_t score;
+                    scanf("%u", &score);
+                    if (score < 0 || score > 100) {
+                        printf("Invalid score %u\n", score);
+                        goto READ_SCORE;
+                    }
+
+                    printf("year > ");
+                    uint32_t year;
+                    scanf("%u", &year);
+
+                READ_MONTH:
+                    printf("month > ");
+                    uint32_t month;
+                    scanf("%u", &month);
+                    if (month < 0 || month > 12) {
+                        printf("Invalid month %u\n", month);
+                        goto READ_MONTH;
+                    }
+
+                READ_DAY:
+                    printf("day > ");
+                    uint32_t day;
+                    scanf("%u", &day);
+                    if (day < 1 || day > MONTHS_DAYS[month]) {
+                        printf("Invalid day for month %s\n", MONTHS_NAMES[month]);
+                        uint32_t max = MONTHS_DAYS[month];
+                        if (month == 2 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) max = 28;
+                        printf("Allowed values integers in range 1 to %u\n", max);
+                        goto READ_DAY;
+                    }
+
+                    int added = add_fixed_length_record(
+                        id, name, score, (uint16_t)year, month, day
+                    );
+                    if (added == -1)
+                        fprintf(
+                            stderr, "Record with ID '%u' already exists\n", id
+                        );
+                    else if (added)
+                        printf("Record added successfully\n");
+                    else
+                        fprintf(stderr, "Failed to add record\n");
+                } else if (choice == 2) {
+                    // Update record
+                } else if (choice == 3) {
+                    // Delete record
+                } else if (choice == 4) {
+                    printf("Enter record ID > ");
+                    uint32_t id;
+                    scanf("%u", &id);
+                    fixed_record* retrieved_record = access_fixed_length_record_by_id(id);
+                    if (retrieved_record) {
+                        printf("ID: %u\n", retrieved_record->id);
+                        printf("Name: %s\n", retrieved_record->name);
+                        printf("Score: %u\n", retrieved_record->score);
+                        printf("Year: %u\n", retrieved_record->year);
+                        printf("Month: %u\n", retrieved_record->month);
+                        printf("Day: %u\n", retrieved_record->day);
+                    } else {
+                        fprintf(stderr, "No record with ID '%u'\n", id);
+                    }
+                } else {
+                    printf("Invalid choice %u\n", choice);
+                    printf("Please try again\n");
+                }
             }
         } else if (choice == 2) {
             // pass
         } else {
-            printf("Invalid choice %d\n", choice);
+            printf("Invalid choice %u\n", choice);
             printf("Please try again\n\n");
         }
     }
-    return 0;
+
+EXIT:
+    if(fclose(fixed_length_records_file) == EOF) {
+        fprintf(
+            stderr,
+            "Failed to close file '%s'",
+            FIXED_LENGTH_RECORDS_FILE
+        );
+        return EXIT_FAILURE;
+    }
+
+    return EXIT_SUCCESS;
 }
