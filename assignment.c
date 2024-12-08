@@ -30,16 +30,19 @@ static FILE* fixed_length_records_file;
 // RECORD = 25 BYTES
 #pragma pack(push, 1)
 typedef struct {
-    uint32_t id;
-    char name[MAX_NAME_LENGTH];
-    uint8_t score;
-    uint16_t year;
-    uint8_t month;
-    uint8_t day;
+    // uint8_t, uint16_t, uint32_t are defined in <stdint.h>, line 1
+    uint32_t id; // Unsigned 32-bit (4 bytes) integer
+    char name[MAX_NAME_LENGTH]; // 16 bytes, MAX_NAME_LENGTH is 16, line 6
+    uint8_t score; // 8-bit (1 byte) unsigned integer
+    uint16_t year; // 16-bit (2 bytes) unsigned integer
+    uint8_t month; // 8-bit (1 byte) unsigned integer
+    uint8_t day; // 8-bit (1 byte) unsigned integer
 } fixed_record;
 #pragma pack(pop)
+// #pragma is used to disable (compiler padding) such that
+// a object of fixed_record is EXACTLY 25 bytes long
 
-// -1 : Record exists
+// -1 : Record with given (id) exists
 // 0 : Success
 // else : error
 int add_fixed_length_record(
@@ -97,11 +100,13 @@ int add_fixed_length_record(
     new_record->year = year;
     new_record->month = month;
     new_record->day = day;
-    int write = fwrite(
-        new_record, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
-    ) == FIXED_LENGTH_RECORD_SIZE;
+    size_t bytes_written = fwrite(
+        new_record, 1,
+        FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+    );
+    fflush(fixed_length_records_file);
     free(new_record);
-    if (!write) {
+    if (bytes_written != FIXED_LENGTH_RECORD_SIZE) {
         fprintf(
             stderr,
             "Failed to write record to file '%s'\n",
@@ -358,7 +363,12 @@ int main() {
                                         }
                                     }
                                     // Update record
-                                    if (fwrite(id_record, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) == FIXED_LENGTH_RECORD_SIZE) {
+                                    size_t bytes_written = fwrite(
+                                        id_record, 1,
+                                        FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+                                    );
+                                    if (bytes_written == FIXED_LENGTH_RECORD_SIZE) {
+                                        fflush(fixed_length_records_file);
                                         printf("Record updated successfully\n");
                                     } else {
                                         fprintf(stderr, "Failed to update record\n");
