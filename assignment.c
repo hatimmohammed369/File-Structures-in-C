@@ -39,47 +39,56 @@ typedef struct {
 } fixed_record;
 #pragma pack(pop)
 
+// -1 : Record exists
+// 0 : Success
+// else : error
 int add_fixed_length_record(
     uint32_t id, const char* name, uint8_t score,
     uint16_t year, uint8_t month, uint8_t day
 ) {
-    rewind(fixed_length_records_file);
     if (fseek(fixed_length_records_file, 0L, SEEK_SET)) {
         fprintf(
             stderr,
-            "Failed to seek to '%s' file beginning\n",
+            "Failed to seek to file '%s' beginning\n",
             FIXED_LENGTH_RECORDS_FILE
         );
-        return 0;
+        return 1;
     }
-
     int id_exists = 0;
     fixed_record* current = calloc(1, FIXED_LENGTH_RECORD_SIZE);
     while (1) {
-        if (
-            fread(
-                current, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
-            ) == FIXED_LENGTH_RECORD_SIZE
-        ) {
+        size_t bytes_received = fread(
+            current, 1,
+            FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+        );
+        if (bytes_received == FIXED_LENGTH_RECORD_SIZE) {
             if (current->id == id) {
                 id_exists = 1;
                 break;
             }
+        } else if (!feof(fixed_length_records_file)) {
+            // Failed to read record before end of file
+            fprintf(
+                stderr,
+                "Failed to read record in file '%s'\n",
+                FIXED_LENGTH_RECORDS_FILE
+            );
+            free(current);
+            return 1;
         } else {
-            fprintf(stderr, "Failed to read record in file '%s'", FIXED_LENGTH_RECORDS_FILE);
-            return -1;
+            // End of File
+            break;
         }
     }
-
+    free(current);
     if (id_exists) return -1;
-
     if (fseek(fixed_length_records_file, 0, SEEK_END)) {
         fprintf(
             stderr,
-            "Failed to seek to '%s' file end\n",
+            "Failed to seek to file '%s' end\n",
             FIXED_LENGTH_RECORDS_FILE
         );
-        return 0;
+        return 1;
     }
     fixed_record *new_record = calloc(1, FIXED_LENGTH_RECORD_SIZE);
     new_record->id = id;
@@ -88,9 +97,20 @@ int add_fixed_length_record(
     new_record->year = year;
     new_record->month = month;
     new_record->day = day;
-    return fwrite(
+    int write = fwrite(
         new_record, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
     ) == FIXED_LENGTH_RECORD_SIZE;
+    free(new_record);
+    if (!write) {
+        fprintf(
+            stderr,
+            "Failed to write record to file '%s'\n",
+            FIXED_LENGTH_RECORDS_FILE
+        );
+        return 1;
+    }
+    // Record added successfully
+    return 0;
 }
 
 fixed_record* access_fixed_length_record_by_id(uint32_t id) {
