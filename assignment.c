@@ -118,7 +118,7 @@ int add_fixed_length_record(
     return 0;
 }
 
-fixed_record* access_fixed_length_record_by_id(uint32_t id) {
+fixed_record* access_fixed_length_record(uint32_t id) {
     if (fseek(fixed_length_records_file, 0L, SEEK_SET)) {
         fprintf(
             stderr,
@@ -323,7 +323,7 @@ int main() {
                         if (id == 0) printf("ID must be positive\n");
                         else break;
                     }
-                    fixed_record* id_record = access_fixed_length_record_by_id(id);
+                    fixed_record* id_record = access_fixed_length_record(id);
                     if (!id_record) {
                         fprintf(stderr, "No record with ID '%u'\n", id);
                     } else {
@@ -366,6 +366,7 @@ int main() {
                                         // Invalidate record by setting its ID to 0
                                         for (size_t i = 1;i <= sizeof(uint32_t);i++)
                                             fputc(0, fixed_length_records_file);
+                                        fflush(fixed_length_records_file);
                                         // Move to file end to write the new ID record
                                         if (fseek(fixed_length_records_file, 0, SEEK_END)) {
                                             fprintf(
@@ -382,6 +383,7 @@ int main() {
                                         id_record, 1,
                                         FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
                                     );
+                                    fflush(fixed_length_records_file);
                                     if (bytes_written == FIXED_LENGTH_RECORD_SIZE) {
                                         fflush(fixed_length_records_file);
                                         printf("Record updated successfully\n");
@@ -483,7 +485,7 @@ int main() {
                         if (id == 0) printf("ID must be positive\n");
                         else break;
                     }
-                    fixed_record* retrieved_record = access_fixed_length_record_by_id(id);
+                    fixed_record* retrieved_record = access_fixed_length_record(id);
                     if (retrieved_record) {
                         printf("ID: %u\n", retrieved_record->id);
                         printf("Name: %s\n", retrieved_record->name);
