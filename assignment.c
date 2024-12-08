@@ -215,12 +215,10 @@ int delete_fixed_length_record(uint32_t id) {
 int main() {
     fixed_length_records_file = fopen(FIXED_LENGTH_RECORDS_FILE, "rb+");
     if (!fixed_length_records_file) {
-        fprintf(
-            stderr,
-            "Error opening file '%s'\n",
-            FIXED_LENGTH_RECORDS_FILE
-        );
-        return EXIT_FAILURE;
+        // File does not exist
+        printf("Creating file '%s' . . .\n", FIXED_LENGTH_RECORDS_FILE);
+        fixed_length_records_file = fopen(FIXED_LENGTH_RECORDS_FILE, "wb+");
+        printf("Created file '%s'\n\n", FIXED_LENGTH_RECORDS_FILE);
     }
 
     while (1) {
