@@ -144,6 +144,52 @@ fixed_record* access_fixed_length_record_by_id(uint32_t id) {
     return NULL;
 }
 
+int delete_fixed_length_record(uint32_t id) {
+    if (fseek(fixed_length_records_file, 0L, SEEK_SET)) {
+        fprintf(
+            stderr,
+            "Failed to seek to file '%s' beginning\n",
+            FIXED_LENGTH_RECORDS_FILE
+        );
+        return 1; // Error
+    }
+    uint32_t current_id;
+    while (1) {
+        size_t bytes_received = fread(
+            &current_id, 1,
+            sizeof(uint32_t), fixed_length_records_file
+        );
+        if (bytes_received == sizeof(uint32_t)) {
+            if (current_id == id) {
+                // Invalidate record by setting its ID to 0
+                // First, seek to record head
+                if (fseek(fixed_length_records_file, -sizeof(uint32_t), SEEK_CUR)) {
+                    fprintf(
+                        stderr,
+                        "Failed to seek to record head in file '%s' end\n",
+                        FIXED_LENGTH_RECORDS_FILE
+                    );
+                }
+                // Invalidate ID
+                for (size_t i = 1;i <= sizeof(uint32_t);i++)
+                    fputc(0, fixed_length_records_file);
+                fflush(fixed_length_records_file);
+                // Record deleted successfully
+                return 0;
+            }
+        } else if (!feof(fixed_length_records_file)) {
+            // Failed to read record ID before end of file
+            fprintf(
+                stderr,
+                "Failed to read record ID in file '%s'\n",
+                FIXED_LENGTH_RECORDS_FILE
+            );
+            return 1; // Error
+        } else break; // End of File, no matching ID
+    }
+    return -1; // no matching ID
+}
+
 int main() {
     fixed_length_records_file = fopen(FIXED_LENGTH_RECORDS_FILE, "rb+");
     if (!fixed_length_records_file) {
@@ -383,6 +429,25 @@ int main() {
                     }
                 } else if (choice == 3) {
                     // Delete record
+                    printf("Fixed length records -> delete record\n");
+                    uint32_t id;
+                    while (1) {
+                        printf("Enter record ID > ");
+                        scanf("%u", &id);
+                        if (id == 0) printf("ID must be positive\n");
+                        else break;
+                    }
+                    int deleted = delete_fixed_length_record(id);
+                    if (deleted == -1)
+                        fprintf(
+                            stderr,
+                            "Deletion failed, no record with ID '%u' exists\n",
+                            id
+                        );
+                    else if (deleted == 0)
+                        printf("Record deleted successfully\n");
+                    else
+                        fprintf(stderr, "Failed to delete record\n");
                 } else if (choice == 4) {
                     // Access record by ID
                     printf("Fixed length records -> access record by ID\n");
