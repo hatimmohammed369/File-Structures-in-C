@@ -149,6 +149,9 @@ fixed_record* access_fixed_length_record_by_id(uint32_t id) {
     return NULL;
 }
 
+// -1: no matching ID
+// 0: Success
+// 1: Error
 int delete_fixed_length_record(uint32_t id) {
     if (fseek(fixed_length_records_file, 0L, SEEK_SET)) {
         fprintf(
@@ -181,6 +184,20 @@ int delete_fixed_length_record(uint32_t id) {
                 fflush(fixed_length_records_file);
                 // Record deleted successfully
                 return 0;
+            } else {
+                // Seek to next record
+                int seek_ret = fseek(
+                    fixed_length_records_file,
+                    FIXED_LENGTH_RECORD_SIZE-sizeof(uint32_t),
+                    SEEK_CUR
+                );
+                if (seek_ret) {
+                    fprintf(
+                        stderr,
+                        "Failed to seek to next record head in file '%s' end\n",
+                        FIXED_LENGTH_RECORDS_FILE
+                    );
+                }
             }
         } else if (!feof(fixed_length_records_file)) {
             // Failed to read record ID before end of file
@@ -315,12 +332,12 @@ int main() {
                         int update_values = 0;
                         while (1) {
                             printf("Fixed length record update menu:\n");
-                            printf("1 - Update field (ID)");
-                            printf("2 - Update field (Name)");
-                            printf("3 - Update field (Score)");
-                            printf("4 - Update field (Year)");
-                            printf("5 - Update field (Month)");
-                            printf("6 - Update field (Day)");
+                            printf("1 - Update field (ID)\n");
+                            printf("2 - Update field (Name)\n");
+                            printf("3 - Update field (Score)\n");
+                            printf("4 - Update field (Year)\n");
+                            printf("5 - Update field (Month)\n");
+                            printf("6 - Update field (Day)\n");
                             printf("7 - Finish and update record\n");
                             printf("8 - Previous menu\n");
                             printf("0 - Exit program\n");
