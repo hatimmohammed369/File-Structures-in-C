@@ -300,12 +300,15 @@ int main() {
                         }
                     }
 
-                    uint32_t score;
+                    int score;
                     while (1) {
                         printf("score > ");
-                        scanf("%u", &score);
-                        if (score > 100) printf("Invalid score %u, score is range 0..100 inclusive\n", score);
-                        else break;
+                        scanf("%d", &score);
+                        if (score < 0 || score > 100) {
+                            printf("Score is an integer in range 0..100 inclusive\n");
+                        } else {
+                            break;
+                        }
                     }
 
                     printf("year > ");
@@ -459,12 +462,15 @@ int main() {
                                     if (!update_values) update_values = cmp;
                                 }
                             } else if (choice == 3) {
-                                uint32_t new_score;
+                                int new_score;
                                 while (1) {
-                                    printf("Enter new score > ");
-                                    scanf("%u", &new_score);
-                                    if (new_score > 100) printf("Invalid score %u\n", new_score);
-                                    else break;
+                                    printf("score > ");
+                                    scanf("%d", &new_score);
+                                    if (new_score < 0 || new_score > 100) {
+                                        printf("Score is an integer in range 0..100 inclusive\n");
+                                    } else {
+                                        break;
+                                    }
                                 }
                                 if (id_record->score != new_score) {
                                     id_record->score = new_score;
