@@ -198,7 +198,7 @@ int delete_fixed_length_record(uint32_t id) {
                     );
                 }
                 // Invalidate ID
-                for (size_t i = 1;i <= sizeof(uint32_t);i++)
+                for (int i = 1;i <= sizeof(uint32_t);i++)
                     fputc(0, fixed_length_records_file);
                 // Immediately write to file
                 fflush(fixed_length_records_file);
@@ -212,6 +212,7 @@ int delete_fixed_length_record(uint32_t id) {
                         "Failed to seek to next record head in file '%s' end\n",
                         FIXED_LENGTH_RECORDS_FILE
                     );
+                    return 1;
                 }
             }
         } else if (!feof(fixed_length_records_file)) {
@@ -258,11 +259,13 @@ int main() {
         printf("> ");
         int choice;
         scanf("%d", &choice);
+        if (choice == 1 || choice == 2) printf("\n");
+
         if (choice == 0) goto EXIT;
         else if (choice == 1) {
             while (1) {
             FIXED_LENGTH_RECORDS_MENU:
-                printf("\nFixed length records data file menu:\n");
+                printf("Fixed length records data file menu:\n");
                 printf("1 - Add record\n");
                 printf("2 - Update record\n");
                 printf("3 - Delete record\n");
@@ -271,11 +274,11 @@ int main() {
                 printf("0 - Exit program\n");
                 printf("> ");
                 scanf("%d", &choice);
+                if (0 < choice && choice <= 5) printf("\n");
 
                 if (choice == 0) {
                     goto EXIT;
                 } else if (choice == 5) {
-                    printf("\n");
                     goto MAIN_MENU;
                 } else if (choice == 1) {
                     // Add record
@@ -293,7 +296,7 @@ int main() {
                     char* name = calloc(1, MAX_NAME_FIELD_LENGTH);
                     (void)getchar(); // Skip \n from last call to scanf
                     fgets(name, MAX_NAME_FIELD_LENGTH, stdin);
-                    for (size_t i = 0;;i++) {
+                    for (int i = 0;;i++) {
                         if (name[i] == '\n') {
                             name[i] = '\0';
                             break;
@@ -312,12 +315,8 @@ int main() {
                     }
 
                     int year;
-                    while (1) {
-                        printf("year > ");
-                        scanf("%d", &year);
-                        if (year < 1970) printf("Year is at least 1970\n");
-                        else break;
-                    }
+                    printf("year > ");
+                    scanf("%d", &year);
                     int is_leap_year = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
 
                     int month;
@@ -344,16 +343,18 @@ int main() {
                         id, name, score,
                         (uint16_t)year, month, day
                     );
-                    if (added == -1)
+                    if (added == -1) {
                         fprintf(
                             stderr,
                             "Record with ID '%ld' already exists\n",
                             id
                         );
-                    else if (added == 0)
+                    } else if (added == 0) {
                         printf("Record added successfully\n");
-                    else
+                    } else {
                         fprintf(stderr, "Failed to add record\n");
+                    }
+                    printf("\n");
                 } else if (choice == 2) {
                     // Update record
                     printf("Fixed length records -> update record\n");
@@ -403,23 +404,6 @@ int main() {
                                         free(id_record);
                                         goto FIXED_LENGTH_RECORDS_MENU;
                                     }
-                                    int update_id = id_record->id != id;
-                                    if (update_id) {
-                                        // Invalidate record by setting its ID to 0
-                                        for (size_t i = 1;i <= sizeof(uint32_t);i++)
-                                            fputc(0, fixed_length_records_file);
-                                        fflush(fixed_length_records_file);
-                                        // Move to end of file to write the new ID record
-                                        if (fseek(fixed_length_records_file, 0L, SEEK_END) != FSEEK_CALL_SUCCESSFUL) {
-                                            fprintf(
-                                                stderr,
-                                                "Failed to seek to file '%s' end\n",
-                                                FIXED_LENGTH_RECORDS_FILE
-                                            );
-                                            free(id_record);
-                                            goto FIXED_LENGTH_RECORDS_MENU;
-                                        }
-                                    }
                                     // Update record
                                     size_t bytes_written = fwrite(
                                         id_record, 1,
@@ -433,6 +417,7 @@ int main() {
                                     }
                                 }
                                 free(id_record);
+                                printf("\n");
                                 goto FIXED_LENGTH_RECORDS_MENU;
                             } else if (choice == 7) {
                                 printf("Pending data:\n");
@@ -454,7 +439,7 @@ int main() {
                                 char* new_name = calloc(1, MAX_NAME_FIELD_LENGTH);
                                 (void)getchar(); // Skip \n from last call to scanf
                                 fgets(new_name, MAX_NAME_FIELD_LENGTH, stdin);
-                                for (size_t i = 0;;i++) {
+                                for (int i = 0;;i++) {
                                     if (new_name[i] == '\n') {
                                         new_name[i] = '\0';
                                         break;
@@ -482,12 +467,8 @@ int main() {
                                 }
                             } else if (choice == 4) {
                                 int new_year;
-                                while (1) {
-                                    printf("Enter new year > ");
-                                    scanf("%d", &new_year);
-                                    if (new_year < 1970) printf("Year is at least 1970\n");
-                                    else break;
-                                }
+                                printf("Enter new year > ");
+                                scanf("%d", &new_year);
                                 if (id_record->year != new_year) {
                                     id_record->year = new_year;
                                     update_values = 1;
@@ -522,6 +503,7 @@ int main() {
                             }
                         }
                     }
+                    printf("\n");
                 } else if (choice == 3) {
                     // Delete record
                     printf("Fixed length records -> delete record\n");
@@ -533,16 +515,18 @@ int main() {
                         else break;
                     }
                     int deleted = delete_fixed_length_record(id);
-                    if (deleted == -1)
+                    if (deleted == -1) {
                         fprintf(
                             stderr,
                             "Deletion failed, no record with ID '%ld' exists\n",
                             id
                         );
-                    else if (deleted == 0)
+                    } else if (deleted == 0) {
                         printf("Record deleted successfully\n");
-                    else
+                    } else {
                         fprintf(stderr, "Failed to delete record\n");
+                    }
+                    printf("\n");
                 } else if (choice == 4) {
                     // Access record by ID
                     printf("Fixed length records -> access record by ID\n");
@@ -561,13 +545,14 @@ int main() {
                     } else {
                         fprintf(stderr, "No record with ID '%ld'\n", id);
                     }
+                    printf("\n");
                 } else {
                     printf("Invalid choice %d\n", choice);
                     printf("Please try again\n");
                 }
             }
         } else if (choice == 2) {
-            // pass
+            printf("Variable length records data managment is coming soon . . . \n\n");
         } else {
             printf("Invalid choice %d\n", choice);
             printf("Please try again\n\n");
