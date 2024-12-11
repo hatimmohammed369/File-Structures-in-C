@@ -281,11 +281,11 @@ int main() {
                     // Add record
                     printf("Fixed length records -> add record\n");
 
-                    uint32_t id;
+                    int64_t id;
                     while (1) {
                         printf("ID > ");
-                        scanf("%u", &id);
-                        if (id == DELETED_RECORD_ID) printf("ID must be positive\n");
+                        scanf("%ld", &id);
+                        if (id <= 0) printf("ID must be positive\n");
                         else break;
                     }
 
@@ -431,11 +431,11 @@ int main() {
                                 printf("Pending data:\n");
                                 print_fixed_length_record(id_record);
                             } else if (choice == 1) {
-                                uint32_t new_id;
+                                int64_t new_id;
                                 while (1) {
                                     printf("Enter new ID > ");
-                                    scanf("%u", &new_id);
-                                    if (new_id == 0) printf("ID must be positive\n");
+                                    scanf("%ld", &new_id);
+                                    if (new_id <= 0) printf("ID must be positive\n");
                                     else break;
                                 }
                                 if (id_record->id != new_id) {
