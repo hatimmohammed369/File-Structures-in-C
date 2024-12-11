@@ -311,9 +311,13 @@ int main() {
                         }
                     }
 
-                    printf("year > ");
-                    uint32_t year;
-                    scanf("%u", &year);
+                    int year;
+                    while (1) {
+                        printf("year > ");
+                        scanf("%d", &year);
+                        if (year < 1970) printf("Year is at least 1970\n");
+                        else break;
+                    }
                     int is_leap_year = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
 
                     uint32_t month;
@@ -477,9 +481,13 @@ int main() {
                                     update_values = 1;
                                 }
                             } else if (choice == 4) {
-                                uint32_t new_year;
-                                printf("Enter new year > ");
-                                scanf("%u", &new_year);
+                                int new_year;
+                                while (1) {
+                                    printf("year > ");
+                                    scanf("%d", &new_year);
+                                    if (new_year < 1970) printf("Year is at least 1970\n");
+                                    else break;
+                                }
                                 if (id_record->year != new_year) {
                                     id_record->year = new_year;
                                     update_values = 1;
