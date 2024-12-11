@@ -320,11 +320,11 @@ int main() {
                     }
                     int is_leap_year = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
 
-                    uint32_t month;
+                    int month;
                     while (1) {
                         printf("month > ");
-                        scanf("%u", &month);
-                        if (month > 12) printf("Invalid month %u\n", month);
+                        scanf("%d", &month);
+                        if (month < 0 || month > 12) printf("Invalid month %d\n", month);
                         else break;
                     }
 
@@ -468,7 +468,7 @@ int main() {
                             } else if (choice == 3) {
                                 int new_score;
                                 while (1) {
-                                    printf("score > ");
+                                    printf("Enter new score > ");
                                     scanf("%d", &new_score);
                                     if (new_score < 0 || new_score > 100) {
                                         printf("Score is an integer in range 0..100 inclusive\n");
@@ -483,7 +483,7 @@ int main() {
                             } else if (choice == 4) {
                                 int new_year;
                                 while (1) {
-                                    printf("year > ");
+                                    printf("Enter new year > ");
                                     scanf("%d", &new_year);
                                     if (new_year < 1970) printf("Year is at least 1970\n");
                                     else break;
@@ -493,9 +493,13 @@ int main() {
                                     update_values = 1;
                                 }
                             } else if (choice == 5) {
-                                uint32_t new_month;
-                                printf("Enter new month > ");
-                                scanf("%u", &new_month);
+                                int new_month;
+                                while (1) {
+                                    printf("Enter new month > ");
+                                    scanf("%d", &new_month);
+                                    if (new_month < 0 || new_month > 12) printf("Invalid month %d\n", new_month);
+                                    else break;
+                                }
                                 if (id_record->month != new_month) {
                                     id_record->month = new_month;
                                     update_values = 1;
