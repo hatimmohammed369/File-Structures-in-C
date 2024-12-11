@@ -347,7 +347,7 @@ int main() {
                     if (added == -1)
                         fprintf(
                             stderr,
-                            "Record with ID '%u' already exists\n",
+                            "Record with ID '%ld' already exists\n",
                             id
                         );
                     else if (added == 0)
@@ -357,19 +357,19 @@ int main() {
                 } else if (choice == 2) {
                     // Update record
                     printf("Fixed length records -> update record\n");
-                    uint32_t id;
+                    int64_t id;
                     while (1) {
                         printf("Enter record ID > ");
-                        scanf("%u", &id);
-                        if (id == 0) printf("ID must be positive\n");
+                        scanf("%ld", &id);
+                        if (id <= 0) printf("ID must be positive\n");
                         else break;
                     }
                     fixed_record* id_record = access_fixed_length_record(id);
                     if (!id_record) {
-                        fprintf(stderr, "No record with ID '%u'\n", id);
+                        fprintf(stderr, "No record with ID '%ld'\n", id);
                     } else {
                         int update_values = 0;
-                        printf("Retrieved record with ID '%u':\n", id);
+                        printf("Retrieved record with ID '%ld':\n", id);
                         print_fixed_length_record(id_record);
                         while (1) {
                             printf("Fixed length record update menu:\n");
@@ -525,18 +525,18 @@ int main() {
                 } else if (choice == 3) {
                     // Delete record
                     printf("Fixed length records -> delete record\n");
-                    uint32_t id;
+                    int64_t id;
                     while (1) {
                         printf("Enter record ID > ");
-                        scanf("%u", &id);
-                        if (id == 0) printf("ID must be positive\n");
+                        scanf("%ld", &id);
+                        if (id <= 0) printf("ID must be positive\n");
                         else break;
                     }
                     int deleted = delete_fixed_length_record(id);
                     if (deleted == -1)
                         fprintf(
                             stderr,
-                            "Deletion failed, no record with ID '%u' exists\n",
+                            "Deletion failed, no record with ID '%ld' exists\n",
                             id
                         );
                     else if (deleted == 0)
@@ -546,20 +546,20 @@ int main() {
                 } else if (choice == 4) {
                     // Access record by ID
                     printf("Fixed length records -> access record by ID\n");
-                    uint32_t id;
+                    int64_t id;
                     while (1) {
                         printf("Enter record ID > ");
-                        scanf("%u", &id);
-                        if (id == 0) printf("ID must be positive\n");
+                        scanf("%ld", &id);
+                        if (id <= 0) printf("ID must be positive\n");
                         else break;
                     }
                     fixed_record* retrieved_record = access_fixed_length_record(id);
                     if (retrieved_record) {
-                        printf("Retrieved record with ID '%u':\n", id);
+                        printf("Retrieved record with ID '%ld':\n", id);
                         print_fixed_length_record(retrieved_record);
                         free(retrieved_record);
                     } else {
-                        fprintf(stderr, "No record with ID '%u'\n", id);
+                        fprintf(stderr, "No record with ID '%ld'\n", id);
                     }
                 } else {
                     printf("Invalid choice %d\n", choice);
