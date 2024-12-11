@@ -328,10 +328,10 @@ int main() {
                         else break;
                     }
 
-                    uint32_t day;
+                    int day;
                     while (1) {
                         printf("day > ");
-                        scanf("%u", &day);
+                        scanf("%d", &day);
                         uint32_t max = MONTHS_DAYS[month-1];
                         if (month == 2 && is_leap_year) max = 28;
                         if (day == 0 || day > max) {
@@ -505,9 +505,16 @@ int main() {
                                     update_values = 1;
                                 }
                             } else if (choice == 6) {
-                                uint32_t new_day;
-                                printf("Enter new day > ");
-                                scanf("%u", &new_day);
+                                int new_day;
+                                while (1) {
+                                    printf("Enter new day > ");
+                                    scanf("%d", &new_day);
+                                    if (new_day == 0 || new_day > 31) {
+                                        printf("Invalid day value %d", new_day);
+                                    } else {
+                                        break;
+                                    }
+                                }
                                 if (id_record->day != new_day) {
                                     id_record->day = new_day;
                                     update_values = 1;
