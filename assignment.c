@@ -552,7 +552,27 @@ int main() {
                 }
             }
         } else if (choice == 2) {
-            printf("Variable length records data managment is coming soon . . . \n\n");
+            while (1) {
+            VARIABLE_LENGTH_RECORDS_MENU:
+                printf("Variable length records data file menu:\n");
+                printf("1 - Add record\n");
+                /*printf("2 - Update record\n");*/
+                /*printf("3 - Delete record\n");*/
+                /*printf("4 - Access a record by ID\n");*/
+                printf("5 - Previous menu\n");
+                printf("0 - Exit program\n");
+                printf("> ");
+                scanf("%d", &choice);
+                if (0 < choice && choice <= 5) printf("\n");
+
+                if (choice == 0) {
+                    goto EXIT;
+                } else if (choice == 5) {
+                    goto MAIN_MENU;
+                } else if (choice == 1) {
+                    //
+                }
+            }
         } else {
             printf("Invalid choice %d\n", choice);
             printf("Please try again\n\n");
