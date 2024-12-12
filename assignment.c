@@ -521,6 +521,139 @@ int add_variable_length_record(
     return 0;
 }
 
+variable_record* access_variable_length_record(uint32_t id) {
+    rewind(variable_length_records_file);
+    variable_record* requested = calloc(1, VARIABLE_LENGTH_RECORD_SIZE);
+    while (1) {
+        uint8_t record_length_byte;
+        if (fread(&record_length_byte, 1, sizeof(uint8_t), variable_length_records_file) == sizeof(uint8_t)) {
+            // 1 - Read ID
+            if (fread(&(requested->id), 1, sizeof(uint32_t), variable_length_records_file) < sizeof(uint32_t)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record ID in file '%s'",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+                break;
+            }
+            if (requested->id == id) {
+                // 2 - Read name length byte
+                if (fread(&(requested->name_bytes), 1, sizeof(uint8_t), variable_length_records_file) < sizeof(uint8_t)) {
+                    fprintf(
+                        stderr,
+                        "Failed to read record name length byte ID in file '%s'",
+                        VARIABLE_LENGTH_RECORDS_FILE
+                    );
+                    break;
+                }
+                // 3 - Read name
+                requested->name = calloc(1, requested->name_bytes);
+                if (fread(requested->name, 1, requested->name_bytes, variable_length_records_file) < requested->name_bytes) {
+                    fprintf(
+                        stderr,
+                        "Failed to read record name field ID in file '%s'",
+                        VARIABLE_LENGTH_RECORDS_FILE
+                    );
+                    free(requested->name);
+                    break;
+                }
+                // 4 - Read score
+                if (fread(&(requested->score), 1, sizeof(uint8_t), variable_length_records_file) < sizeof(uint8_t)) {
+                    fprintf(
+                        stderr,
+                        "Failed to read record score field ID in file '%s'",
+                        VARIABLE_LENGTH_RECORDS_FILE
+                    );
+                    break;
+                }
+                // 5 - Read Year
+                if (fread(&(requested->year), 1, sizeof(uint16_t), variable_length_records_file) < sizeof(uint16_t)) {
+                    fprintf(
+                        stderr,
+                        "Failed to read record year field ID in file '%s'",
+                        VARIABLE_LENGTH_RECORDS_FILE
+                    );
+                    break;
+                }
+                // 6 - Read month
+                if (fread(&(requested->month), 1, sizeof(uint8_t), variable_length_records_file) < sizeof(uint8_t)) {
+                    fprintf(
+                        stderr,
+                        "Failed to read record month field ID in file '%s'",
+                        VARIABLE_LENGTH_RECORDS_FILE
+                    );
+                    break;
+                }
+                // 6 - Read day
+                if (fread(&(requested->day), 1, sizeof(uint8_t), variable_length_records_file) < sizeof(uint8_t)) {
+                    fprintf(
+                        stderr,
+                        "Failed to read record day field ID in file '%s'",
+                        VARIABLE_LENGTH_RECORDS_FILE
+                    );
+                    break;
+                }
+                // Successfully read request record
+                return requested;
+            } else {
+                // This record's ID does not match requested ID
+                // Seek to next record
+                // Seek over remaining bytes in this record
+                if (
+                    fseek(
+                        variable_length_records_file, record_length_byte - sizeof(uint32_t), SEEK_CUR
+                    ) != FSEEK_CALL_SUCCESSFUL
+                ) {
+                    fprintf(
+                        stderr,
+                        "Failed to seek to record breadcrumb length byte in file '%s'",
+                        VARIABLE_LENGTH_RECORDS_FILE
+                    );
+                    break;
+                }
+                uint8_t breadcrumb_length_byte;
+                if (fread(&breadcrumb_length_byte, 1, sizeof(uint8_t), variable_length_records_file) < sizeof(uint8_t)) {
+                    fprintf(
+                        stderr,
+                        "Failed to read record breadcrumb length byte in file '%s'",
+                        VARIABLE_LENGTH_RECORDS_FILE
+                    );
+                    break;
+                }
+                if (fseek(variable_length_records_file, breadcrumb_length_byte, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
+                    fprintf(
+                        stderr,
+                        "Failed to seek to next record in file '%s'",
+                        VARIABLE_LENGTH_RECORDS_FILE
+                    );
+                    break;
+                }
+            }
+        } else if (!feof(variable_length_records_file)) {
+            fprintf(
+                stderr,
+                "Failed to read record length byte in file '%s'",
+                VARIABLE_LENGTH_RECORDS_FILE
+            );
+            break;
+        } else {
+            // End of File
+            break;
+        }
+    }
+    free(requested);
+    return NULL;
+}
+
+void print_variable_length_record(const variable_record* r) {
+    printf("ID: %u\n", r->id);
+    printf("Name: %s\n", r->name);
+    printf("Score: %u\n", r->score);
+    printf("Year: %u\n", r->year);
+    printf("Month: %u\n", r->month);
+    printf("Day: %u\n", r->day);
+}
+
 int main() {
     fixed_length_records_file = fopen(
         FIXED_LENGTH_RECORDS_FILE, "rb+"
@@ -852,7 +985,7 @@ int main() {
                 printf("1 - Add record\n");
                 /*printf("2 - Update record\n");*/
                 /*printf("3 - Delete record\n");*/
-                /*printf("4 - Access a record by ID\n");*/
+                printf("4 - Access a record by ID\n");
                 printf("5 - Previous menu\n");
                 printf("0 - Exit program\n");
                 printf("> ");
@@ -930,6 +1063,28 @@ int main() {
                         fprintf(stderr, "Failed to add record\n");
                     }
                     printf("\n");
+                } else if (choice == 4) {
+                    // Access record by ID
+                    printf("Variable length records -> access record by ID\n");
+                    int64_t id;
+                    while (1) {
+                        printf("Enter record ID > ");
+                        scanf("%ld", &id);
+                        if (id <= 0) printf("ID must be positive\n");
+                        else break;
+                    }
+                    variable_record* retrieved_record = access_variable_length_record(id);
+                    if (retrieved_record) {
+                        printf("Retrieved record with ID '%ld':\n", id);
+                        print_variable_length_record(retrieved_record);
+                        free(retrieved_record);
+                    } else {
+                        fprintf(stderr, "No record with ID '%ld'\n", id);
+                    }
+                    printf("\n");
+                } else {
+                    printf("Invalid choice %d\n", choice);
+                    printf("Please try again\n");
                 }
             }
         } else {
