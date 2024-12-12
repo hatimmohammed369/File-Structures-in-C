@@ -240,6 +240,287 @@ int delete_fixed_length_record(uint32_t id) {
     return -1; // no matching ID
 }
 
+// ------------------------------------------------------------------------
+
+// Variable length records
+
+#define BIG_NAME_LENGTH 64
+#define VARIABLE_LENGTH_RECORD_SIZE 18
+#define VARIABLE_LENGTH_RECORDS_FILE "DATA_VARIABLE_LENGTH"
+#define VARIABLE_LENGTH_RECORD_FIXED_PARTS 10 // id, name_bytes, score, year, month, day
+
+static FILE* variable_length_records_file;
+// File structure:
+// |RECORD LENGTH BYTE|RECORD DATA|BREADCRUMB LENGTH BYTE|BREADCRUMB BYTES
+
+// Variable length records:
+// ID: 4 bytes
+// name_bytes: 1 byte (characters + \0)
+// Name: 8 bytes
+// Score: 1 byte
+// Year: 2 bytes
+// Month: 1 byte
+// Day: 1 byte
+// RECORD = 18 BYTES
+#pragma pack(push, 1)
+typedef struct {
+    uint32_t id;
+    uint8_t name_bytes; // number of characters + 1 (null character)
+    char *name;
+    uint8_t score;
+    uint16_t year;
+    uint8_t month;
+    uint8_t day;
+} variable_record;
+#pragma pack(pop)
+
+// -1 : Can not add record, given already (id) exists
+// 0 : Success
+// else : error
+int add_variable_length_record(
+    uint32_t id, const char* name, uint8_t score,
+    uint16_t year, uint8_t month, uint8_t day
+) {
+    // Move to beginning of file
+    rewind(fixed_length_records_file);
+    size_t name_len = strlen(name);
+    uint8_t new_record_length = VARIABLE_LENGTH_RECORD_FIXED_PARTS+name_len;
+    uint8_t current_record_length = 0, current_breadcrumb_length = 0;
+    while (1) {
+        if (fread(&current_record_length, 1, sizeof(uint8_t), variable_length_records_file) == sizeof(uint8_t)) {
+            uint32_t current_record_id;
+            if (fread(&current_record_id, 1, sizeof(uint32_t), variable_length_records_file) == sizeof(uint32_t)) {
+                // Successfully read record ID
+                if (current_record_id == id) {
+                    // Can not add record, given already (id) exists
+                    return -1;
+                } else if (current_record_id == DELETED_RECORD_ID && new_record_length <= current_record_length) {
+                    // Seek back to record length byte
+                    long steps = 0;
+                    steps += sizeof(uint32_t); // Seek over ID
+                    steps += sizeof(uint8_t); // Seek back to record length byte
+                    fseek(variable_length_records_file, -steps, SEEK_CUR);
+                    break;
+                } else {
+                    // Non-deleted record OR delete record with little space
+                    // Seek over remaining data in record
+                    if (fseek(variable_length_records_file, current_record_length - sizeof(uint32_t), SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
+                        fprintf(
+                            stderr,
+                            "Failed to seek to record end in file '%s'",
+                            VARIABLE_LENGTH_RECORDS_FILE
+                        );
+                        return 1;
+                    }
+                }
+                // Check if breadcrumb area is enough
+                // Read breadcrumb length byte
+                if (fread(&current_breadcrumb_length, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
+                    fprintf(
+                        stderr,
+                        "Failed to read breadcrumb length byte in file '%s'",
+                        VARIABLE_LENGTH_RECORDS_FILE
+                    );
+                    return 1;
+                }
+                if (current_record_id == DELETED_RECORD_ID && new_record_length <= current_record_length + current_breadcrumb_length) {
+                    // Seek back current record length byte
+                    // New record will replace this deleted record
+                    long steps = 1; // skip breadcrumb length byte
+                    steps += current_record_length; // skip data in this delete record
+                    steps += 1; // Seek back to record length byte
+                    fseek(variable_length_records_file, -steps, SEEK_CUR);
+                    break;
+                } else if (current_record_id != DELETED_RECORD_ID && new_record_length+1 <= current_breadcrumb_length) {
+                    // Seek back to breadcrumb length byte, it's the record length byte of the new record
+                    fseek(variable_length_records_file, -1L, SEEK_CUR);
+                    break;
+                } else {
+                    // Breadcrumb are is NOT enough
+                    // Seek to next record
+                    if (fseek(variable_length_records_file, current_breadcrumb_length, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
+                        fprintf(
+                            stderr,
+                            "Failed to seek to next record in file '%s'",
+                            VARIABLE_LENGTH_RECORDS_FILE
+                        );
+                        return 1;
+                    }
+                }
+            } else if (!feof(variable_length_records_file)) {
+                // Failed to read record ID before end of file
+                fprintf(
+                    stderr,
+                    "Failed to read record ID before end of file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+                return 1;
+            } else {
+                // Incomplete record
+                fprintf(
+                    stderr,
+                    "Incomplete record with missing ID field at end of file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+                return 1;
+            }
+        } else if (!feof(variable_length_records_file)) {
+            // Failed to read record length before end of file
+            fprintf(
+                stderr,
+                "Failed to read record length byte before end of file '%s'\n",
+                VARIABLE_LENGTH_RECORDS_FILE
+            );
+            return 1;
+        } else {
+            // End of File
+            // Append new record
+            break;
+        }
+    }
+    variable_record* new_record = calloc(1, VARIABLE_LENGTH_RECORD_SIZE);
+    new_record->id = id;
+    new_record->name_bytes = name_len;
+    new_record->name = calloc(1, new_record->name_bytes);
+    strncpy(new_record->name, name, new_record->name_bytes);
+    new_record->name[new_record->name_bytes-1] = '\0';
+    new_record->score = score;
+    new_record->year = year;
+    new_record->month = month;
+    new_record->day = day;
+    // Write record length byte
+    if (
+        fputc(new_record_length, variable_length_records_file) !=
+        new_record_length
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record length byte in file '%s'\n",
+            VARIABLE_LENGTH_RECORDS_FILE
+        );
+        return 1;
+    }
+    // Write record data
+    // 1 - ID
+    if (
+        fwrite(
+            &(new_record->id), 1,
+            sizeof(uint32_t), variable_length_records_file
+        ) != sizeof(uint32_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record ID in file '%s'\n",
+            VARIABLE_LENGTH_RECORDS_FILE
+        );
+        return 1;
+    }
+    // 2 - Name length field
+    if (
+        fwrite(
+            &(new_record->name_bytes), 1,
+            sizeof(uint8_t), variable_length_records_file
+        ) != sizeof(uint8_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record name length byte in file '%s'\n",
+            VARIABLE_LENGTH_RECORDS_FILE
+        );
+        return 1;
+    }
+    // 3 - Name
+    if (
+        fwrite(
+            new_record->name, 1,
+            new_record->name_bytes, variable_length_records_file
+        ) != new_record->name_bytes
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record name field in file '%s'\n",
+            VARIABLE_LENGTH_RECORDS_FILE
+        );
+        return 1;
+    }
+    // 4 - Score
+    if (
+        fwrite(
+            &(new_record->score), 1,
+            sizeof(uint8_t), variable_length_records_file
+        ) != sizeof(uint8_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record score field in file '%s'\n",
+            VARIABLE_LENGTH_RECORDS_FILE
+        );
+        return 1;
+    }
+    // 5 - Year
+    if (
+        fwrite(
+            &(new_record->year), 1,
+            sizeof(uint16_t), variable_length_records_file
+        ) != sizeof(uint16_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record year field in file '%s'\n",
+            VARIABLE_LENGTH_RECORDS_FILE
+        );
+        return 1;
+    }
+    // 6 - Month
+    if (
+        fwrite(
+            &(new_record->month), 1,
+            sizeof(uint8_t), variable_length_records_file
+        ) != sizeof(uint8_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record month field in file '%s'\n",
+            VARIABLE_LENGTH_RECORDS_FILE
+        );
+        return 1;
+    }
+    // 7 - Day
+    if (
+        fwrite(
+            &(new_record->day), 1,
+            sizeof(uint8_t), variable_length_records_file
+        ) != sizeof(uint8_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record day field in file '%s'\n",
+            VARIABLE_LENGTH_RECORDS_FILE
+        );
+        return 1;
+    }
+    // 8 - Breadcrumb length byte
+    uint8_t new_record_breadcrumb_bytes = 0;
+    new_record_breadcrumb_bytes += current_record_length;
+    new_record_breadcrumb_bytes += current_breadcrumb_length;
+    if (new_record_breadcrumb_bytes > 0) {
+        new_record_breadcrumb_bytes -= new_record_length;
+    }
+    if (
+        fputc(new_record_breadcrumb_bytes, variable_length_records_file) != new_record_breadcrumb_bytes
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write new record breadcrumb length byte in file '%s'\n",
+            VARIABLE_LENGTH_RECORDS_FILE
+        );
+        return 1;
+    }
+    // Immediately write to disk
+    fflush(variable_length_records_file);
+    return 0;
+}
+
 int main() {
     fixed_length_records_file = fopen(
         FIXED_LENGTH_RECORDS_FILE, "rb+"
@@ -256,6 +537,24 @@ int main() {
         printf(
             "Created file '%s'\n\n",
             FIXED_LENGTH_RECORDS_FILE
+        );
+    }
+
+    variable_length_records_file = fopen(
+        VARIABLE_LENGTH_RECORDS_FILE, "rb+"
+    );
+    if (!variable_length_records_file) {
+        // File does not exist
+        printf(
+            "Creating file '%s' . . .\n",
+            VARIABLE_LENGTH_RECORDS_FILE
+        );
+        variable_length_records_file = fopen(
+            VARIABLE_LENGTH_RECORDS_FILE, "wb+"
+        );
+        printf(
+            "Created file '%s'\n\n",
+            VARIABLE_LENGTH_RECORDS_FILE
         );
     }
 
@@ -565,7 +864,72 @@ int main() {
                 } else if (choice == 5) {
                     goto MAIN_MENU;
                 } else if (choice == 1) {
-                    //
+                    printf("Variable length records -> add record\n");
+
+                    int64_t id;
+                    while (1) {
+                        printf("ID > ");
+                        scanf("%ld", &id);
+                        if (id <= 0) printf("ID must be positive\n");
+                        else break;
+                    }
+
+                    printf("name > ");
+                    (void)getchar(); // Skip \n from last call to scanf
+                    char *name = read_string(BIG_NAME_LENGTH);
+
+                    int score;
+                    while (1) {
+                        printf("score > ");
+                        scanf("%d", &score);
+                        if (score < 0 || score > 100) {
+                            printf("Score is an integer in range 0..100 inclusive\n");
+                        } else {
+                            break;
+                        }
+                    }
+
+                    int year;
+                    printf("year > ");
+                    scanf("%d", &year);
+                    int is_leap_year = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
+
+                    int month;
+                    while (1) {
+                        printf("month > ");
+                        scanf("%d", &month);
+                        if (month < 0 || month > 12) printf("Invalid month %d\n", month);
+                        else break;
+                    }
+
+                    int day;
+                    while (1) {
+                        printf("day > ");
+                        scanf("%d", &day);
+                        uint32_t max = MONTHS_DAYS[month-1];
+                        if (month == 2 && is_leap_year) max = 28;
+                        if (day == 0 || day > max) {
+                            printf("Invalid day for month %s\n", MONTHS_NAMES[month-1]);
+                            printf("Allowed values in range 1..%u\n", max);
+                        } else break;
+                    }
+
+                    int added = add_variable_length_record(
+                        id, name, score,
+                        (uint16_t)year, month, day
+                    );
+                    if (added == -1) {
+                        fprintf(
+                            stderr,
+                            "Record with ID '%ld' already exists\n",
+                            id
+                        );
+                    } else if (added == 0) {
+                        printf("Record added successfully\n");
+                    } else {
+                        fprintf(stderr, "Failed to add record\n");
+                    }
+                    printf("\n");
                 }
             }
         } else {
