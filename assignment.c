@@ -17,6 +17,15 @@ static const char* MONTHS_NAMES[12] = {
     "October", "November", "December"
 };
 
+char* read_string(size_t max) {
+    char *buffer = NULL;
+    size_t len = 0;
+    if (getline(&buffer, &len, stdin) != -1) {
+        for (size_t i = max-1;i < len;i++) buffer[i] = '\0';
+        len = max;
+    }
+    return buffer;
+}
 // ------------------------------------------------------------------------
 
 // Fixed length records
@@ -58,7 +67,7 @@ void print_fixed_length_record(const fixed_record* r) {
     printf("Day: %u\n", r->day);
 }
 
-// -1 : Can not add record, given (id) exists
+// -1 : Can not add record, given already (id) exists
 // 0 : Success
 // else : error
 int add_fixed_length_record(
@@ -76,7 +85,7 @@ int add_fixed_length_record(
         );
         if (bytes_received == sizeof(uint32_t)) {
             if (current_id == id) {
-                // Can not add record, given (id) exists
+                // Can not add record, given already (id) exists
                 return -1;
             } else if (current_id == DELETED_RECORD_ID) {
                 // Overwrite this record
@@ -293,15 +302,8 @@ int main() {
                     }
 
                     printf("name (15 characters max) > ");
-                    char* name = calloc(1, MAX_NAME_FIELD_LENGTH);
                     (void)getchar(); // Skip \n from last call to scanf
-                    fgets(name, MAX_NAME_FIELD_LENGTH, stdin);
-                    for (int i = 0;;i++) {
-                        if (name[i] == '\n') {
-                            name[i] = '\0';
-                            break;
-                        }
-                    }
+                    char *name = read_string(MAX_NAME_FIELD_LENGTH);
 
                     int score;
                     while (1) {
@@ -436,15 +438,8 @@ int main() {
                                 }
                             } else if (choice == 2) {
                                 printf("Enter new name (15 characters max) > ");
-                                char* new_name = calloc(1, MAX_NAME_FIELD_LENGTH);
                                 (void)getchar(); // Skip \n from last call to scanf
-                                fgets(new_name, MAX_NAME_FIELD_LENGTH, stdin);
-                                for (int i = 0;;i++) {
-                                    if (new_name[i] == '\n') {
-                                        new_name[i] = '\0';
-                                        break;
-                                    }
-                                }
+                                char *new_name = read_string(MAX_NAME_FIELD_LENGTH);
                                 int cmp = strncmp(id_record->name, new_name, MAX_NAME_FIELD_LENGTH);
                                 if (cmp) {
                                     strncpy(id_record->name, new_name, MAX_NAME_FIELD_LENGTH);
