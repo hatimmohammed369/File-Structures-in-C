@@ -524,9 +524,9 @@ INSERTION_ERROR:
 variable_record* access_variable_length_record(uint32_t id) {
     rewind(variable_length_records_file);
     variable_record* requested = calloc(1, VARIABLE_LENGTH_RECORD_SIZE);
+    uint8_t length_byte, breadcrumb_byte;
     while (1) {
-        uint8_t record_length_byte;
-        if (fread(&record_length_byte, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
+        if (fread(&length_byte, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
             if (!feof(variable_length_records_file)) {
                 fprintf(
                     stderr,
@@ -537,7 +537,7 @@ variable_record* access_variable_length_record(uint32_t id) {
             break;
         }
         // Skip breadcrumb length byte
-        if (fgetc(variable_length_records_file) == EOF) {
+        if (fread(&breadcrumb_byte, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
             fprintf(
                 stderr,
                 "Failed to read record breadcrumb length byte in file '%s'",
@@ -618,7 +618,8 @@ variable_record* access_variable_length_record(uint32_t id) {
             // This record's ID does not match requested ID
             // Seek to next record
             // Seek over remaining bytes in this record
-            long steps = record_length_byte - sizeof(uint32_t);
+            long steps = length_byte - sizeof(uint32_t);
+            steps += breadcrumb_byte; // Skip over breadcrumb
             if (fseek(variable_length_records_file, steps, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
                 fprintf(
                     stderr,
