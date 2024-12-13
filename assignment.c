@@ -35,7 +35,7 @@ char* read_string(size_t max) {
 // Fixed length records
 
 #define MAX_NAME_FIELD_LENGTH 16 // 15 characters + \0 character
-#define FIXED_LENGTH_RECORDS_FILE "DATA_FIXED_LENGTH"
+#define FIXED_LENGTH_RECORDS_FILE "fixed_length_records.dat"
 #define FIXED_LENGTH_RECORD_SIZE 25
 
 static FILE* fixed_length_records_file;
@@ -250,7 +250,7 @@ int delete_fixed_length_record(uint32_t id) {
 
 #define BIG_NAME_LENGTH 64
 #define VARIABLE_LENGTH_RECORD_SIZE 18
-#define VARIABLE_LENGTH_RECORDS_FILE "DATA_VARIABLE_LENGTH"
+#define VARIABLE_LENGTH_RECORDS_FILE "variable_length_records.dat"
 #define VARIABLE_LENGTH_RECORD_FIXED_PARTS 10 // id, name_bytes, score, year, month, day
 
 static FILE* variable_length_records_file;
@@ -963,7 +963,7 @@ int main() {
                     printf("\n");
                 } else {
                     printf("Invalid choice %d\n", choice);
-                    printf("Please try again\n");
+                    printf("Please try again\n\n");
                 }
             }
         } else if (choice == 2) {
@@ -1072,7 +1072,7 @@ int main() {
                     printf("\n");
                 } else {
                     printf("Invalid choice %d\n", choice);
-                    printf("Please try again\n");
+                    printf("Please try again\n\n");
                 }
             }
         } else {
