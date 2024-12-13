@@ -19,10 +19,14 @@ static const char* MONTHS_NAMES[12] = {
 
 char* read_string(size_t max) {
     char *buffer = NULL;
-    size_t len = 0;
-    if (getline(&buffer, &len, stdin) != -1) {
-        for (size_t i = max-1;i < len;i++) buffer[i] = '\0';
-        len = max;
+    size_t buffer_size;
+    ssize_t buffer_length;
+    if ((buffer_length = getline(&buffer, &buffer_size, stdin)) != -1) {
+        for (size_t i = 0;i < buffer_length;i++)
+            if (buffer[i] == '\n') {
+                for (size_t j = i;j < buffer_length;j++) buffer[j] = '\0';
+                break;
+            }
     }
     return buffer;
 }
@@ -283,8 +287,9 @@ int add_variable_length_record(
 ) {
     // Move to beginning of file
     rewind(fixed_length_records_file);
-    size_t name_len = strlen(name);
-    uint8_t new_record_length = VARIABLE_LENGTH_RECORD_FIXED_PARTS+name_len;
+    size_t name_bytes = strlen(name);
+    uint8_t new_record_length =
+        VARIABLE_LENGTH_RECORD_FIXED_PARTS + name_bytes;
     uint8_t current_record_length = 0, current_breadcrumb_length = 0;
     while (1) {
         if (fread(&current_record_length, 1, sizeof(uint8_t), variable_length_records_file) == sizeof(uint8_t)) {
@@ -380,10 +385,10 @@ int add_variable_length_record(
     }
     variable_record* new_record = calloc(1, VARIABLE_LENGTH_RECORD_SIZE);
     new_record->id = id;
-    new_record->name_bytes = name_len;
-    new_record->name = calloc(1, new_record->name_bytes);
+    new_record->name_bytes = name_bytes;
+    new_record->name = calloc(1, new_record->name_bytes + 1);
     strncpy(new_record->name, name, new_record->name_bytes);
-    new_record->name[new_record->name_bytes-1] = '\0';
+    new_record->name[new_record->name_bytes] = '\0';
     new_record->score = score;
     new_record->year = year;
     new_record->month = month;
@@ -547,7 +552,7 @@ variable_record* access_variable_length_record(uint32_t id) {
                     break;
                 }
                 // 3 - Read name
-                requested->name = calloc(1, requested->name_bytes);
+                requested->name = calloc(1, requested->name_bytes + 1);
                 if (fread(requested->name, 1, requested->name_bytes, variable_length_records_file) < requested->name_bytes) {
                     fprintf(
                         stderr,
@@ -557,6 +562,7 @@ variable_record* access_variable_length_record(uint32_t id) {
                     free(requested->name);
                     break;
                 }
+                requested->name[requested->name_bytes] = '\0';
                 // 4 - Read score
                 if (fread(&(requested->score), 1, sizeof(uint8_t), variable_length_records_file) < sizeof(uint8_t)) {
                     fprintf(
