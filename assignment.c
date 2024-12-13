@@ -354,8 +354,7 @@ int add_variable_length_record(
             (current_id != DELETED_RECORD_ID && new_record_length <= current_breadcrumb_length)
         ) {
             new_record_breadcrumb_bytes = current_breadcrumb_length;
-            if (new_record_length > current_record_length)
-                new_record_breadcrumb_bytes -= (new_record_length - current_record_length);
+            new_record_breadcrumb_bytes += (current_record_length - new_record_length);
             long steps = 0;
             steps += sizeof(uint32_t); // Seek over ID
             steps += sizeof(uint8_t); // Seek over breadcrumb length byte
