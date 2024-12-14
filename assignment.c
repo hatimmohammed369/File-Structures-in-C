@@ -37,6 +37,7 @@ char* read_string(size_t max) {
 #define MAX_NAME_FIELD_LENGTH 16 // 15 characters + \0 character
 #define FIXED_LENGTH_RECORDS_FILE "fixed_length_records.dat"
 #define FIXED_LENGTH_RECORD_SIZE 25
+#define FIXED_RECORD_MINUS_ID (FIXED_LENGTH_RECORD_SIZE - sizeof(uint32_t))
 
 static FILE* fixed_length_records_file;
 
@@ -80,55 +81,53 @@ int add_fixed_length_record(
 ) {
     // Move to beginning of file
     rewind(fixed_length_records_file);
-    const long rest = FIXED_LENGTH_RECORD_SIZE - sizeof(uint32_t);
     uint32_t current_id;
     while (1) {
-        size_t bytes_received = fread(
-            &current_id, 1,
-            sizeof(uint32_t), fixed_length_records_file
-        );
-        if (bytes_received == sizeof(uint32_t)) {
-            if (current_id == id) {
-                // Can not add record, given already (id) exists
-                return -1;
-            } else if (current_id == DELETED_RECORD_ID) {
-                // Overwrite this record
-                // Seek to record head
-                // Move sizeof(uint32_t) steps backwards
-                if (fseek(fixed_length_records_file, -sizeof(uint32_t), SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
-                    fprintf(
-                        stderr,
-                        "Failed to seek to record head in file '%s'",
-                        FIXED_LENGTH_RECORDS_FILE
-                    );
-                    return 1;
-                } else {
-                    // Seek to record head successful
-                    break;
-                }
+        if (fread(&current_id, 1, sizeof(uint32_t), fixed_length_records_file) == sizeof(uint32_t)) {
+            if (!feof(fixed_length_records_file)) {
+                // Failed to read record ID before end of file
+                fprintf(
+                    stderr,
+                    "Failed to read record ID before end of file '%s'\n",
+                    FIXED_LENGTH_RECORDS_FILE
+                );
+                return 1;
             } else {
-                // Seek to next record
-                if (fseek(fixed_length_records_file, rest, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
-                    fprintf(
-                        stderr,
-                        "Failed to seek to next record in file '%s'\n",
-                        FIXED_LENGTH_RECORDS_FILE
-                    );
-                    return 1;
-                }
+                // End of File
+                // Append new record
+                break;
             }
-        } else if (!feof(fixed_length_records_file)) {
-            // Failed to read record ID before end of file
-            fprintf(
-                stderr,
-                "Failed to read record ID before end of file '%s'\n",
-                FIXED_LENGTH_RECORDS_FILE
-            );
-            return 1;
+        }
+        // Successfully read ID
+        if (current_id == id) {
+            // Can not add record, given already (id) exists
+            return -1;
+        } else if (current_id == DELETED_RECORD_ID) {
+            // Overwrite this record
+            // Seek to record head
+            // Move sizeof(uint32_t) steps backwards
+            if (fseek(fixed_length_records_file, -sizeof(uint32_t), SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
+                fprintf(
+                    stderr,
+                    "Failed to seek to record head in file '%s'",
+                    FIXED_LENGTH_RECORDS_FILE
+                );
+                return 1;
+            } else {
+                // Seek to record head successful
+                // Overwrite this record with new data
+                break;
+            }
         } else {
-            // End of File
-            // Append new record
-            break;
+            // Seek to next record
+            if (fseek(fixed_length_records_file, FIXED_RECORD_MINUS_ID, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
+                fprintf(
+                    stderr,
+                    "Failed to seek to next record in file '%s'\n",
+                    FIXED_LENGTH_RECORDS_FILE
+                );
+                return 1;
+            }
         }
     }
     // Write new record
@@ -139,21 +138,18 @@ int add_fixed_length_record(
     new_record->year = year;
     new_record->month = month;
     new_record->day = day;
-    size_t bytes_written = fwrite(
-        new_record, 1,
-        FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
-    );
-    // Immediately write to file
-    fflush(fixed_length_records_file);
-    free(new_record);
-    if (bytes_written != FIXED_LENGTH_RECORD_SIZE) {
+    if (fwrite(new_record, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) != FIXED_LENGTH_RECORD_SIZE) {
         fprintf(
             stderr,
             "Failed to write record to file '%s'\n",
             FIXED_LENGTH_RECORDS_FILE
         );
+        free(new_record);
         return 1;
     }
+    free(new_record);
+    // Immediately write to file
+    fflush(fixed_length_records_file);
     // Record added successfully
     return 0;
 }
@@ -192,7 +188,6 @@ fixed_record* access_fixed_length_record(uint32_t id) {
 int delete_fixed_length_record(uint32_t id) {
     // Move to beginning of file
     rewind(fixed_length_records_file);
-    const long rest = FIXED_LENGTH_RECORD_SIZE - sizeof(uint32_t);
     uint32_t current_id;
     while (1) {
         size_t bytes_received = fread(
@@ -219,7 +214,7 @@ int delete_fixed_length_record(uint32_t id) {
                 return 0;
             } else {
                 // Seek to next record
-                if (fseek(fixed_length_records_file, rest, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
+                if (fseek(fixed_length_records_file, FIXED_RECORD_MINUS_ID, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
                     fprintf(
                         stderr,
                         "Failed to seek to next record head in file '%s' end\n",
