@@ -283,15 +283,20 @@ typedef struct {
 // else : error
 int add_variable_length_record(
     uint32_t id, const char* name, uint8_t score,
-    uint16_t year, uint8_t month, uint8_t day
+    uint16_t year, uint8_t month, uint8_t day,
+    int search, uint8_t insertion_breadcrumb
 ) {
-    // Move to beginning of file
-    rewind(variable_length_records_file);
     size_t name_bytes = strlen(name);
     uint8_t new_record_length =
         VARIABLE_LENGTH_RECORD_FIXED_PARTS + name_bytes;
     uint8_t current_record_length = 0, current_breadcrumb_length = 0;
     uint8_t new_record_breadcrumb_bytes = 0;
+    if (!search) {
+        // Insert record at this position directly
+        goto INSERTION;
+    }
+    // Move to beginning of file
+    rewind(variable_length_records_file);
     while (1) {
         // 1 - Read record length byte
         if (fread(&current_record_length, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
@@ -396,6 +401,7 @@ int add_variable_length_record(
             }
         }
     }
+INSERTION:
     // Write record length byte
     if (
         fputc(new_record_length, variable_length_records_file) !=
@@ -409,10 +415,8 @@ int add_variable_length_record(
         return 1;
     }
     // Write breadcrumb length byte
-    if (
-        fputc(new_record_breadcrumb_bytes, variable_length_records_file) !=
-            new_record_breadcrumb_bytes
-    ) {
+    uint8_t breadcrumb = search ? new_record_breadcrumb_bytes : insertion_breadcrumb ;
+    if (fputc(breadcrumb, variable_length_records_file) != breadcrumb) {
         fprintf(
             stderr,
             "Failed to write new record breadcrumb length byte in file '%s'\n",
@@ -521,10 +525,11 @@ int add_variable_length_record(
     }
     // Immediately write to disk
     fflush(variable_length_records_file);
+    // Successfully added record
     return 0;
 }
 
-variable_record* access_variable_length_record(uint32_t id) {
+variable_record* access_variable_length_record(uint32_t id, uint8_t* breadcrumb_length) {
     rewind(variable_length_records_file);
     variable_record* requested = calloc(1, VARIABLE_LENGTH_RECORD_SIZE);
     uint8_t length_byte, breadcrumb_byte;
@@ -549,6 +554,7 @@ variable_record* access_variable_length_record(uint32_t id) {
             );
             break;
         }
+        if (breadcrumb_length) *breadcrumb_length = breadcrumb_byte;
         // 1 - Read ID
         if (fread(&(requested->id), 1, sizeof(uint32_t), variable_length_records_file) < sizeof(uint32_t)) {
             fprintf(
@@ -1061,7 +1067,7 @@ int main() {
             VARIABLE_LENGTH_RECORDS_MENU:
                 printf("Variable length records data file menu:\n");
                 printf("1 - Add record\n");
-                /*printf("2 - Update record\n");*/
+                printf("2 - Update record\n");
                 printf("3 - Delete record\n");
                 printf("4 - Access a record by ID\n");
                 printf("5 - Previous menu\n");
@@ -1127,7 +1133,7 @@ int main() {
 
                     int added = add_variable_length_record(
                         id, name, score,
-                        (uint16_t)year, month, day
+                        (uint16_t)year, month, day, 1, 0
                     );
                     if (added == -1) {
                         fprintf(
@@ -1139,6 +1145,170 @@ int main() {
                         printf("Record added successfully\n");
                     } else {
                         fprintf(stderr, "Failed to add record\n");
+                    }
+                    printf("\n");
+                } else if (choice == 2) {
+                    // Update record
+                    printf("Fixed length records -> update record\n");
+                    int64_t id;
+                    while (1) {
+                        printf("Enter record ID > ");
+                        scanf("%ld", &id);
+                        if (id <= 0) printf("ID must be positive\n");
+                        else break;
+                    }
+                    uint8_t breadcrumb_length;
+                    variable_record* id_record = access_variable_length_record(id, &breadcrumb_length);
+                    uint8_t old_record_size = VARIABLE_LENGTH_RECORD_FIXED_PARTS;
+                    if (id_record) old_record_size += id_record->name_bytes;
+                    if (!id_record) {
+                        fprintf(stderr, "No record with ID '%ld'\n", id);
+                    } else {
+                        int update_values = 0;
+                        printf("Retrieved record with ID '%ld':\n", id);
+                        print_variable_length_record(id_record);
+                        while (1) {
+                            printf("Variable length record update menu:\n");
+                            printf("1 - Update field (ID)\n");
+                            printf("2 - Update field (Name)\n");
+                            printf("3 - Update field (Score)\n");
+                            printf("4 - Update field (Year)\n");
+                            printf("5 - Update field (Month)\n");
+                            printf("6 - Update field (Day)\n");
+                            printf("7 - View new record\n");
+                            printf("8 - Finish and update record\n");
+                            printf("9 - Previous menu\n");
+                            printf("0 - Exit program\n");
+                            printf("> ");
+                            scanf("%d", &choice);
+                            if (choice == 0) {
+                                free(id_record);
+                                goto EXIT;
+                            } else if (choice == 9) {
+                                free(id_record);
+                                goto VARIABLE_LENGTH_RECORDS_MENU;
+                            } else if (choice == 8) {
+                                if (update_values) {
+                                    uint8_t updated_record_size = VARIABLE_LENGTH_RECORD_FIXED_PARTS + id_record->name_bytes;
+                                    if (updated_record_size <= old_record_size + breadcrumb_length) {
+                                        // Update in place
+                                        long steps = 0;
+                                        steps += breadcrumb_length; // Seek over breadcrumb
+                                        steps += old_record_size; // Seek over old data
+                                        steps += sizeof(uint8_t); // Seek over breadcrumb length byte
+                                        steps += sizeof(uint8_t); // Seek over record length byte
+                                        steps *= -1; // Seek backwards
+                                        fseek(variable_length_records_file, steps, SEEK_CUR);
+                                        // Insert in place
+                                        add_variable_length_record(
+                                            id_record->id, id_record->name, id_record->score,
+                                            id_record->year, id_record->month, id_record->day,
+                                            0, (old_record_size + breadcrumb_length) - updated_record_size
+                                        );
+                                        printf("Record updated successfully\n");
+                                    } else {
+                                        // New record is too large, delete it then insert updated record
+                                        int step = delete_variable_length_record(id);
+                                        if (step == 0) {
+                                            step = add_variable_length_record(
+                                                id_record->id, id_record->name, id_record->score,
+                                                id_record->year, id_record->month, id_record->day, 1, 0
+                                            );
+                                            if (step == 0) {
+                                                printf("Record updated successfully\n");
+                                            } else {
+                                                fprintf(stderr, "Failed to update record\n");
+                                            }
+                                        } else {
+                                            fprintf(stderr, "Failed to update record\n");
+                                        }
+                                    }
+                                }
+                                free(id_record);
+                                printf("\n");
+                                goto VARIABLE_LENGTH_RECORDS_MENU;
+                            } else if (choice == 7) {
+                                printf("Pending data:\n");
+                                print_variable_length_record(id_record);
+                            } else if (choice == 1) {
+                                int64_t new_id;
+                                while (1) {
+                                    printf("Enter new ID > ");
+                                    scanf("%ld", &new_id);
+                                    if (new_id <= 0) printf("ID must be positive\n");
+                                    else break;
+                                }
+                                if (id_record->id != new_id) {
+                                    id_record->id = new_id;
+                                    update_values = 1;
+                                }
+                            } else if (choice == 2) {
+                                printf("Enter new name > ");
+                                (void)getchar(); // Skip \n from last call to scanf
+                                char *new_name = read_string(BIG_NAME_LENGTH);
+                                uint8_t new_name_len = strlen(new_name);
+                                if (
+                                    id_record->name_bytes != new_name_len ||
+                                    strncmp(id_record->name, new_name, id_record->name_bytes)
+                                ) {
+                                    id_record->name_bytes = new_name_len;
+                                    free(id_record->name);
+                                    id_record->name = calloc(1, id_record->name_bytes);
+                                    strncpy(id_record->name, new_name, new_name_len);
+                                    update_values = 1;
+                                }
+                            } else if (choice == 3) {
+                                int new_score;
+                                while (1) {
+                                    printf("Enter new score > ");
+                                    scanf("%d", &new_score);
+                                    if (new_score < 0 || new_score > 100) {
+                                        printf("Score is an integer in range 0..100 inclusive\n");
+                                    } else {
+                                        break;
+                                    }
+                                }
+                                if (id_record->score != new_score) {
+                                    id_record->score = new_score;
+                                    update_values = 1;
+                                }
+                            } else if (choice == 4) {
+                                int new_year;
+                                printf("Enter new year > ");
+                                scanf("%d", &new_year);
+                                if (id_record->year != new_year) {
+                                    id_record->year = new_year;
+                                    update_values = 1;
+                                }
+                            } else if (choice == 5) {
+                                int new_month;
+                                while (1) {
+                                    printf("Enter new month > ");
+                                    scanf("%d", &new_month);
+                                    if (new_month < 0 || new_month > 12) printf("Invalid month %d\n", new_month);
+                                    else break;
+                                }
+                                if (id_record->month != new_month) {
+                                    id_record->month = new_month;
+                                    update_values = 1;
+                                }
+                            } else if (choice == 6) {
+                                int new_day;
+                                while (1) {
+                                    printf("Enter new day > ");
+                                    scanf("%d", &new_day);
+                                    if (new_day == 0 || new_day > 31) {
+                                        printf("Invalid day value %d", new_day);
+                                    } else {
+                                        break;
+                                    }
+                                }
+                                if (id_record->day != new_day) {
+                                    id_record->day = new_day;
+                                    update_values = 1;
+                                }
+                            }
+                        }
                     }
                     printf("\n");
                 } else if (choice == 3) {
@@ -1174,7 +1344,8 @@ int main() {
                         if (id <= 0) printf("ID must be positive\n");
                         else break;
                     }
-                    variable_record* retrieved_record = access_variable_length_record(id);
+                    variable_record* retrieved_record =
+                        access_variable_length_record(id, NULL);
                     if (retrieved_record) {
                         printf("Retrieved record with ID '%ld':\n", id);
                         print_variable_length_record(retrieved_record);
