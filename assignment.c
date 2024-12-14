@@ -1225,6 +1225,16 @@ int main() {
                         } else break;
                     }
 
+                    printf("Confirm record insertion ?\n");
+                    printf("0 - No\n");
+                    printf("1 - Yes\n");
+                    printf("> ");
+                    scanf("%d", &choice);
+                    if (choice == 0) {
+                        printf("Insertion aborted\n\n");
+                        goto VARIABLE_LENGTH_RECORDS_MENU;
+                    }
+
                     int added = add_variable_length_record(
                         id, name, score,
                         (uint16_t)year, month, day, 1, 0
