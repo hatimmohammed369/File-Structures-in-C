@@ -648,6 +648,8 @@ int delete_variable_length_record(uint32_t id) {
     rewind(variable_length_records_file);
     uint8_t record_length, breadcrumb_length;
     uint32_t current_id;
+    long previous_breadcrumb_offset = -1;
+    uint8_t previous_breadcrumb_value = 0;
     while (1) {
         // Read record length byte
         if (fread(&record_length, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
@@ -706,10 +708,24 @@ int delete_variable_length_record(uint32_t id) {
                 fputc(0, variable_length_records_file);
             // Immediately write to file
             fflush(variable_length_records_file);
+            fseek(
+                variable_length_records_file,
+                previous_breadcrumb_offset - ftell(variable_length_records_file),
+                SEEK_CUR
+            );
+            fputc(
+                breadcrumb_length +
+                previous_breadcrumb_value +
+                record_length + 2,
+                variable_length_records_file
+            );
+            fflush(variable_length_records_file);
             // Record deleted successfully
             return 0;
         } else {
             // This record's ID does not match requested ID
+            previous_breadcrumb_value = breadcrumb_length;
+            previous_breadcrumb_offset = ftell(variable_length_records_file) - sizeof(uint32_t) - 1;
             // Seek to next record
             // Seek over remaining bytes in this record
             long steps = 0;
