@@ -597,7 +597,7 @@ variable_record* access_variable_length_record(uint32_t id, uint8_t* breadcrumb_
                 break;
             }
             // 3 - Read name
-            requested->name = calloc(1, requested->name_bytes + 1);
+            requested->name = calloc(1, requested->name_bytes);
             if (fread(requested->name, 1, requested->name_bytes, variable_length_records_file) != requested->name_bytes) {
                 fprintf(
                     stderr,
@@ -607,7 +607,6 @@ variable_record* access_variable_length_record(uint32_t id, uint8_t* breadcrumb_
                 free(requested->name);
                 break;
             }
-            requested->name[requested->name_bytes] = '\0';
             // 4 - Read score
             if (fread(&(requested->score), 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
                 fprintf(
@@ -883,7 +882,9 @@ void display_all_variable_length_records() {
             }
             return;
         }
+        name[name_bytes] = '\0';
         printf("Name: %s\n", name);
+        free(name);
         if (fread(&score, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
             if (!feof(variable_length_records_file)) {
                 fprintf(
