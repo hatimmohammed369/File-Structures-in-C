@@ -159,25 +159,26 @@ fixed_record* access_fixed_length_record(uint32_t id) {
     rewind(fixed_length_records_file);
     fixed_record* current = calloc(1, FIXED_LENGTH_RECORD_SIZE);
     while (1) {
-        size_t bytes_received = fread(
-            current, 1,
-            FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
-        );
-        if (bytes_received == FIXED_LENGTH_RECORD_SIZE) {
-            if (current->id == id) return current;
+        if (fread(current, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) == FIXED_LENGTH_RECORD_SIZE) {
+            if (current->id == id) {
+                // Search succeeded, return data record
+                return current;
+            }
         } else if (!feof(fixed_length_records_file)) {
             // Failed to read record before end of file
             fprintf(
                 stderr,
-                "Failed to read record in file '%s'\n",
+                "Failed to read record before end of file '%s'\n",
                 FIXED_LENGTH_RECORDS_FILE
             );
             break;
         } else {
             // End of File
+            // No more records, stop
             break;
         }
     }
+    // Search failed, free (current)
     free(current);
     return NULL;
 }
@@ -190,50 +191,50 @@ int delete_fixed_length_record(uint32_t id) {
     rewind(fixed_length_records_file);
     uint32_t current_id;
     while (1) {
-        size_t bytes_received = fread(
-            &current_id, 1,
-            sizeof(uint32_t), fixed_length_records_file
-        );
-        if (bytes_received == sizeof(uint32_t)) {
-            if (current_id == id) {
-                // Invalidate record by setting its ID to 0
-                // First, seek to record head
-                if (fseek(fixed_length_records_file, -sizeof(uint32_t), SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
-                    fprintf(
-                        stderr,
-                        "Failed to seek to record head in file '%s' end\n",
-                        FIXED_LENGTH_RECORDS_FILE
-                    );
-                }
-                // Invalidate ID
-                for (int i = 1;i <= sizeof(uint32_t);i++)
-                    fputc(0, fixed_length_records_file);
-                // Immediately write to file
-                fflush(fixed_length_records_file);
-                // Record deleted successfully
-                return 0;
+        if (fread(&current_id, 1, sizeof(uint32_t), fixed_length_records_file) == sizeof(uint32_t)) {
+            if (!feof(fixed_length_records_file)) {
+                // Failed to read record ID before end of file
+                fprintf(
+                    stderr,
+                    "Failed to read record ID before end of file '%s'\n",
+                    FIXED_LENGTH_RECORDS_FILE
+                );
+                return 1; // Error
             } else {
-                // Seek to next record
-                if (fseek(fixed_length_records_file, FIXED_RECORD_MINUS_ID, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
-                    fprintf(
-                        stderr,
-                        "Failed to seek to next record head in file '%s' end\n",
-                        FIXED_LENGTH_RECORDS_FILE
-                    );
-                    return 1;
-                }
+                // End of File, no matching ID
+                // Stop search
+                break;
             }
-        } else if (!feof(fixed_length_records_file)) {
-            // Failed to read record ID before end of file
-            fprintf(
-                stderr,
-                "Failed to read record ID in file '%s'\n",
-                FIXED_LENGTH_RECORDS_FILE
-            );
-            return 1; // Error
+        }
+        // Successfully obtained ID
+        if (current_id == id) {
+            // Invalidate record by setting its ID to 0
+            // First, seek to record head
+            if (fseek(fixed_length_records_file, -sizeof(uint32_t), SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
+                fprintf(
+                    stderr,
+                    "Failed to seek to record head in file '%s' end\n",
+                    FIXED_LENGTH_RECORDS_FILE
+                );
+            }
+            // Invalidate ID
+            for (int i = 1;i <= sizeof(uint32_t);i++)
+                fputc(0, fixed_length_records_file); // set each byte to 0
+            // Immediately write to file
+            fflush(fixed_length_records_file);
+            // Record deleted successfully
+            return 0;
         } else {
-            // End of File, no matching ID
-            break;
+            // This record does not match
+            // Seek to next record
+            if (fseek(fixed_length_records_file, FIXED_RECORD_MINUS_ID, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
+                fprintf(
+                    stderr,
+                    "Failed to seek to next record head in file '%s' end\n",
+                    FIXED_LENGTH_RECORDS_FILE
+                );
+                return 1;
+            }
         }
     }
     return -1; // no matching ID
@@ -939,12 +940,13 @@ int main() {
                                         goto FIXED_LENGTH_RECORDS_MENU;
                                     }
                                     // Update record
-                                    size_t bytes_written = fwrite(
-                                        id_record, 1,
-                                        FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
-                                    );
-                                    fflush(fixed_length_records_file);
-                                    if (bytes_written == FIXED_LENGTH_RECORD_SIZE) {
+                                    if (
+                                        fwrite(id_record, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) ==
+                                        FIXED_LENGTH_RECORD_SIZE
+                                    ) {
+                                        // Write succeeded
+                                        // Immediately write to disk
+                                        fflush(fixed_length_records_file);
                                         printf("Record updated successfully\n");
                                     } else {
                                         fprintf(stderr, "Failed to update record\n");
