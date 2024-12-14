@@ -257,8 +257,11 @@ void display_all_fixed_length_records() {
         fread(&r, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) ==
         FIXED_LENGTH_RECORD_SIZE
     ) {
-        print_fixed_length_record(&r);
-        printf("----------------------------------------------------------------\n");
+        if (r.id != DELETED_RECORD_ID) {
+            // Display only non-deleted records
+            print_fixed_length_record(&r);
+            printf("----------------------------------------------------------------\n");
+        }
     }
     printf("################################################################\n");
 }
