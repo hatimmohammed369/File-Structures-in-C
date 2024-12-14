@@ -83,7 +83,10 @@ int add_fixed_length_record(
     rewind(fixed_length_records_file);
     uint32_t current_id;
     while (1) {
-        if (fread(&current_id, 1, sizeof(uint32_t), fixed_length_records_file) == sizeof(uint32_t)) {
+        if (
+            fread(&current_id, 1, sizeof(uint32_t), fixed_length_records_file) !=
+            sizeof(uint32_t)
+        ) {
             if (!feof(fixed_length_records_file)) {
                 // Failed to read record ID before end of file
                 fprintf(
@@ -109,7 +112,7 @@ int add_fixed_length_record(
             if (fseek(fixed_length_records_file, -sizeof(uint32_t), SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
                 fprintf(
                     stderr,
-                    "Failed to seek to record head in file '%s'",
+                    "Failed to seek to record head in file '%s'\n",
                     FIXED_LENGTH_RECORDS_FILE
                 );
                 return 1;
@@ -159,7 +162,10 @@ fixed_record* access_fixed_length_record(uint32_t id) {
     rewind(fixed_length_records_file);
     fixed_record* current = calloc(1, FIXED_LENGTH_RECORD_SIZE);
     while (1) {
-        if (fread(current, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) == FIXED_LENGTH_RECORD_SIZE) {
+        if (
+            fread(current, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) ==
+            FIXED_LENGTH_RECORD_SIZE
+        ) {
             if (current->id == id) {
                 // Search succeeded, return data record
                 return current;
@@ -191,7 +197,10 @@ int delete_fixed_length_record(uint32_t id) {
     rewind(fixed_length_records_file);
     uint32_t current_id;
     while (1) {
-        if (fread(&current_id, 1, sizeof(uint32_t), fixed_length_records_file) == sizeof(uint32_t)) {
+        if (
+            fread(&current_id, 1, sizeof(uint32_t), fixed_length_records_file) !=
+            sizeof(uint32_t)
+        ) {
             if (!feof(fixed_length_records_file)) {
                 // Failed to read record ID before end of file
                 fprintf(
@@ -241,9 +250,13 @@ int delete_fixed_length_record(uint32_t id) {
 }
 
 void display_all_fixed_length_records() {
+    rewind(fixed_length_records_file);
     printf("################################################################\n");
     fixed_record r;
-    while (fread(&r, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) == FIXED_LENGTH_RECORD_SIZE) {
+    while (
+        fread(&r, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) ==
+        FIXED_LENGTH_RECORD_SIZE
+    ) {
         print_fixed_length_record(&r);
         printf("--------------------\n");
     }
@@ -305,7 +318,10 @@ int add_variable_length_record(
     rewind(variable_length_records_file);
     while (1) {
         // 1 - Read record length byte
-        if (fread(&current_record_length, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
+        if (
+            fread(&current_record_length, 1, sizeof(uint8_t), variable_length_records_file) !=
+            sizeof(uint8_t)
+        ) {
             if (!feof(variable_length_records_file)) {
                 // Failed to read record length before end of file
                 fprintf(
@@ -385,7 +401,7 @@ int add_variable_length_record(
             if (fseek(variable_length_records_file, current_record_length, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
                 fprintf(
                     stderr,
-                    "Failed to seek over record data bytes in file '%s'",
+                    "Failed to seek over record data bytes in file '%s'\n",
                     VARIABLE_LENGTH_RECORDS_FILE
                 );
                 return 1;
@@ -545,7 +561,7 @@ variable_record* access_variable_length_record(uint32_t id, uint8_t* breadcrumb_
             if (!feof(variable_length_records_file)) {
                 fprintf(
                     stderr,
-                    "Failed to read record length byte before end of file '%s'",
+                    "Failed to read record length byte before end of file '%s'\n",
                     VARIABLE_LENGTH_RECORDS_FILE
                 );
             }
@@ -555,37 +571,37 @@ variable_record* access_variable_length_record(uint32_t id, uint8_t* breadcrumb_
         if (fread(&breadcrumb_byte, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
             fprintf(
                 stderr,
-                "Failed to read record breadcrumb length byte in file '%s'",
+                "Failed to read record breadcrumb length byte in file '%s'\n",
                 VARIABLE_LENGTH_RECORDS_FILE
             );
             break;
         }
         if (breadcrumb_length) *breadcrumb_length = breadcrumb_byte;
         // 1 - Read ID
-        if (fread(&(requested->id), 1, sizeof(uint32_t), variable_length_records_file) < sizeof(uint32_t)) {
+        if (fread(&(requested->id), 1, sizeof(uint32_t), variable_length_records_file) != sizeof(uint32_t)) {
             fprintf(
                 stderr,
-                "Failed to read record ID in file '%s'",
+                "Failed to read record ID in file '%s'\n",
                 VARIABLE_LENGTH_RECORDS_FILE
             );
             break;
         }
         if (requested->id == id) {
             // 2 - Read name length byte
-            if (fread(&(requested->name_bytes), 1, sizeof(uint8_t), variable_length_records_file) < sizeof(uint8_t)) {
+            if (fread(&(requested->name_bytes), 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
                 fprintf(
                     stderr,
-                    "Failed to read record name length byte ID in file '%s'",
+                    "Failed to read record name length byte ID in file '%s'\n",
                     VARIABLE_LENGTH_RECORDS_FILE
                 );
                 break;
             }
             // 3 - Read name
             requested->name = calloc(1, requested->name_bytes + 1);
-            if (fread(requested->name, 1, requested->name_bytes, variable_length_records_file) < requested->name_bytes) {
+            if (fread(requested->name, 1, requested->name_bytes, variable_length_records_file) != requested->name_bytes) {
                 fprintf(
                     stderr,
-                    "Failed to read record name field ID in file '%s'",
+                    "Failed to read record name field ID in file '%s'\n",
                     VARIABLE_LENGTH_RECORDS_FILE
                 );
                 free(requested->name);
@@ -593,37 +609,37 @@ variable_record* access_variable_length_record(uint32_t id, uint8_t* breadcrumb_
             }
             requested->name[requested->name_bytes] = '\0';
             // 4 - Read score
-            if (fread(&(requested->score), 1, sizeof(uint8_t), variable_length_records_file) < sizeof(uint8_t)) {
+            if (fread(&(requested->score), 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
                 fprintf(
                     stderr,
-                    "Failed to read record score field ID in file '%s'",
+                    "Failed to read record score field ID in file '%s'\n",
                     VARIABLE_LENGTH_RECORDS_FILE
                 );
                 break;
             }
             // 5 - Read Year
-            if (fread(&(requested->year), 1, sizeof(uint16_t), variable_length_records_file) < sizeof(uint16_t)) {
+            if (fread(&(requested->year), 1, sizeof(uint16_t), variable_length_records_file) != sizeof(uint16_t)) {
                 fprintf(
                     stderr,
-                    "Failed to read record year field ID in file '%s'",
+                    "Failed to read record year field ID in file '%s'\n",
                     VARIABLE_LENGTH_RECORDS_FILE
                 );
                 break;
             }
             // 6 - Read month
-            if (fread(&(requested->month), 1, sizeof(uint8_t), variable_length_records_file) < sizeof(uint8_t)) {
+            if (fread(&(requested->month), 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
                 fprintf(
                     stderr,
-                    "Failed to read record month field ID in file '%s'",
+                    "Failed to read record month field ID in file '%s'\n",
                     VARIABLE_LENGTH_RECORDS_FILE
                 );
                 break;
             }
             // 6 - Read day
-            if (fread(&(requested->day), 1, sizeof(uint8_t), variable_length_records_file) < sizeof(uint8_t)) {
+            if (fread(&(requested->day), 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
                 fprintf(
                     stderr,
-                    "Failed to read record day field ID in file '%s'",
+                    "Failed to read record day field ID in file '%s'\n",
                     VARIABLE_LENGTH_RECORDS_FILE
                 );
                 break;
@@ -639,7 +655,7 @@ variable_record* access_variable_length_record(uint32_t id, uint8_t* breadcrumb_
             if (fseek(variable_length_records_file, steps, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
                 fprintf(
                     stderr,
-                    "Failed to seek to next record in file '%s'",
+                    "Failed to seek to next record in file '%s'\n",
                     VARIABLE_LENGTH_RECORDS_FILE
                 );
                 break;
@@ -677,7 +693,7 @@ int delete_variable_length_record(uint32_t id) {
         if (fread(&breadcrumb_length, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
             fprintf(
                 stderr,
-                "Failed to read record breadcrumb length byte in file '%s'",
+                "Failed to read record breadcrumb length byte in file '%s'\n",
                 VARIABLE_LENGTH_RECORDS_FILE
             );
             return 1;
@@ -740,7 +756,7 @@ int delete_variable_length_record(uint32_t id) {
             if (fseek(variable_length_records_file, steps, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
                 fprintf(
                     stderr,
-                    "Failed to seek to next record in file '%s'",
+                    "Failed to seek to next record in file '%s'\n",
                     VARIABLE_LENGTH_RECORDS_FILE
                 );
                 return 1;
@@ -884,6 +900,16 @@ int main() {
                             printf("Invalid day for month %s\n", MONTHS_NAMES[month-1]);
                             printf("Allowed values in range 1..%u\n", max);
                         } else break;
+                    }
+
+                    printf("Confirm record insertion ?\n");
+                    printf("0 - No\n");
+                    printf("1 - Yes\n");
+                    printf("> ");
+                    scanf("%d", &choice);
+                    if (choice == 0) {
+                        printf("Insertion aborted\n\n");
+                        goto FIXED_LENGTH_RECORDS_MENU;
                     }
 
                     int added = add_fixed_length_record(
@@ -1362,7 +1388,7 @@ int main() {
                                     printf("Enter new day > ");
                                     scanf("%d", &new_day);
                                     if (new_day == 0 || new_day > 31) {
-                                        printf("Invalid day value %d", new_day);
+                                        printf("Invalid day value %d\n", new_day);
                                     } else {
                                         break;
                                     }
@@ -1433,7 +1459,7 @@ EXIT:
     if(fclose(fixed_length_records_file) == EOF) {
         fprintf(
             stderr,
-            "Failed to close file '%s'",
+            "Failed to close file '%s'\n",
             FIXED_LENGTH_RECORDS_FILE
         );
         return EXIT_FAILURE;
