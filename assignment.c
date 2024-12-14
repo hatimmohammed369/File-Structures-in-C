@@ -1086,6 +1086,15 @@ int main() {
                         if (id <= 0) printf("ID must be positive\n");
                         else break;
                     }
+                    printf("Confirm record deletion ?\n");
+                    printf("0 - No\n");
+                    printf("1 - Yes\n");
+                    printf("> ");
+                    scanf("%d", &choice);
+                    if (choice == 0) {
+                        printf("Deletion aborted\n\n");
+                        goto FIXED_LENGTH_RECORDS_MENU;
+                    }
                     int deleted = delete_fixed_length_record(id);
                     if (deleted == -1) {
                         fprintf(
