@@ -818,15 +818,16 @@ int main() {
                 printf("3 - Delete record\n");
                 printf("4 - Access a record by ID\n");
                 printf("5 - Display all records\n");
-                printf("6 - Previous menu\n");
+                printf("6 - Delete all records\n");
+                printf("7 - Previous menu\n");
                 printf("0 - Exit program\n");
                 printf("> ");
                 scanf("%d", &choice);
-                if (0 < choice && choice <= 6) printf("\n");
+                if (0 < choice && choice <= 7) printf("\n");
 
                 if (choice == 0) {
                     goto EXIT;
-                } else if (choice == 6) {
+                } else if (choice == 7) {
                     goto MAIN_MENU;
                 } else if (choice == 1) {
                     // Add record
@@ -1093,6 +1094,22 @@ int main() {
                     printf("\n");
                 } else if (choice == 5) {
                     display_all_fixed_length_records();
+                    printf("\n");
+                } else if (choice == 6) {
+                    printf("This is DANGEROUS, are you sure ? \n");
+                    printf("0 - No\n");
+                    printf("1 - Yes\n");
+                    printf("> ");
+                    scanf("%d", &choice);
+                    if (choice == 1) {
+                        // Write all pending data
+                        fflush(fixed_length_records_file);
+                        // Open in write mode which truncates
+                        fixed_length_records_file = fopen(
+                            FIXED_LENGTH_RECORDS_FILE, "wb+"
+                        );
+                        printf("All fixed length records deleted\n");
+                    }
                     printf("\n");
                 } else {
                     printf("Invalid choice %d\n", choice);
