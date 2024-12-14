@@ -1163,27 +1163,61 @@ int main() {
                                 goto FIXED_LENGTH_RECORDS_MENU;
                             } else if (choice == 8) {
                                 if (update_values) {
-                                    // Move to record head
-                                    if (fseek(fixed_length_records_file, -FIXED_LENGTH_RECORD_SIZE, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
-                                        fprintf(
-                                            stderr,
-                                            "Failed to seek to record head in file '%s' end\n",
-                                            FIXED_LENGTH_RECORDS_FILE
-                                        );
-                                        free(id_record);
-                                        goto FIXED_LENGTH_RECORDS_MENU;
-                                    }
-                                    // Update record
-                                    if (
-                                        fwrite(id_record, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) ==
-                                        FIXED_LENGTH_RECORD_SIZE
-                                    ) {
-                                        // Write succeeded
-                                        // Immediately write to disk
-                                        fflush(fixed_length_records_file);
-                                        printf("Record updated successfully\n");
+                                    if (id != id_record->id) {
+                                        // Different IDs, check new ID does not exist
+                                        long update_offset = 0;
+                                        update_offset += ftell(fixed_length_records_file);
+                                        update_offset -= FIXED_LENGTH_RECORD_SIZE;
+                                        if (!access_fixed_length_record(id_record->id)) {
+                                            // New ID does not exist, update
+                                            // Seek back to record head
+                                            long current_offset = ftell(fixed_length_records_file);
+                                            if (current_offset != update_offset)
+                                                fseek(
+                                                    fixed_length_records_file,
+                                                    (current_offset > update_offset ? update_offset - current_offset : current_offset - update_offset),
+                                                    SEEK_CUR
+                                                );
+                                            // Update record
+                                            if (
+                                                fwrite(id_record, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) ==
+                                                FIXED_LENGTH_RECORD_SIZE
+                                            ) {
+                                                // Write succeeded
+                                                // Immediately write to disk
+                                                fflush(fixed_length_records_file);
+                                                printf("Record updated successfully\n");
+                                            } else {
+                                                fprintf(stderr, "Failed to update record\n");
+                                            }
+                                        } else {
+                                            // New ID already exists, abort update
+                                            fprintf(stderr, "New ID %u already exists, failed to update\n", id_record->id);
+                                        }
                                     } else {
-                                        fprintf(stderr, "Failed to update record\n");
+                                        // Same ID, update in place
+                                        // Move to record head
+                                        if (fseek(fixed_length_records_file, -FIXED_LENGTH_RECORD_SIZE, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
+                                            fprintf(
+                                                stderr,
+                                                "Failed to seek to record head in file '%s' end\n",
+                                                FIXED_LENGTH_RECORDS_FILE
+                                            );
+                                            free(id_record);
+                                            goto FIXED_LENGTH_RECORDS_MENU;
+                                        }
+                                        // Update record
+                                        if (
+                                            fwrite(id_record, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) ==
+                                            FIXED_LENGTH_RECORD_SIZE
+                                        ) {
+                                            // Write succeeded
+                                            // Immediately write to disk
+                                            fflush(fixed_length_records_file);
+                                            printf("Record updated successfully\n");
+                                        } else {
+                                            fprintf(stderr, "Failed to update record\n");
+                                        }
                                     }
                                 }
                                 free(id_record);
