@@ -349,23 +349,40 @@ int add_variable_length_record(
             return 1;
         }
 
-        if (
-            (current_id == DELETED_RECORD_ID && new_record_length <= current_record_length + current_breadcrumb_length) ||
-            (current_id != DELETED_RECORD_ID && new_record_length <= current_breadcrumb_length)
-        ) {
-            new_record_breadcrumb_bytes = current_breadcrumb_length;
-            new_record_breadcrumb_bytes += (current_record_length - new_record_length);
+        if (current_id == DELETED_RECORD_ID && new_record_length <= current_record_length + current_breadcrumb_length) {
+            new_record_breadcrumb_bytes = (current_record_length + current_breadcrumb_length) - new_record_length;
             long steps = 0;
             steps += sizeof(uint32_t); // Seek over ID
             steps += sizeof(uint8_t); // Seek over breadcrumb length byte
-            steps += sizeof(uint8_t); // Seek over record length byte
-            steps *= -1; // Move backwards
+            steps += sizeof(uint8_t); // Seek to record length byte
+            steps *= -1; // Seek backwards
             fseek(variable_length_records_file, steps, SEEK_CUR);
+            break;
+        } else if (current_id != DELETED_RECORD_ID && new_record_length+2 <= current_breadcrumb_length) {
+            new_record_breadcrumb_bytes = current_breadcrumb_length - (new_record_length + 2);
+            // Seek back to breadcrumb length byte to zero it
+            long steps = 0;
+            steps += sizeof(uint32_t); // Seek over ID
+            steps += 1; // Seek to breadcrumb byte
+            steps *= -1; // Seek backwards
+            fseek(variable_length_records_file, steps, SEEK_CUR);
+            // Set breadcrumb length byte to zero
+            fputc(0, variable_length_records_file);
+            // Immediately write to file
+            fflush(variable_length_records_file);
+            // Seek over all data bytes
+            if (fseek(variable_length_records_file, current_record_length, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
+                fprintf(
+                    stderr,
+                    "Failed to seek over record data bytes in file '%s'",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+                return 1;
+            }
             break;
         } else {
             // No enough space
             // Seek to next record
-            new_record_breadcrumb_bytes = 0;
             long steps = 0;
             steps += current_record_length - sizeof(uint32_t)/*we consumed ID*/; // Seek over remaining record date bytes
             steps += current_breadcrumb_length; // Seek over breadcrumb
@@ -512,8 +529,8 @@ int add_variable_length_record(
         );
         goto INSERTION_ERROR;
     }
-    // Immediately write to disk
     free(new_record);
+    // Immediately write to disk
     fflush(variable_length_records_file);
     return 0;
 INSERTION_ERROR:
@@ -526,6 +543,7 @@ variable_record* access_variable_length_record(uint32_t id) {
     variable_record* requested = calloc(1, VARIABLE_LENGTH_RECORD_SIZE);
     uint8_t length_byte, breadcrumb_byte;
     while (1) {
+        // Read record length byte
         if (fread(&length_byte, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
             if (!feof(variable_length_records_file)) {
                 fprintf(
@@ -536,7 +554,7 @@ variable_record* access_variable_length_record(uint32_t id) {
             }
             break;
         }
-        // Skip breadcrumb length byte
+        // Read breadcrumb length byte
         if (fread(&breadcrumb_byte, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
             fprintf(
                 stderr,
@@ -619,7 +637,7 @@ variable_record* access_variable_length_record(uint32_t id) {
             // Seek to next record
             // Seek over remaining bytes in this record
             long steps = length_byte - sizeof(uint32_t);
-            steps += breadcrumb_byte; // Skip over breadcrumb
+            steps += breadcrumb_byte; // Seek over breadcrumb
             if (fseek(variable_length_records_file, steps, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
                 fprintf(
                     stderr,
@@ -636,11 +654,11 @@ variable_record* access_variable_length_record(uint32_t id) {
 
 int delete_variable_length_record(uint32_t id) {
     rewind(variable_length_records_file);
-    uint8_t current_record_length;
+    uint8_t record_length, breadcrumb_length;
     uint32_t current_id;
     while (1) {
         // Read record length byte
-        if (fread(&current_record_length, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
+        if (fread(&record_length, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
             if (!feof(variable_length_records_file)) {
                 // Failed to read record length before end of file
                 fprintf(
@@ -655,8 +673,8 @@ int delete_variable_length_record(uint32_t id) {
                 break;
             }
         }
-        // Skip breadcrumb length byte
-        if (fgetc(variable_length_records_file) == EOF) {
+        // Read breadcrumb length byte
+        if (fread(&breadcrumb_length, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
             fprintf(
                 stderr,
                 "Failed to read record breadcrumb length byte in file '%s'",
@@ -702,7 +720,9 @@ int delete_variable_length_record(uint32_t id) {
             // This record's ID does not match requested ID
             // Seek to next record
             // Seek over remaining bytes in this record
-            long steps = current_record_length - sizeof(uint32_t);
+            long steps = 0;
+            steps += record_length - sizeof(uint32_t);
+            steps += breadcrumb_length;
             if (fseek(variable_length_records_file, steps, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
                 fprintf(
                     stderr,
