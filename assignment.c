@@ -240,6 +240,16 @@ int delete_fixed_length_record(uint32_t id) {
     return -1; // no matching ID
 }
 
+void display_all_fixed_length_records() {
+    printf("################################################################\n");
+    fixed_record r;
+    while (fread(&r, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) == FIXED_LENGTH_RECORD_SIZE) {
+        print_fixed_length_record(&r);
+        printf("--------------------\n");
+    }
+    printf("################################################################\n");
+}
+
 // ------------------------------------------------------------------------
 
 // Variable length records
@@ -807,15 +817,16 @@ int main() {
                 printf("2 - Update record\n");
                 printf("3 - Delete record\n");
                 printf("4 - Access a record by ID\n");
-                printf("5 - Previous menu\n");
+                printf("5 - Display all records\n");
+                printf("6 - Previous menu\n");
                 printf("0 - Exit program\n");
                 printf("> ");
                 scanf("%d", &choice);
-                if (0 < choice && choice <= 5) printf("\n");
+                if (0 < choice && choice <= 6) printf("\n");
 
                 if (choice == 0) {
                     goto EXIT;
-                } else if (choice == 5) {
+                } else if (choice == 6) {
                     goto MAIN_MENU;
                 } else if (choice == 1) {
                     // Add record
@@ -1079,6 +1090,9 @@ int main() {
                     } else {
                         fprintf(stderr, "No record with ID '%ld'\n", id);
                     }
+                    printf("\n");
+                } else if (choice == 5) {
+                    display_all_fixed_length_records();
                     printf("\n");
                 } else {
                     printf("Invalid choice %d\n", choice);
