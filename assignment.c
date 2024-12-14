@@ -396,44 +396,35 @@ int add_variable_length_record(
             }
         }
     }
-    variable_record* new_record = calloc(1, VARIABLE_LENGTH_RECORD_SIZE);
-    new_record->id = id;
-    new_record->name_bytes = name_bytes;
-    new_record->name = calloc(1, new_record->name_bytes + 1);
-    strncpy(new_record->name, name, new_record->name_bytes);
-    new_record->name[new_record->name_bytes] = '\0';
-    new_record->score = score;
-    new_record->year = year;
-    new_record->month = month;
-    new_record->day = day;
     // Write record length byte
     if (
         fputc(new_record_length, variable_length_records_file) !=
-        new_record_length
+            new_record_length
     ) {
         fprintf(
             stderr,
             "Failed to write record length byte in file '%s'\n",
             VARIABLE_LENGTH_RECORDS_FILE
         );
-        goto INSERTION_ERROR;
+        return 1;
     }
     // Write breadcrumb length byte
     if (
-        fputc(new_record_breadcrumb_bytes, variable_length_records_file) != new_record_breadcrumb_bytes
+        fputc(new_record_breadcrumb_bytes, variable_length_records_file) !=
+            new_record_breadcrumb_bytes
     ) {
         fprintf(
             stderr,
             "Failed to write new record breadcrumb length byte in file '%s'\n",
             VARIABLE_LENGTH_RECORDS_FILE
         );
-        goto INSERTION_ERROR;
+        return 1;
     }
     // Write record data
     // 1 - ID
     if (
         fwrite(
-            &(new_record->id), 1,
+            &id, 1,
             sizeof(uint32_t), variable_length_records_file
         ) != sizeof(uint32_t)
     ) {
@@ -442,12 +433,12 @@ int add_variable_length_record(
             "Failed to write record ID in file '%s'\n",
             VARIABLE_LENGTH_RECORDS_FILE
         );
-        goto INSERTION_ERROR;
+        return 1;
     }
     // 2 - Name length field
     if (
         fwrite(
-            &(new_record->name_bytes), 1,
+            &name_bytes, 1,
             sizeof(uint8_t), variable_length_records_file
         ) != sizeof(uint8_t)
     ) {
@@ -456,27 +447,26 @@ int add_variable_length_record(
             "Failed to write record name length byte in file '%s'\n",
             VARIABLE_LENGTH_RECORDS_FILE
         );
-        goto INSERTION_ERROR;
+        return 1;
     }
     // 3 - Name
     if (
         fwrite(
-            new_record->name, 1,
-            new_record->name_bytes, variable_length_records_file
-        ) != new_record->name_bytes
+            name, 1,
+            name_bytes, variable_length_records_file
+        ) != name_bytes
     ) {
-        free(new_record->name);
         fprintf(
             stderr,
             "Failed to write record name field in file '%s'\n",
             VARIABLE_LENGTH_RECORDS_FILE
         );
-        goto INSERTION_ERROR;
+        return 1;
     }
     // 4 - Score
     if (
         fwrite(
-            &(new_record->score), 1,
+            &score, 1,
             sizeof(uint8_t), variable_length_records_file
         ) != sizeof(uint8_t)
     ) {
@@ -485,12 +475,12 @@ int add_variable_length_record(
             "Failed to write record score field in file '%s'\n",
             VARIABLE_LENGTH_RECORDS_FILE
         );
-        goto INSERTION_ERROR;
+        return 1;
     }
     // 5 - Year
     if (
         fwrite(
-            &(new_record->year), 1,
+            &year, 1,
             sizeof(uint16_t), variable_length_records_file
         ) != sizeof(uint16_t)
     ) {
@@ -499,12 +489,12 @@ int add_variable_length_record(
             "Failed to write record year field in file '%s'\n",
             VARIABLE_LENGTH_RECORDS_FILE
         );
-        goto INSERTION_ERROR;
+        return 1;
     }
     // 6 - Month
     if (
         fwrite(
-            &(new_record->month), 1,
+            &month, 1,
             sizeof(uint8_t), variable_length_records_file
         ) != sizeof(uint8_t)
     ) {
@@ -513,12 +503,12 @@ int add_variable_length_record(
             "Failed to write record month field in file '%s'\n",
             VARIABLE_LENGTH_RECORDS_FILE
         );
-        goto INSERTION_ERROR;
+        return 1;
     }
     // 7 - Day
     if (
         fwrite(
-            &(new_record->day), 1,
+            &day, 1,
             sizeof(uint8_t), variable_length_records_file
         ) != sizeof(uint8_t)
     ) {
@@ -527,15 +517,11 @@ int add_variable_length_record(
             "Failed to write record day field in file '%s'\n",
             VARIABLE_LENGTH_RECORDS_FILE
         );
-        goto INSERTION_ERROR;
+        return 1;
     }
-    free(new_record);
     // Immediately write to disk
     fflush(variable_length_records_file);
     return 0;
-INSERTION_ERROR:
-    free(new_record);
-    return 1;
 }
 
 variable_record* access_variable_length_record(uint32_t id) {
