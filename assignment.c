@@ -258,7 +258,7 @@ void display_all_fixed_length_records() {
         FIXED_LENGTH_RECORD_SIZE
     ) {
         print_fixed_length_record(&r);
-        printf("--------------------\n");
+        printf("----------------------------------------------------------------\n");
     }
     printf("################################################################\n");
 }
@@ -776,6 +776,198 @@ void print_variable_length_record(const variable_record* r) {
     printf("Day: %u\n", r->day);
 }
 
+void display_all_variable_length_records() {
+    rewind(variable_length_records_file);
+    printf("################################################################\n");
+    uint8_t current_record_length, current_record_breadcrumb;
+    uint32_t id;
+    uint8_t name_bytes;
+    char *name;
+    uint8_t score;
+    uint16_t year;
+    uint8_t month;
+    uint8_t day;
+    while (1) {
+        if (fread(&current_record_length, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
+            if (!feof(variable_length_records_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record length byte before end of file '%s'",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+                return;
+            } else {
+                // End of file
+                // stop
+                break;
+            }
+        }
+        if (fread(&current_record_breadcrumb, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
+            if (!feof(variable_length_records_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record breadcrumb length byte before end of file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing breadcrumb length byte in file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            }
+            return;
+        }
+        if (fread(&id, 1, sizeof(uint32_t), variable_length_records_file) != sizeof(uint32_t)) {
+            if (!feof(variable_length_records_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record ID before end of file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing ID field in file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            }
+            return;
+        }
+        if (id == DELETED_RECORD_ID) {
+            // Seek over data and breadcrumb
+            if (
+                fseek(variable_length_records_file, current_record_length+current_record_breadcrumb, SEEK_CUR) !=
+                FSEEK_CALL_SUCCESSFUL
+            ) {
+                fprintf(
+                    stderr,
+                    "Failed to seek to next record in file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+                return;
+            }
+            continue;
+        }
+        printf("ID: %u\n", id);
+        if (fread(&name_bytes, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
+            if (!feof(variable_length_records_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record name length before end of file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing name length field in file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            }
+            return;
+        }
+        name = calloc(1, name_bytes);
+        if (fread(name, 1, name_bytes, variable_length_records_file) != name_bytes) {
+            if (!feof(variable_length_records_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record name length before end of file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing name length field in file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            }
+            return;
+        }
+        printf("Name: %s\n", name);
+        if (fread(&score, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
+            if (!feof(variable_length_records_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record score before end of file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing score field in file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            }
+            return;
+        }
+        printf("Score: %d\n", score);
+        if (fread(&year, 1, sizeof(uint16_t), variable_length_records_file) != sizeof(uint16_t)) {
+            if (!feof(variable_length_records_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record year before end of file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing year field in file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            }
+            return;
+        }
+        printf("Year: %d\n", year);
+        if (fread(&month, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
+            if (!feof(variable_length_records_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record month before end of file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing month field in file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            }
+            return;
+        }
+        printf("Month: %d\n", month);
+        if (fread(&day, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
+            if (!feof(variable_length_records_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record day before end of file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing day field in file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            }
+            return;
+        }
+        printf("Day: %d\n", day);
+        printf("----------------------------------------------------------------\n");
+        if (
+            fseek(variable_length_records_file, current_record_breadcrumb, SEEK_CUR) !=
+            FSEEK_CALL_SUCCESSFUL
+        ) {
+            fprintf(
+                stderr,
+                "Failed to seek to next record in file '%s'\n",
+                VARIABLE_LENGTH_RECORDS_FILE
+            );
+            return;
+        }
+    }
+    printf("################################################################\n");
+}
+
 int main() {
     fixed_length_records_file = fopen(
         FIXED_LENGTH_RECORDS_FILE, "rb+"
@@ -1159,15 +1351,17 @@ int main() {
                 printf("2 - Update record\n");
                 printf("3 - Delete record\n");
                 printf("4 - Access a record by ID\n");
-                printf("5 - Previous menu\n");
+                printf("5 - Display all records\n");
+                printf("6 - Delete all records\n");
+                printf("7 - Previous menu\n");
                 printf("0 - Exit program\n");
                 printf("> ");
                 scanf("%d", &choice);
-                if (0 < choice && choice <= 5) printf("\n");
+                if (0 < choice && choice <= 7) printf("\n");
 
                 if (choice == 0) {
                     goto EXIT;
-                } else if (choice == 5) {
+                } else if (choice == 7) {
                     goto MAIN_MENU;
                 } else if (choice == 1) {
                     printf("Variable length records -> add record\n");
@@ -1470,6 +1664,25 @@ int main() {
                         free(retrieved_record);
                     } else {
                         fprintf(stderr, "No record with ID '%ld'\n", id);
+                    }
+                    printf("\n");
+                } else if (choice == 5) {
+                    display_all_variable_length_records();
+                    printf("\n");
+                } else if (choice == 6) {
+                    printf("This is DANGEROUS, are you sure ? \n");
+                    printf("0 - No\n");
+                    printf("1 - Yes\n");
+                    printf("> ");
+                    scanf("%d", &choice);
+                    if (choice == 1) {
+                        // Write all pending data
+                        fflush(variable_length_records_file);
+                        // Open in write mode which truncates
+                        variable_length_records_file = fopen(
+                            VARIABLE_LENGTH_RECORDS_FILE, "wb+"
+                        );
+                        printf("All variable length records deleted\n");
                     }
                     printf("\n");
                 } else {
