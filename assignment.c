@@ -625,6 +625,102 @@ variable_record* access_variable_length_record(uint32_t id) {
     return NULL;
 }
 
+// -1 : No matching ID
+// 0 : Deletetion successful
+// 1 : Error
+int delete_variable_length_record(uint32_t id) {
+    rewind(variable_length_records_file);
+
+    long last_breadcrumb_offset = -1;
+    uint32_t last_breadcrumb = 0;
+
+    uint8_t length;
+    uint32_t breadcrumb;
+    uint32_t current_id;
+
+    while (1) {
+        // Read record length byte
+        if (fread(&length, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
+            if (!feof(variable_length_records_file)) {
+                printf("******\n");
+                fprintf(
+                    stderr,
+                    "Failed to read record length byte before end of file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+            }
+            return 1;
+        }
+
+        // Read breadcrumb length byte
+        if (fread(&breadcrumb, 1, sizeof(uint32_t), variable_length_records_file) != sizeof(uint32_t)) {
+            fprintf(
+                stderr,
+                "Failed to read record breadcrumb length in file '%s'\n",
+                VARIABLE_LENGTH_RECORDS_FILE
+            );
+            return 1;
+        }
+
+        // 1 - Read ID
+        if (fread(&current_id, 1, sizeof(uint32_t), variable_length_records_file) != sizeof(uint32_t)) {
+            fprintf(
+                stderr,
+                "Failed to read record ID in file '%s'\n",
+                VARIABLE_LENGTH_RECORDS_FILE
+            );
+            return 1;
+        }
+
+        if (current_id == id) {
+            fseek(variable_length_records_file, -sizeof(uint32_t), SEEK_CUR);
+            for (int i = 1;i <= sizeof(uint32_t);i++)
+                fputc(0, variable_length_records_file);
+            fflush(variable_length_records_file);
+            if (last_breadcrumb_offset != -1) {
+                fseek(
+                    variable_length_records_file,
+                    last_breadcrumb_offset - ftell(variable_length_records_file),
+                    SEEK_CUR
+                );
+                uint32_t new_breadcrumb = 0;
+                new_breadcrumb += last_breadcrumb;
+                new_breadcrumb += HEADER;
+                new_breadcrumb += length;
+                new_breadcrumb += breadcrumb;
+                fputc((new_breadcrumb >> 24) & 0xFF, variable_length_records_file);
+                fputc((new_breadcrumb >> 16) & 0xFF, variable_length_records_file);
+                fputc((new_breadcrumb >> 8) & 0xFF, variable_length_records_file);
+                fputc(new_breadcrumb & 0xFF, variable_length_records_file);
+                fflush(variable_length_records_file);
+            }
+            // Record deleted successfully
+            return 0;
+        } else {
+            // This record's ID does not match requested ID
+            // Seek to next record
+            // Seek over remaining bytes in this record
+            last_breadcrumb_offset = 
+                ftell(variable_length_records_file) - sizeof(uint32_t) - sizeof(uint32_t);
+            last_breadcrumb = breadcrumb;
+            long steps = 0;
+            steps += (length - sizeof(uint32_t));
+            steps += breadcrumb; // Seek over breadcrumb
+            if (fseek(variable_length_records_file, steps, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
+                fprintf(
+                    stderr,
+                    "Failed to seek to next record in file '%s'\n",
+                    VARIABLE_LENGTH_RECORDS_FILE
+                );
+                return 1;
+            }
+        }
+    }
+
+    // Deletion failed, no matching ID
+    return -1;
+}
+
 void print_variable_length_record(const variable_record* r) {
     printf("ID: %u\n", r->id);
     printf("Name: %s\n", r->name);
@@ -1472,13 +1568,15 @@ int main() {
                 } else if (choice == 3) {
                     // Delete record by ID
                     printf("Variable length records -> delete record\n");
-                    int64_t id;
+                    int64_t requested_id;
                     while (1) {
                         printf("Enter record ID > ");
-                        scanf("%ld", &id);
-                        if (id <= 0) printf("ID must be positive\n");
+                        scanf("%ld", &requested_id);
+                        if (requested_id <= 0) printf("ID must be positive\n");
                         else break;
                     }
+                    printf("Requested record to be deleted:\n");
+                    print_variable_length_record(access_variable_length_record(requested_id));
                     printf("Confirm record deletion ?\n");
                     printf("0 - No\n");
                     printf("1 - Yes\n");
@@ -1488,13 +1586,12 @@ int main() {
                         printf("Deletion aborted\n\n");
                         goto VARIABLE_LENGTH_RECORDS_MENU;
                     }
-                    int deleted = 0;
-                    //delete_variable_length_record(id);
+                    int deleted = delete_variable_length_record(requested_id);
                     if (deleted == -1) {
                         fprintf(
                             stderr,
                             "Deletion failed, no record with ID '%ld' exists\n",
-                            id
+                            requested_id
                         );
                     } else if (deleted == 0) {
                         printf("Record deleted successfully\n");
