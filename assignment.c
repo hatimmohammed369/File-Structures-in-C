@@ -1076,154 +1076,152 @@ int main() {
                     }
                     fixed_record* id_record = access_fixed_length_record(requested_id);
                     if (!id_record) {
-                        fprintf(stderr, "No record with ID '%ld'\n", requested_id);
-                    } else {
-                        int update_values = 0;
-                        printf("Retrieved record with ID '%ld':\n", requested_id);
-                        print_fixed_length_record(id_record);
-                        while (1) {
-                            printf("Fixed length record update menu:\n");
-                            printf("1 - Update field (ID)\n");
-                            printf("2 - Update field (Name)\n");
-                            printf("3 - Update field (Score)\n");
-                            printf("4 - Update field (Year)\n");
-                            printf("5 - Update field (Month)\n");
-                            printf("6 - Update field (Day)\n");
-                            printf("7 - View new record\n");
-                            printf("8 - Finish and update record\n");
-                            printf("9 - Previous menu\n");
-                            printf("0 - Exit program\n");
+                        fprintf(stderr, "No record with ID '%ld'\n\n", requested_id);
+                        goto FIXED_LENGTH_RECORDS_MENU;
+                    }
+                    int update_values = 0;
+                    printf("Retrieved record with ID '%ld':\n", requested_id);
+                    print_fixed_length_record(id_record);
+                    while (1) {
+                        printf("Fixed length record update menu:\n");
+                        printf("1 - Update field (ID)\n");
+                        printf("2 - Update field (Name)\n");
+                        printf("3 - Update field (Score)\n");
+                        printf("4 - Update field (Year)\n");
+                        printf("5 - Update field (Month)\n");
+                        printf("6 - Update field (Day)\n");
+                        printf("7 - View new record\n");
+                        printf("8 - Finish and update record\n");
+                        printf("9 - Previous menu\n");
+                        printf("0 - Exit program\n");
+                        printf("> ");
+                        scanf("%d", &choice);
+                        if (choice == 0) {
+                            free(id_record);
+                            goto EXIT;
+                        } else if (choice == 9) {
+                            break;
+                        } else if (choice == 8) {
+                            printf("Confirm record update ?\n");
+                            printf("0 - No\n");
+                            printf("1 - Yes\n");
                             printf("> ");
                             scanf("%d", &choice);
-                            if (choice == 0) {
-                                free(id_record);
-                                goto EXIT;
-                            } else if (choice == 9) {
-                                printf("\n");
-                                free(id_record);
-                                goto FIXED_LENGTH_RECORDS_MENU;
-                            } else if (choice == 8) {
-                                printf("Confirm record update ?\n");
-                                printf("0 - No\n");
-                                printf("1 - Yes\n");
-                                printf("> ");
-                                scanf("%d", &choice);
-                                if (choice == 0) printf("Update aborted\n\n");
-                                if (choice && update_values) {
-                                    long update_offset = 0;
-                                    update_offset += ftell(fixed_length_records_file);
-                                    update_offset -= FIXED_LENGTH_RECORD_SIZE;
-                                    uint32_t updated_id = id_record->id;
-                                    if (updated_id != requested_id && access_fixed_length_record(updated_id)) {
-                                        // New ID already exists, abort update
-                                        fprintf(stderr, "New ID %u already exists, failed to update\n", updated_id);
-                                    } else {
-                                        long current_offset = ftell(fixed_length_records_file);
-                                        if (current_offset != update_offset)
-                                            fseek(
-                                                fixed_length_records_file,
-                                                (current_offset > update_offset ? update_offset - current_offset : current_offset - update_offset),
-                                                SEEK_CUR
-                                            );
-                                        // Update record
-                                        if (
-                                            fwrite(id_record, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) ==
-                                            FIXED_LENGTH_RECORD_SIZE
-                                        ) {
-                                            // Write succeeded
-                                            // Immediately write to disk
-                                            fflush(fixed_length_records_file);
-                                            printf("Record updated successfully\n");
-                                        } else {
-                                            fprintf(stderr, "Failed to update record\n");
-                                        }
-                                    }
+                            if (choice == 0) printf("Update aborted\n\n");
+                            if (choice && update_values) {
+                                long update_offset =
+                                    ftell(fixed_length_records_file) - FIXED_LENGTH_RECORD_SIZE;
+                                uint32_t updated_id = id_record->id;
+                                if (updated_id != requested_id && access_fixed_length_record(updated_id)) {
+                                    // New ID already exists, abort update
+                                    fprintf(stderr, "New ID %u already exists, failed to update\n", updated_id);
+                                    break;
                                 }
-                                free(id_record);
-                                printf("\n");
-                                goto FIXED_LENGTH_RECORDS_MENU;
-                            } else if (choice == 7) {
-                                printf("Pending data:\n");
-                                print_fixed_length_record(id_record);
-                            } else if (choice == 1) {
-                                int64_t new_id;
-                                while (1) {
-                                    printf("Enter new ID > ");
-                                    scanf("%ld", &new_id);
-                                    if (new_id <= 0) printf("ID must be positive\n");
-                                    else break;
-                                }
-                                if (id_record->id != new_id) {
-                                    id_record->id = new_id;
-                                    update_values = 1;
-                                }
-                            } else if (choice == 2) {
-                                char *new_name;
-                                while (1) {
-                                    printf("Enter new name (15 characters max) > ");
-                                    (void)getchar(); // Skip \n from last call to scanf
-                                    new_name = read_string(MAX_NAME_FIELD_LENGTH);
-                                    if (strlen(new_name) == 0) printf("Empty name\n");
-                                    else break;
-                                }
-                                int cmp = strncmp(id_record->name, new_name, MAX_NAME_FIELD_LENGTH);
-                                if (cmp) {
-                                    strncpy(id_record->name, new_name, MAX_NAME_FIELD_LENGTH);
-                                    if (!update_values) update_values = cmp;
-                                }
-                            } else if (choice == 3) {
-                                int new_score;
-                                while (1) {
-                                    printf("Enter new score > ");
-                                    scanf("%d", &new_score);
-                                    if (new_score < 0 || new_score > 100) {
-                                        printf("Score is an integer in range 0..100 inclusive\n");
-                                    } else {
-                                        break;
-                                    }
-                                }
-                                if (id_record->score != new_score) {
-                                    id_record->score = new_score;
-                                    update_values = 1;
-                                }
-                            } else if (choice == 4) {
-                                int new_year;
-                                printf("Enter new year > ");
-                                scanf("%d", &new_year);
-                                if (id_record->year != new_year) {
-                                    id_record->year = new_year;
-                                    update_values = 1;
-                                }
-                            } else if (choice == 5) {
-                                int new_month;
-                                while (1) {
-                                    printf("Enter new month > ");
-                                    scanf("%d", &new_month);
-                                    if (new_month < 0 || new_month > 12) printf("Invalid month %d\n", new_month);
-                                    else break;
-                                }
-                                if (id_record->month != new_month) {
-                                    id_record->month = new_month;
-                                    update_values = 1;
-                                }
-                            } else if (choice == 6) {
-                                int new_day;
-                                while (1) {
-                                    printf("Enter new day > ");
-                                    scanf("%d", &new_day);
-                                    if (new_day == 0 || new_day > 31) {
-                                        printf("Invalid day value %d", new_day);
-                                    } else {
-                                        break;
-                                    }
-                                }
-                                if (id_record->day != new_day) {
-                                    id_record->day = new_day;
-                                    update_values = 1;
+                                long current_offset = ftell(fixed_length_records_file);
+                                if (current_offset != update_offset)
+                                    fseek(
+                                        fixed_length_records_file,
+                                        (current_offset > update_offset ? update_offset - current_offset : current_offset - update_offset),
+                                        SEEK_CUR
+                                    );
+                                // Update record
+                                if (
+                                    fwrite(id_record, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) ==
+                                    FIXED_LENGTH_RECORD_SIZE
+                                ) {
+                                    // Write succeeded
+                                    // Immediately write to disk
+                                    fflush(fixed_length_records_file);
+                                    printf("Record updated successfully\n");
+                                } else {
+                                    fprintf(stderr, "Failed to update record\n");
                                 }
                             }
+                        } else if (choice == 7) {
+                            printf("Pending data:\n");
+                            print_fixed_length_record(id_record);
+                        } else if (choice == 1) {
+                            int64_t new_id;
+                            while (1) {
+                                printf("Enter new ID > ");
+                                scanf("%ld", &new_id);
+                                if (new_id <= 0) printf("ID must be positive\n");
+                                else break;
+                            }
+                            if (id_record->id != new_id) {
+                                id_record->id = new_id;
+                                update_values = 1;
+                            }
+                        } else if (choice == 2) {
+                            char *new_name;
+                            while (1) {
+                                printf("Enter new name (15 characters max) > ");
+                                (void)getchar(); // Skip \n from last call to scanf
+                                new_name = read_string(MAX_NAME_FIELD_LENGTH);
+                                if (strlen(new_name) == 0) printf("Empty name\n");
+                                else break;
+                            }
+                            int cmp = strncmp(id_record->name, new_name, MAX_NAME_FIELD_LENGTH);
+                            if (cmp) {
+                                strncpy(id_record->name, new_name, MAX_NAME_FIELD_LENGTH);
+                                if (!update_values) update_values = cmp;
+                            }
+                        } else if (choice == 3) {
+                            int new_score;
+                            while (1) {
+                                printf("Enter new score > ");
+                                scanf("%d", &new_score);
+                                if (new_score < 0 || new_score > 100) {
+                                    printf("Score is an integer in range 0..100 inclusive\n");
+                                } else {
+                                    break;
+                                }
+                            }
+                            if (id_record->score != new_score) {
+                                id_record->score = new_score;
+                                update_values = 1;
+                            }
+                        } else if (choice == 4) {
+                            int new_year;
+                            printf("Enter new year > ");
+                            scanf("%d", &new_year);
+                            if (id_record->year != new_year) {
+                                id_record->year = new_year;
+                                update_values = 1;
+                            }
+                        } else if (choice == 5) {
+                            int new_month;
+                            while (1) {
+                                printf("Enter new month > ");
+                                scanf("%d", &new_month);
+                                if (new_month < 0 || new_month > 12) printf("Invalid month %d\n", new_month);
+                                else break;
+                            }
+                            if (id_record->month != new_month) {
+                                id_record->month = new_month;
+                                update_values = 1;
+                            }
+                        } else if (choice == 6) {
+                            int new_day;
+                            while (1) {
+                                printf("Enter new day > ");
+                                scanf("%d", &new_day);
+                                if (new_day == 0 || new_day > 31) {
+                                    printf("Invalid day value %d", new_day);
+                                } else {
+                                    break;
+                                }
+                            }
+                            if (id_record->day != new_day) {
+                                id_record->day = new_day;
+                                update_values = 1;
+                            }
+                        } else {
+                            printf("Invalid choice %d\n", choice);
+                            printf("Please try again\n\n");
                         }
                     }
+                    free(id_record);
                     printf("\n");
                 } else if (choice == 3) {
                     // Delete record by ID
