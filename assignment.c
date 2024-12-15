@@ -1197,15 +1197,7 @@ int main() {
                                     } else {
                                         // Same ID, update in place
                                         // Move to record head
-                                        if (fseek(fixed_length_records_file, -FIXED_LENGTH_RECORD_SIZE, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
-                                            fprintf(
-                                                stderr,
-                                                "Failed to seek to record head in file '%s' end\n",
-                                                FIXED_LENGTH_RECORDS_FILE
-                                            );
-                                            free(id_record);
-                                            goto FIXED_LENGTH_RECORDS_MENU;
-                                        }
+                                        fseek(fixed_length_records_file, -FIXED_LENGTH_RECORD_SIZE, SEEK_CUR);
                                         // Update record
                                         if (
                                             fwrite(id_record, 1, FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file) ==
@@ -1485,23 +1477,25 @@ int main() {
                     printf("\n");
                 } else if (choice == 2) {
                     // Update record
-                    printf("Fixed length records -> update record\n");
-                    int64_t id;
+                    printf("Variable length records -> update record\n");
+                    int64_t requested_id;
                     while (1) {
                         printf("Enter record ID > ");
-                        scanf("%ld", &id);
-                        if (id <= 0) printf("ID must be positive\n");
+                        scanf("%ld", &requested_id);
+                        if (requested_id <= 0) printf("ID must be positive\n");
                         else break;
                     }
                     uint8_t breadcrumb_length;
-                    variable_record* id_record = access_variable_length_record(id, &breadcrumb_length);
-                    uint8_t old_record_size = VARIABLE_LENGTH_RECORD_FIXED_PARTS;
-                    if (id_record) old_record_size += id_record->name_bytes;
+                    variable_record* id_record =
+                        access_variable_length_record(requested_id, &breadcrumb_length);
                     if (!id_record) {
-                        fprintf(stderr, "No record with ID '%ld'\n", id);
+                        fprintf(stderr, "No record with ID '%ld'\n", requested_id);
                     } else {
+                        uint8_t old_record_size =
+                            VARIABLE_LENGTH_RECORD_FIXED_PARTS +
+                            id_record->name_bytes;
                         int update_values = 0;
-                        printf("Retrieved record with ID '%ld':\n", id);
+                        printf("Retrieved record with ID '%ld':\n", requested_id);
                         print_variable_length_record(id_record);
                         while (1) {
                             printf("Variable length record update menu:\n");
@@ -1521,33 +1515,46 @@ int main() {
                                 free(id_record);
                                 goto EXIT;
                             } else if (choice == 9) {
+                                printf("\n");
                                 free(id_record);
                                 goto VARIABLE_LENGTH_RECORDS_MENU;
                             } else if (choice == 8) {
-                                if (update_values) {
+                                printf("Confirm record update ?\n");
+                                printf("0 - No\n");
+                                printf("1 - Yes\n");
+                                printf("> ");
+                                scanf("%d", &choice);
+                                if (choice == 0) printf("Update aborted\n\n");
+                                if (choice && update_values) {
+                                    long update_offset = 
+                                        ftell(variable_length_records_file);
                                     uint8_t updated_record_size = VARIABLE_LENGTH_RECORD_FIXED_PARTS + id_record->name_bytes;
-                                    if (updated_record_size <= old_record_size + breadcrumb_length) {
+                                    uint32_t updated_id = id_record->id;
+                                    if (updated_id != requested_id && access_variable_length_record(updated_id, NULL)) {
+                                        // New ID already exists, abort update
+                                        fprintf(stderr, "New ID %u already exists, failed to update\n", updated_id);
+                                    } else if (updated_record_size <= old_record_size + breadcrumb_length) {
                                         // Update in place
-                                        long steps = 0;
-                                        steps += breadcrumb_length; // Seek over breadcrumb
-                                        steps += old_record_size; // Seek over old data
-                                        steps += sizeof(uint8_t); // Seek over breadcrumb length byte
-                                        steps += sizeof(uint8_t); // Seek over record length byte
-                                        steps *= -1; // Seek backwards
-                                        fseek(variable_length_records_file, steps, SEEK_CUR);
+                                        long current_offset = ftell(variable_length_records_file);
+                                        if (current_offset != update_offset)
+                                            fseek(
+                                                fixed_length_records_file,
+                                                (current_offset > update_offset ? update_offset - current_offset : current_offset - update_offset),
+                                                SEEK_CUR
+                                            );
                                         // Insert in place
                                         add_variable_length_record(
-                                            id_record->id, id_record->name, id_record->score,
+                                            updated_id, id_record->name, id_record->score,
                                             id_record->year, id_record->month, id_record->day,
                                             0, (old_record_size + breadcrumb_length) - updated_record_size
                                         );
                                         printf("Record updated successfully\n");
                                     } else {
                                         // New record is too large, delete it then insert updated record
-                                        int step = delete_variable_length_record(id);
+                                        int step = delete_variable_length_record(requested_id);
                                         if (step == 0) {
                                             step = add_variable_length_record(
-                                                id_record->id, id_record->name, id_record->score,
+                                                updated_id, id_record->name, id_record->score,
                                                 id_record->year, id_record->month, id_record->day, 1, 0
                                             );
                                             if (step == 0) {
@@ -1669,7 +1676,7 @@ int main() {
                     scanf("%d", &choice);
                     if (choice == 0) {
                         printf("Deletion aborted\n\n");
-                        goto FIXED_LENGTH_RECORDS_MENU;
+                        goto VARIABLE_LENGTH_RECORDS_MENU;
                     }
                     int deleted = delete_variable_length_record(id);
                     if (deleted == -1) {
