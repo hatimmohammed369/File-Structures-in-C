@@ -198,7 +198,7 @@ void display_all_fixed_length_records() {
 #define VARIABLE_LENGTH_RECORD_SIZE 23
 #define VARIABLE_LENGTH_RECORDS_FILE "variable_length_records.dat"
 #define VARIABLE_LENGTH_RECORD_FIXED_PARTS 10 // id, name_bytes, score, year, month, day
-#define HEADER (sizeof(uint8_t) + sizeof(uint32_t)) // Length byte + breadcrumb 4-bytes unsigned integer
+#define VARIABLE_LENGTH_RECORD_HEADER (sizeof(uint8_t) + sizeof(uint32_t)) // Length byte + breadcrumb 4-bytes unsigned integer
 
 char* read_string(size_t max) {
     char *buffer = calloc(1, BIG_NAME_LENGTH + 1);
@@ -258,6 +258,9 @@ int add_variable_length_record(
     uint8_t current_record_length = 0;
     uint32_t current_record_breadcrumb = 0;
     uint32_t new_record_breadcrumb_bytes = 0;
+
+    long last_non_deleted_record_breadcrumb_offset = -1;
+    uint32_t last_non_deleted_record_breadcrumb = 0;
 
     while (1) {
         // 1 - Read record length byte
@@ -319,8 +322,8 @@ int add_variable_length_record(
             return 1;
         }
 
-        if (current_id != DELETED_RECORD_ID && new_record_length+HEADER <= current_record_breadcrumb) {
-            new_record_breadcrumb_bytes = current_record_breadcrumb - (new_record_length+HEADER);
+        if (current_id != DELETED_RECORD_ID && new_record_length+VARIABLE_LENGTH_RECORD_HEADER <= current_record_breadcrumb) {
+            new_record_breadcrumb_bytes = current_record_breadcrumb - (new_record_length+VARIABLE_LENGTH_RECORD_HEADER);
             // Seek back to set breadcrumb to 0
             fseek(
                 variable_length_records_file,
@@ -352,6 +355,12 @@ int add_variable_length_record(
         } else {
             // No enough space
             // Seek to next record
+            if (current_id != DELETED_RECORD_ID) {
+                last_non_deleted_record_breadcrumb_offset =
+                    ftell(variable_length_records_file) -
+                    (sizeof(uint32_t/*breadcrumb*/) + sizeof(uint32_t/*ID*/));
+                last_non_deleted_record_breadcrumb = current_record_breadcrumb;
+            }
             long steps = 0;
             // Seek over remaining record date bytes
             steps += (current_record_length - sizeof(uint32_t))/*we consumed ID*/;
@@ -491,6 +500,34 @@ int add_variable_length_record(
 
     // Immediately write to disk
     fflush(variable_length_records_file);
+
+    if (
+        last_non_deleted_record_breadcrumb_offset != -1 &&
+        last_non_deleted_record_breadcrumb > 0
+    ) {
+        // Seek back to reset breadcrumb of last non-deleted record
+        fseek(
+            variable_length_records_file,
+            last_non_deleted_record_breadcrumb_offset - ftell(variable_length_records_file),
+            SEEK_CUR
+        );
+        uint32_t used =
+            VARIABLE_LENGTH_RECORD_HEADER +
+            new_record_length +
+            new_record_breadcrumb_bytes;
+        uint32_t new_breadcrumb;
+        if (used <= last_non_deleted_record_breadcrumb) {
+            new_breadcrumb =
+                last_non_deleted_record_breadcrumb - used;
+        } else {
+            new_breadcrumb = 0;
+        }
+        fwrite(
+            &new_breadcrumb, 1,
+            sizeof(uint32_t), variable_length_records_file
+        );
+        fflush(variable_length_records_file);
+    }
 
     // Successfully added record
     return 0;
@@ -694,7 +731,7 @@ int delete_variable_length_record(uint32_t id) {
                 );
                 uint32_t new_breadcrumb = 0;
                 new_breadcrumb += last_non_deleted_record_breadcrumb;
-                new_breadcrumb += HEADER;
+                new_breadcrumb += VARIABLE_LENGTH_RECORD_HEADER;
                 new_breadcrumb += current_length;
                 new_breadcrumb += current_breadcrumb;
                 fwrite(&new_breadcrumb, 1, sizeof(uint32_t), variable_length_records_file);
@@ -1457,7 +1494,7 @@ int main() {
                     }
                     long update_offset =
                         ftell(variable_length_records_file) -
-                        (id_record->length + HEADER);
+                        (id_record->length + VARIABLE_LENGTH_RECORD_HEADER);
                     uint8_t old_length = id_record->length;
                     uint32_t old_breadcrumb = id_record->breadcrumb;
                     int update_values = 0;
@@ -1700,7 +1737,7 @@ int main() {
                         );
                         uint32_t new_breadcrumb =
                             last_non_deleted_record_breadcrumb +
-                            (HEADER + requested_record->length + requested_record->breadcrumb);
+                            (VARIABLE_LENGTH_RECORD_HEADER + requested_record->length + requested_record->breadcrumb);
                         fwrite(
                             &new_breadcrumb, 1,
                             sizeof(uint32_t), variable_length_records_file
