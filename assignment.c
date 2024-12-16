@@ -4,7 +4,7 @@
 #include <stdio.h>
 
 #define FSEEK_CALL_SUCCESSFUL 0
-#define DELETED_RECORD_ID 0
+static const uint32_t DELETED_RECORD_ID = 0;
 
 static int MONTHS_DAYS[12] = {
     31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
@@ -214,7 +214,7 @@ void display_all_fixed_length_records() {
 #define VARIABLE_LENGTH_RECORD_SIZE 23
 #define VARIABLE_LENGTH_RECORDS_FILE "variable_length_records.dat"
 #define VARIABLE_LENGTH_RECORD_FIXED_PARTS 10 // id, name_bytes, score, year, month, day
-#define HEADER (sizeof(uint8_t) + sizeof(uint32_t))
+#define HEADER (sizeof(uint8_t) + sizeof(uint32_t)) // Length byte + breadcrumb 4-bytes unsigned integer
 
 static FILE* variable_length_records_file;
 // File structure:
@@ -231,8 +231,8 @@ static FILE* variable_length_records_file;
 // RECORD = 18 BYTES
 #pragma pack(push, 1)
 typedef struct {
-    uint8_t length;
-    uint32_t breadcrumb;
+    uint8_t length; // 4 bytes (ID) + 1 (name length byte) + Name field bytes + 1 (score) + 2 (year) + 1 (month) + 1 (day)
+    uint32_t breadcrumb; // external fragement following this record
     uint32_t id;
     uint8_t name_bytes; // number of characters + 1 (null character)
     char *name;
@@ -254,11 +254,14 @@ int add_variable_length_record(
     rewind(variable_length_records_file);
 
     size_t name_bytes = strlen(name);
-    const uint8_t new_record_length =
+    uint8_t new_record_length =
         VARIABLE_LENGTH_RECORD_FIXED_PARTS + name_bytes;
     uint8_t current_record_length = 0;
     uint32_t current_breadcrumb_length = 0;
     uint32_t new_record_breadcrumb_bytes = 0;
+
+    long last_non_deleted_record_breadcrumb_offset = -1;
+    uint32_t last_non_deleted_record_breadcrumb = 0;
 
     while (1) {
         // 1 - Read record length byte
@@ -322,26 +325,6 @@ int add_variable_length_record(
 
         if (current_id != DELETED_RECORD_ID && new_record_length+HEADER <= current_breadcrumb_length) {
             new_record_breadcrumb_bytes = current_breadcrumb_length - (new_record_length + HEADER);
-            // Seek back to breadcrumb length to zero it
-            long steps = 0;
-            steps += sizeof(uint32_t); // Seek over ID
-            steps += sizeof(uint32_t); // Seek to breadcrumb 4 bytes
-            steps *= -1; // Seek backwards
-            fseek(variable_length_records_file, steps, SEEK_CUR);
-            // Set breadcrumb length to zero
-            for (int i = 1;i <= sizeof(uint32_t);i++)
-                fputc(0, variable_length_records_file);
-            // Immediately write to file
-            fflush(variable_length_records_file);
-            // Seek over all data bytes
-            if (fseek(variable_length_records_file, current_record_length, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
-                fprintf(
-                    stderr,
-                    "Failed to seek over record data bytes in file '%s'\n",
-                    VARIABLE_LENGTH_RECORDS_FILE
-                );
-                return 1;
-            }
             break;
         } else if (current_id == DELETED_RECORD_ID && new_record_length <= current_record_length + current_breadcrumb_length) {
             new_record_breadcrumb_bytes = (current_record_length + current_breadcrumb_length) - new_record_length;
@@ -355,6 +338,12 @@ int add_variable_length_record(
         } else {
             // No enough space
             // Seek to next record
+            if (current_id != DELETED_RECORD_ID) {
+                last_non_deleted_record_breadcrumb_offset =
+                    ftell(variable_length_records_file) -
+                    (sizeof(uint32_t/*breadcrumb*/) + sizeof(uint32_t/*ID*/));
+                last_non_deleted_record_breadcrumb = current_breadcrumb_length;
+            }
             long steps = 0;
             // Seek over remaining record date bytes
             steps += current_record_length - sizeof(uint32_t)/*we consumed ID*/;
@@ -384,10 +373,7 @@ int add_variable_length_record(
     }
 
     // Write breadcrumb length byte
-    fputc((new_record_breadcrumb_bytes >> 24) & 0xFF, variable_length_records_file);
-    fputc((new_record_breadcrumb_bytes >> 16) & 0xFF, variable_length_records_file);
-    fputc((new_record_breadcrumb_bytes >> 8) & 0xFF, variable_length_records_file);
-    fputc(new_record_breadcrumb_bytes & 0xFF, variable_length_records_file);
+    fwrite(&new_record_breadcrumb_bytes, 1, sizeof(uint32_t), variable_length_records_file);
 
     // Write record data
     // 1 - ID
@@ -497,11 +483,36 @@ int add_variable_length_record(
 
     // Immediately write to disk
     fflush(variable_length_records_file);
+
+    if (
+        last_non_deleted_record_breadcrumb_offset != -1 &&
+        last_non_deleted_record_breadcrumb > 0
+    ) {
+        // Seek back to reset breadcrumb of last non-deleted record
+        fseek(
+            variable_length_records_file,
+            last_non_deleted_record_breadcrumb_offset - ftell(variable_length_records_file),
+            SEEK_CUR
+        );
+        uint32_t new_breadcrumb =
+            last_non_deleted_record_breadcrumb -
+            (HEADER + new_record_length + new_record_breadcrumb_bytes);
+        fwrite(
+            &new_breadcrumb, 1,
+            sizeof(uint32_t), variable_length_records_file
+        );
+        fflush(variable_length_records_file);
+    }
+
     // Successfully added record
     return 0;
 }
 
-variable_record* access_variable_length_record(uint32_t id) {
+variable_record* access_variable_length_record(
+    uint32_t id,
+    long *last_non_deleted_record_breadcrumb_offset,
+    uint32_t *last_non_deleted_record_breadcrumb
+) {
     rewind(variable_length_records_file);
     variable_record* requested = calloc(1, VARIABLE_LENGTH_RECORD_SIZE);
     while (1) {
@@ -608,8 +619,18 @@ variable_record* access_variable_length_record(uint32_t id) {
             // This record's ID does not match requested ID
             // Seek to next record
             // Seek over remaining bytes in this record
+            if (
+                requested->id != DELETED_RECORD_ID &&
+                last_non_deleted_record_breadcrumb_offset &&
+                last_non_deleted_record_breadcrumb
+            ) {
+                *last_non_deleted_record_breadcrumb_offset =
+                    ftell(variable_length_records_file) -
+                    (sizeof(uint32_t/*breadcrumb*/) + sizeof(uint32_t/*ID*/));
+                *last_non_deleted_record_breadcrumb = requested->breadcrumb;
+            }
             long steps = 0;
-            steps += (requested->length - sizeof(uint32_t));
+            steps += (requested->length - sizeof(uint32_t/*ID*/));
             steps += requested->breadcrumb; // Seek over breadcrumb
             if (fseek(variable_length_records_file, steps, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
                 fprintf(
@@ -631,16 +652,16 @@ variable_record* access_variable_length_record(uint32_t id) {
 int delete_variable_length_record(uint32_t id) {
     rewind(variable_length_records_file);
 
-    long last_breadcrumb_offset = -1;
-    uint32_t last_breadcrumb = 0;
+    long last_non_deleted_record_breadcrumb_offset = -1;
+    uint32_t last_non_deleted_record_breadcrumb = 0;
 
-    uint8_t length;
-    uint32_t breadcrumb;
+    uint8_t current_length;
+    uint32_t current_breadcrumb;
     uint32_t current_id;
 
     while (1) {
         // Read record length byte
-        if (fread(&length, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
+        if (fread(&current_length, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)) {
             if (!feof(variable_length_records_file)) {
                 printf("******\n");
                 fprintf(
@@ -653,7 +674,7 @@ int delete_variable_length_record(uint32_t id) {
         }
 
         // Read breadcrumb length byte
-        if (fread(&breadcrumb, 1, sizeof(uint32_t), variable_length_records_file) != sizeof(uint32_t)) {
+        if (fread(&current_breadcrumb, 1, sizeof(uint32_t), variable_length_records_file) != sizeof(uint32_t)) {
             fprintf(
                 stderr,
                 "Failed to read record breadcrumb length in file '%s'\n",
@@ -674,24 +695,22 @@ int delete_variable_length_record(uint32_t id) {
 
         if (current_id == id) {
             fseek(variable_length_records_file, -sizeof(uint32_t), SEEK_CUR);
-            for (int i = 1;i <= sizeof(uint32_t);i++)
-                fputc(0, variable_length_records_file);
+            // Set ID to zero
+            fwrite(&DELETED_RECORD_ID, 1, sizeof(uint32_t), variable_length_records_file);
             fflush(variable_length_records_file);
-            if (last_breadcrumb_offset != -1) {
+            fflush(variable_length_records_file);
+            if (last_non_deleted_record_breadcrumb_offset != -1) {
                 fseek(
                     variable_length_records_file,
-                    last_breadcrumb_offset - ftell(variable_length_records_file),
+                    last_non_deleted_record_breadcrumb_offset - ftell(variable_length_records_file),
                     SEEK_CUR
                 );
                 uint32_t new_breadcrumb = 0;
-                new_breadcrumb += last_breadcrumb;
+                new_breadcrumb += last_non_deleted_record_breadcrumb;
                 new_breadcrumb += HEADER;
-                new_breadcrumb += length;
-                new_breadcrumb += breadcrumb;
-                fputc((new_breadcrumb >> 24) & 0xFF, variable_length_records_file);
-                fputc((new_breadcrumb >> 16) & 0xFF, variable_length_records_file);
-                fputc((new_breadcrumb >> 8) & 0xFF, variable_length_records_file);
-                fputc(new_breadcrumb & 0xFF, variable_length_records_file);
+                new_breadcrumb += current_length;
+                new_breadcrumb += current_breadcrumb;
+                fwrite(&new_breadcrumb, 1, sizeof(uint32_t), variable_length_records_file);
                 fflush(variable_length_records_file);
             }
             // Record deleted successfully
@@ -700,12 +719,15 @@ int delete_variable_length_record(uint32_t id) {
             // This record's ID does not match requested ID
             // Seek to next record
             // Seek over remaining bytes in this record
-            last_breadcrumb_offset = 
-                ftell(variable_length_records_file) - sizeof(uint32_t) - sizeof(uint32_t);
-            last_breadcrumb = breadcrumb;
+            if (current_id != DELETED_RECORD_ID) {
+                last_non_deleted_record_breadcrumb_offset =
+                    ftell(variable_length_records_file) -
+                    (sizeof(uint32_t/*breadcrumb*/) + sizeof(uint32_t/*ID*/));
+                last_non_deleted_record_breadcrumb = current_breadcrumb;
+            }
             long steps = 0;
-            steps += (length - sizeof(uint32_t));
-            steps += breadcrumb; // Seek over breadcrumb
+            steps += (current_length - sizeof(uint32_t));
+            steps += current_breadcrumb; // Seek over breadcrumb
             if (fseek(variable_length_records_file, steps, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
                 fprintf(
                     stderr,
@@ -1047,7 +1069,7 @@ int main() {
                     while (1) {
                         printf("month > ");
                         scanf("%d", &month);
-                        if (month < 0 || month > 12) printf("Invalid month %d\n", month);
+                        if (month <= 0 || month > 12) printf("Invalid month %d\n", month);
                         else break;
                     }
 
@@ -1219,7 +1241,7 @@ int main() {
                             while (1) {
                                 printf("Enter new month > ");
                                 scanf("%d", &new_month);
-                                if (new_month < 0 || new_month > 12) printf("Invalid month %d\n", new_month);
+                                if (new_month <= 0 || new_month > 12) printf("Invalid month %d\n", new_month);
                                 else break;
                             }
                             if (id_record->month != new_month) {
@@ -1272,8 +1294,8 @@ int main() {
                     // Seek back to beginning of record
                     fseek(fixed_length_records_file, -FIXED_LENGTH_RECORD_SIZE, SEEK_CUR);
                     // Set each byte in ID field to 0
-                    for (int i = 1;i <= sizeof(uint32_t);i++)
-                        fputc(0, fixed_length_records_file);
+                    fwrite(&DELETED_RECORD_ID, 1, sizeof(uint32_t), variable_length_records_file);
+                    fflush(variable_length_records_file);
                     fflush(fixed_length_records_file);
                     printf("Record deleted successfully\n\n");
                 } else if (choice == 4) {
@@ -1379,7 +1401,7 @@ int main() {
                     while (1) {
                         printf("month > ");
                         scanf("%d", &month);
-                        if (month < 0 || month > 12) printf("Invalid month %d\n", month);
+                        if (month <= 0 || month > 12) printf("Invalid month %d\n", month);
                         else break;
                     }
 
@@ -1432,14 +1454,15 @@ int main() {
                         else break;
                     }
                     variable_record* id_record =
-                        access_variable_length_record(requested_id);
+                        access_variable_length_record(requested_id, NULL, NULL);
+                    long update_offset =
+                        ftell(variable_length_records_file) - id_record->length;
                     if (!id_record) {
                         fprintf(stderr, "No record with ID '%ld'\n\n", requested_id);
                         goto VARIABLE_LENGTH_RECORDS_MENU;
                     }
-                    uint8_t old_record_size =
-                        VARIABLE_LENGTH_RECORD_FIXED_PARTS +
-                        id_record->name_bytes;
+                    uint8_t old_length = id_record->length;
+                    uint32_t old_breadcrumb = id_record->breadcrumb;
                     int update_values = 0;
                     printf("Retrieved record with ID '%ld':\n", requested_id);
                     print_variable_length_record(id_record);
@@ -1470,9 +1493,59 @@ int main() {
                             printf("1 - Yes\n");
                             printf("> ");
                             scanf("%d", &choice);
-                            if (choice == 0) printf("Update aborted\n\n");
+                            if (choice == 0) {
+                                printf("Update aborted\n\n");
+                                free(id_record);
+                                goto VARIABLE_LENGTH_RECORDS_MENU;
+                            }
                             if (choice && update_values) {
-                                //
+                                uint32_t updated_id = id_record->id;
+                                uint8_t updated_record_size =
+                                    VARIABLE_LENGTH_RECORD_FIXED_PARTS + id_record->name_bytes;
+                                if (requested_id != updated_id && access_variable_length_record(updated_id, NULL, NULL)) {
+                                    fprintf(
+                                        stderr,
+                                        "New ID %u already exists, abort update\n",
+                                        updated_id
+                                    );
+                                } else if (updated_record_size <= old_length + old_breadcrumb) {
+                                    // Update in place
+                                    fseek(
+                                        variable_length_records_file,
+                                        update_offset - ftell(variable_length_records_file),
+                                        SEEK_CUR
+                                    );
+                                    fwrite(&updated_record_size, 1, sizeof(uint8_t), variable_length_records_file);
+                                    uint32_t updated_breadcrumb =
+                                        (old_length + old_breadcrumb) - updated_record_size;
+                                    fwrite(&updated_breadcrumb, 1, sizeof(uint32_t), variable_length_records_file);
+                                    fwrite(&(id_record->id), 1, sizeof(uint32_t), variable_length_records_file);
+                                    fwrite(&(id_record->name_bytes), 1, sizeof(uint8_t), variable_length_records_file);
+                                    fwrite(id_record->name, 1, id_record->name_bytes, variable_length_records_file);
+                                    fwrite(&(id_record->score), 1, sizeof(uint8_t), variable_length_records_file);
+                                    fwrite(&(id_record->year), 1, sizeof(uint16_t), variable_length_records_file);
+                                    fwrite(&(id_record->month), 1, sizeof(uint8_t), variable_length_records_file);
+                                    fwrite(&(id_record->day), 1, sizeof(uint8_t), variable_length_records_file);
+                                    fflush(variable_length_records_file);
+                                    printf("Record updated successfully\n");
+                                } else {
+                                    // New updated record is too large, delete old then insert new
+                                    int step = delete_variable_length_record(requested_id);
+                                    if (step == 0) {
+                                        step = add_variable_length_record(
+                                            id_record->id, id_record->name,
+                                            id_record->score, id_record->year,
+                                            id_record->month, id_record->day
+                                        );
+                                        if (step == 0) {
+                                            printf("Record updated successfully\n");
+                                        } else {
+                                            fprintf(stderr, "Failed to update record\n");
+                                        }
+                                    } else {
+                                        fprintf(stderr, "Failed to update record\n");
+                                    }
+                                }
                             }
                             free(id_record);
                             printf("\n");
@@ -1540,7 +1613,7 @@ int main() {
                             while (1) {
                                 printf("Enter new month > ");
                                 scanf("%d", &new_month);
-                                if (new_month < 0 || new_month > 12) printf("Invalid month %d\n", new_month);
+                                if (new_month <= 0 || new_month > 12) printf("Invalid month %d\n", new_month);
                                 else break;
                             }
                             if (id_record->month != new_month) {
@@ -1562,6 +1635,9 @@ int main() {
                                 id_record->day = new_day;
                                 update_values = 1;
                             }
+                        } else {
+                            printf("Invalid choice %d\n", choice);
+                            printf("Please try again\n\n");
                         }
                     }
                     printf("\n");
@@ -1575,8 +1651,16 @@ int main() {
                         if (requested_id <= 0) printf("ID must be positive\n");
                         else break;
                     }
+                    long last_non_deleted_record_breadcrumb_offset = -1;
+                    uint32_t last_non_deleted_record_breadcrumb = 0;
                     printf("Requested record to be deleted:\n");
-                    print_variable_length_record(access_variable_length_record(requested_id));
+                    variable_record* requested_record = 
+                        access_variable_length_record(
+                            requested_id,
+                            &last_non_deleted_record_breadcrumb_offset,
+                            &last_non_deleted_record_breadcrumb
+                        );
+                    print_variable_length_record(requested_record);
                     printf("Confirm record deletion ?\n");
                     printf("0 - No\n");
                     printf("1 - Yes\n");
@@ -1586,17 +1670,32 @@ int main() {
                         printf("Deletion aborted\n\n");
                         goto VARIABLE_LENGTH_RECORDS_MENU;
                     }
-                    int deleted = delete_variable_length_record(requested_id);
-                    if (deleted == -1) {
-                        fprintf(
-                            stderr,
-                            "Deletion failed, no record with ID '%ld' exists\n",
-                            requested_id
+                    // Seek to set ID to 0
+                    fseek(
+                        variable_length_records_file,
+                        requested_record->length - ftell(variable_length_records_file),
+                        SEEK_SET
+                    );
+                    // Set ID to 0
+                    fwrite(&DELETED_RECORD_ID, 1, sizeof(uint32_t), variable_length_records_file);
+                    // Immediately write to disk
+                    fflush(variable_length_records_file);
+                    // Seek to reset breadcrumb of last non-deleted record before this requested record
+                    if (last_non_deleted_record_breadcrumb_offset != -1) {
+                        // Seek back to reset breadcrumb of last non-deleted record
+                        fseek(
+                            variable_length_records_file,
+                            last_non_deleted_record_breadcrumb_offset - ftell(variable_length_records_file),
+                            SEEK_CUR
                         );
-                    } else if (deleted == 0) {
-                        printf("Record deleted successfully\n");
-                    } else {
-                        fprintf(stderr, "Failed to delete record\n");
+                        uint32_t new_breadcrumb =
+                            last_non_deleted_record_breadcrumb +
+                            (HEADER + requested_record->length + requested_record->breadcrumb);
+                        fwrite(
+                            &new_breadcrumb, 1,
+                            sizeof(uint32_t), variable_length_records_file
+                        );
+                        fflush(variable_length_records_file);
                     }
                     printf("\n");
                 } else if (choice == 4) {
@@ -1610,7 +1709,7 @@ int main() {
                         else break;
                     }
                     variable_record* retrieved_record =
-                        access_variable_length_record(id);
+                        access_variable_length_record(id, NULL, NULL);
                     if (retrieved_record) {
                         printf("Retrieved record with ID '%ld':\n", id);
                         print_variable_length_record(retrieved_record);
