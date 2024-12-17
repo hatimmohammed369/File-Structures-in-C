@@ -366,6 +366,7 @@ int add_variable_length_record(
                 (current_record_length + current_record_breadcrumb) -
                 new_record_length;
             long steps = 0;
+            // Seek back to overwrite this deleted record
             steps += sizeof(uint32_t); // Seek over ID
             steps += sizeof(uint32_t); // Seek over breadcrumb 4 bytes
             steps += sizeof(uint8_t); // Seek to record length byte
@@ -399,8 +400,7 @@ int add_variable_length_record(
 INSERT_RECORD:
     // Write record length byte
     if (
-        fputc(new_record_length, variable_length_records_file) !=
-            new_record_length
+        fwrite(&new_record_length, 1, sizeof(uint8_t), variable_length_records_file) != sizeof(uint8_t)
     ) {
         fprintf(
             stderr,
@@ -411,7 +411,14 @@ INSERT_RECORD:
     }
 
     // Write breadcrumb length
-    fwrite(&new_record_breadcrumb, 1, sizeof(uint32_t), variable_length_records_file);
+    if (fwrite(&new_record_breadcrumb, 1, sizeof(uint32_t), variable_length_records_file) != sizeof(uint32_t)) {
+        fprintf(
+            stderr,
+            "Failed to write record breadcrumb 4 bytes in file '%s'\n",
+            VARIABLE_LENGTH_RECORDS_FILE
+        );
+        return 1;
+    }
 
     // Write record data
     // 1 - ID
@@ -519,7 +526,10 @@ INSERT_RECORD:
         return 1;
     }
 
+    // Reset breadcrumb of last non-deleted record before this new record
     if (last_non_deleted_record_breadcrumb_offset == -1) {
+        // No non-deleted records preceede this new record
+        // Use 4-bytes file head fragmentation field
         file_head_breadcrumb = 0;
         rewind(variable_length_records_file);
         fwrite(
@@ -527,7 +537,6 @@ INSERT_RECORD:
             sizeof(uint32_t), variable_length_records_file
         );
     } else {
-        // Seek back to reset breadcrumb of last non-deleted record
         fseek(
             variable_length_records_file,
             last_non_deleted_record_breadcrumb_offset - ftell(variable_length_records_file),
@@ -542,6 +551,7 @@ INSERT_RECORD:
             new_breadcrumb =
                 last_non_deleted_record_breadcrumb - used;
         } else {
+            // Ignore small breadcrumb counts
             new_breadcrumb = 0;
         }
         fwrite(
@@ -690,6 +700,7 @@ variable_record* access_variable_length_record(
             }
         }
     }
+
     free(requested);
     return NULL;
 }
@@ -747,6 +758,8 @@ int delete_variable_length_record(uint32_t id) {
             fseek(variable_length_records_file, -sizeof(uint32_t), SEEK_CUR);
             // Set ID to zero
             fwrite(&DELETED_RECORD_ID, 1, sizeof(uint32_t), variable_length_records_file);
+
+            // Reset breadcrumb of last non-deleted record before this new record
             if (last_non_deleted_record_breadcrumb_offset == -1) {
                 file_head_breadcrumb += VARIABLE_LENGTH_RECORD_HEADER;
                 file_head_breadcrumb += current_length;
@@ -769,6 +782,7 @@ int delete_variable_length_record(uint32_t id) {
                 new_breadcrumb += current_breadcrumb;
                 fwrite(&new_breadcrumb, 1, sizeof(uint32_t), variable_length_records_file);
             }
+
             // Immediately write to file
             fflush(variable_length_records_file);
 
@@ -1611,7 +1625,7 @@ int main() {
                                 if (requested_id != updated_id && access_variable_length_record(updated_id, NULL, NULL)) {
                                     fprintf(
                                         stderr,
-                                        "New ID %u already exists, abort update\n",
+                                        "New ID %u already exists, update aborted\n",
                                         updated_id
                                     );
                                 } else if (updated_record_size <= old_length + old_breadcrumb) {
