@@ -216,7 +216,7 @@ char* read_string(size_t max) {
                 break;
             }
     }
-    buffer[BIG_NAME_LENGTH] = '\0';
+    if (buffer_size >= BIG_NAME_LENGTH) buffer[BIG_NAME_LENGTH] = '\0';
     return buffer;
 }
 
@@ -235,7 +235,7 @@ static FILE* variable_length_records_file;
 // RECORD = 18 BYTES
 #pragma pack(push, 1)
 typedef struct {
-    uint8_t length; // 4 bytes (ID) + 1 (name length byte) + Name field bytes + 1 (score) + 2 (year) + 1 (month) + 1 (day)
+    uint8_t length; // 4 (ID) + 1 (name length byte) + Name field bytes + 1 (score) + 2 (year) + 1 (month) + 1 (day)
     uint32_t breadcrumb; // external fragement following this record
     uint32_t id;
     uint8_t name_bytes; // number of characters + 1 (null character)
@@ -349,6 +349,7 @@ int add_variable_length_record(
             );
             uint32_t zero_breadcrumb = 0;
             fwrite(&zero_breadcrumb, 1, sizeof(uint32_t), variable_length_records_file);
+            // Immediately write to file
             fflush(variable_length_records_file);
             // Seek over all data bytes to first byte in breadcrumb
             if (fseek(variable_length_records_file, current_record_length, SEEK_CUR) != FSEEK_CALL_SUCCESSFUL) {
@@ -768,7 +769,9 @@ int delete_variable_length_record(uint32_t id) {
                 new_breadcrumb += current_breadcrumb;
                 fwrite(&new_breadcrumb, 1, sizeof(uint32_t), variable_length_records_file);
             }
+            // Immediately write to file
             fflush(variable_length_records_file);
+
             // Record deleted successfully
             return 0;
         } else {
@@ -1054,6 +1057,7 @@ int main() {
             &file_head_breadcrumb, 1,
             sizeof(uint32_t), variable_length_records_file
         );
+        // Immediately write to file
         fflush(variable_length_records_file);
         printf(
             "Created file '%s'\n\n",
@@ -1071,6 +1075,7 @@ int main() {
                 &file_head_breadcrumb, 1,
                 sizeof(uint32_t), variable_length_records_file
             );
+            // Immediately write to file
             fflush(variable_length_records_file);
         }
     }
@@ -1222,6 +1227,7 @@ int main() {
                         printf("0 - Exit program\n");
                         printf("> ");
                         scanf("%d", &choice);
+
                         if (choice == 0) {
                             free(id_record);
                             goto EXIT;
@@ -1237,7 +1243,7 @@ int main() {
                                 printf("Update aborted\n\n");
                                 free(id_record);
                                 goto FIXED_LENGTH_RECORDS_MENU;
-                            } 
+                            }
                             if (choice && update_values) {
                                 long update_offset =
                                     ftell(fixed_length_records_file) - FIXED_LENGTH_RECORD_SIZE;
@@ -1368,8 +1374,19 @@ int main() {
                         if (requested_id <= 0) printf("ID must be positive\n");
                         else break;
                     }
+                    fixed_record* requested_record =
+                        access_fixed_length_record(requested_id);
+                    if (!requested_record) {
+                        fprintf(
+                            stderr,
+                            "Deletion failed, no record with ID %lu exists\n\n",
+                            requested_id
+                        );
+                        free(requested_record);
+                        goto FIXED_LENGTH_RECORDS_MENU;
+                    }
                     printf("Requested record to be delete:\n");
-                    print_fixed_length_record(access_fixed_length_record(requested_id));
+                    print_fixed_length_record(requested_record);
                     printf("Confirm record deletion ?\n");
                     printf("0 - No\n");
                     printf("1 - Yes\n");
@@ -1381,8 +1398,9 @@ int main() {
                     }
                     // Seek back to beginning of record
                     fseek(fixed_length_records_file, -FIXED_LENGTH_RECORD_SIZE, SEEK_CUR);
-                    // Set each byte in ID field to 0
+                    // Set ID field to 0
                     fwrite(&DELETED_RECORD_ID, 1, sizeof(uint32_t), fixed_length_records_file);
+                    // Immediately write to file
                     fflush(fixed_length_records_file);
                     printf("Record deleted successfully\n\n");
                 } else if (choice == 4) {
@@ -1618,6 +1636,7 @@ int main() {
                                     fwrite(&(id_record->year), 1, sizeof(uint16_t), variable_length_records_file);
                                     fwrite(&(id_record->month), 1, sizeof(uint8_t), variable_length_records_file);
                                     fwrite(&(id_record->day), 1, sizeof(uint8_t), variable_length_records_file);
+                                    // Immediately write to file
                                     fflush(variable_length_records_file);
                                     printf("Record updated successfully\n");
                                 } else {
@@ -1745,7 +1764,6 @@ int main() {
                     }
                     long last_non_deleted_record_breadcrumb_offset = -1;
                     uint32_t last_non_deleted_record_breadcrumb = 0;
-                    printf("Requested record to be deleted:\n");
                     variable_record* requested_record =
                         access_variable_length_record(
                             requested_id,
@@ -1761,6 +1779,7 @@ int main() {
                         free(requested_record);
                         goto VARIABLE_LENGTH_RECORDS_MENU;
                     }
+                    printf("Requested record to be deleted:\n");
                     print_variable_length_record(requested_record);
                     printf("Confirm record deletion ?\n");
                     printf("0 - No\n");
@@ -1846,6 +1865,7 @@ int main() {
                             &file_head_breadcrumb, 1,
                             sizeof(uint32_t), variable_length_records_file
                         );
+                        // Immediately write to file
                         fflush(variable_length_records_file);
                         printf("All variable length records deleted\n");
                     }
