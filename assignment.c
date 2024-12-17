@@ -12,7 +12,10 @@
 static const uint32_t DELETED_RECORD_ID = 0;
 
 static int MONTHS_DAYS[12] = {
-    31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+    31, 29, 31,
+    30, 31, 30,
+    31, 31, 30,
+    31, 30, 31
 };
 
 static const char* MONTHS_NAMES[12] = {
@@ -75,8 +78,10 @@ int add_fixed_length_record(
     uint32_t current_id;
     while (1) {
         if (
-            fread(&current_id, 1, sizeof(uint32_t), fixed_length_records_file) !=
-            sizeof(uint32_t)
+            fread(
+                &current_id, 1,
+                sizeof(uint32_t), fixed_length_records_file
+            ) != sizeof(uint32_t)
         ) {
             if (!feof(fixed_length_records_file)) {
                 // Failed to read record ID before end of file
@@ -242,6 +247,8 @@ typedef struct {
 } variable_record;
 #pragma pack(pop)
 
+static uint32_t file_head_breadcrumb = 0;
+
 // -1 : Can not add record, given already (id) exists
 // 0 : Success
 // else : error
@@ -249,18 +256,26 @@ int add_variable_length_record(
     uint32_t id, const char* name, uint8_t score,
     uint16_t year, uint8_t month, uint8_t day
 ) {
-    // Move to beginning of file
-    rewind(variable_length_records_file);
+    // Move to fifth byte in file
+    // First 4 bytes are external fragmentation at file head
+    fseek(variable_length_records_file, 4L, SEEK_SET);
 
     size_t name_bytes = strlen(name);
     uint8_t new_record_length =
         VARIABLE_LENGTH_RECORD_FIXED_PARTS + name_bytes;
     uint8_t current_record_length = 0;
     uint32_t current_record_breadcrumb = 0;
-    uint32_t new_record_breadcrumb_bytes = 0;
+    uint32_t new_record_breadcrumb = 0;
 
     long last_non_deleted_record_breadcrumb_offset = -1;
     uint32_t last_non_deleted_record_breadcrumb = 0;
+
+    if (file_head_breadcrumb >= VARIABLE_LENGTH_RECORD_HEADER + new_record_length) {
+        new_record_breadcrumb =
+            file_head_breadcrumb -
+            (VARIABLE_LENGTH_RECORD_HEADER + new_record_length);
+        goto INSERT_RECORD;
+    }
 
     while (1) {
         // 1 - Read record length byte
@@ -322,8 +337,10 @@ int add_variable_length_record(
             return 1;
         }
 
-        if (current_id != DELETED_RECORD_ID && new_record_length+VARIABLE_LENGTH_RECORD_HEADER <= current_record_breadcrumb) {
-            new_record_breadcrumb_bytes = current_record_breadcrumb - (new_record_length+VARIABLE_LENGTH_RECORD_HEADER);
+        if (current_id != DELETED_RECORD_ID && current_record_breadcrumb >= VARIABLE_LENGTH_RECORD_HEADER + new_record_length) {
+            new_record_breadcrumb =
+                current_record_breadcrumb -
+                (VARIABLE_LENGTH_RECORD_HEADER + new_record_length);
             // Seek back to set breadcrumb to 0
             fseek(
                 variable_length_records_file,
@@ -344,7 +361,9 @@ int add_variable_length_record(
             }
             break;
         } else if (current_id == DELETED_RECORD_ID && new_record_length <= current_record_length + current_record_breadcrumb) {
-            new_record_breadcrumb_bytes = (current_record_length + current_record_breadcrumb) - new_record_length;
+            new_record_breadcrumb =
+                (current_record_length + current_record_breadcrumb) -
+                new_record_length;
             long steps = 0;
             steps += sizeof(uint32_t); // Seek over ID
             steps += sizeof(uint32_t); // Seek over breadcrumb 4 bytes
@@ -376,6 +395,7 @@ int add_variable_length_record(
         }
     }
 
+INSERT_RECORD:
     // Write record length byte
     if (
         fputc(new_record_length, variable_length_records_file) !=
@@ -390,7 +410,7 @@ int add_variable_length_record(
     }
 
     // Write breadcrumb length
-    fwrite(&new_record_breadcrumb_bytes, 1, sizeof(uint32_t), variable_length_records_file);
+    fwrite(&new_record_breadcrumb, 1, sizeof(uint32_t), variable_length_records_file);
 
     // Write record data
     // 1 - ID
@@ -498,13 +518,14 @@ int add_variable_length_record(
         return 1;
     }
 
-    // Immediately write to disk
-    fflush(variable_length_records_file);
-
-    if (
-        last_non_deleted_record_breadcrumb_offset != -1 &&
-        last_non_deleted_record_breadcrumb > 0
-    ) {
+    if (last_non_deleted_record_breadcrumb_offset == -1) {
+        file_head_breadcrumb = 0;
+        rewind(variable_length_records_file);
+        fwrite(
+            &file_head_breadcrumb, 1,
+            sizeof(uint32_t), variable_length_records_file
+        );
+    } else {
         // Seek back to reset breadcrumb of last non-deleted record
         fseek(
             variable_length_records_file,
@@ -514,7 +535,7 @@ int add_variable_length_record(
         uint32_t used =
             VARIABLE_LENGTH_RECORD_HEADER +
             new_record_length +
-            new_record_breadcrumb_bytes;
+            new_record_breadcrumb;
         uint32_t new_breadcrumb;
         if (used <= last_non_deleted_record_breadcrumb) {
             new_breadcrumb =
@@ -526,8 +547,10 @@ int add_variable_length_record(
             &new_breadcrumb, 1,
             sizeof(uint32_t), variable_length_records_file
         );
-        fflush(variable_length_records_file);
     }
+
+    // Immediately write to disk
+    fflush(variable_length_records_file);
 
     // Successfully added record
     return 0;
@@ -538,8 +561,9 @@ variable_record* access_variable_length_record(
     long *last_non_deleted_record_breadcrumb_offset,
     uint32_t *last_non_deleted_record_breadcrumb
 ) {
-    // Move to beginning of file
-    rewind(variable_length_records_file);
+    // Move to fifth byte in file
+    // First 4 bytes are external fragmentation at file head
+    fseek(variable_length_records_file, 4L, SEEK_SET);
 
     variable_record* requested = calloc(1, VARIABLE_LENGTH_RECORD_SIZE);
     while (1) {
@@ -673,8 +697,9 @@ variable_record* access_variable_length_record(
 // 0 : Deletetion successful
 // 1 : Error
 int delete_variable_length_record(uint32_t id) {
-    // Move to beginning of file
-    rewind(variable_length_records_file);
+    // Move to fifth byte in file
+    // First 4 bytes are external fragmentation at file head
+    fseek(variable_length_records_file, 4L, SEEK_SET);
 
     long last_non_deleted_record_breadcrumb_offset = -1;
     uint32_t last_non_deleted_record_breadcrumb = 0;
@@ -721,9 +746,16 @@ int delete_variable_length_record(uint32_t id) {
             fseek(variable_length_records_file, -sizeof(uint32_t), SEEK_CUR);
             // Set ID to zero
             fwrite(&DELETED_RECORD_ID, 1, sizeof(uint32_t), variable_length_records_file);
-            fflush(variable_length_records_file);
-            fflush(variable_length_records_file);
-            if (last_non_deleted_record_breadcrumb_offset != -1) {
+            if (last_non_deleted_record_breadcrumb_offset == -1) {
+                file_head_breadcrumb += VARIABLE_LENGTH_RECORD_HEADER;
+                file_head_breadcrumb += current_length;
+                file_head_breadcrumb += current_breadcrumb;
+                rewind(variable_length_records_file);
+                fwrite(
+                    &file_head_breadcrumb, 1,
+                    sizeof(uint32_t), variable_length_records_file
+                );
+            } else {
                 fseek(
                     variable_length_records_file,
                     last_non_deleted_record_breadcrumb_offset - ftell(variable_length_records_file),
@@ -735,8 +767,8 @@ int delete_variable_length_record(uint32_t id) {
                 new_breadcrumb += current_length;
                 new_breadcrumb += current_breadcrumb;
                 fwrite(&new_breadcrumb, 1, sizeof(uint32_t), variable_length_records_file);
-                fflush(variable_length_records_file);
             }
+            fflush(variable_length_records_file);
             // Record deleted successfully
             return 0;
         } else {
@@ -777,7 +809,10 @@ void print_variable_length_record(const variable_record* r) {
 }
 
 void display_all_variable_length_records() {
-    rewind(variable_length_records_file);
+    // Move to fifth byte in file
+    // First 4 bytes are external fragmentation at file head
+    fseek(variable_length_records_file, 4L, SEEK_SET);
+
     printf("################################################################\n");
     uint8_t length;
     uint32_t breadcrumb;
@@ -1015,10 +1050,29 @@ int main() {
         variable_length_records_file = fopen(
             VARIABLE_LENGTH_RECORDS_FILE, "wb+"
         );
+        fwrite(
+            &file_head_breadcrumb, 1,
+            sizeof(uint32_t), variable_length_records_file
+        );
+        fflush(variable_length_records_file);
         printf(
             "Created file '%s'\n\n",
             VARIABLE_LENGTH_RECORDS_FILE
         );
+    } else {
+        if (
+            fread(
+                &file_head_breadcrumb, 1,
+                sizeof(uint32_t), variable_length_records_file
+            ) != sizeof(uint32_t)
+        ) {
+            rewind(variable_length_records_file);
+            fwrite(
+                &file_head_breadcrumb, 1,
+                sizeof(uint32_t), variable_length_records_file
+            );
+            fflush(variable_length_records_file);
+        }
     }
 
     while (1) {
@@ -1725,25 +1779,31 @@ int main() {
                     );
                     // Set ID to 0
                     fwrite(&DELETED_RECORD_ID, 1, sizeof(uint32_t), variable_length_records_file);
-                    // Immediately write to disk
-                    fflush(variable_length_records_file);
                     // Seek to reset breadcrumb of last non-deleted record before this requested record
-                    if (last_non_deleted_record_breadcrumb_offset != -1) {
-                        // Seek back to reset breadcrumb of last non-deleted record
+                    if (last_non_deleted_record_breadcrumb_offset == -1) {
+                        file_head_breadcrumb += VARIABLE_LENGTH_RECORD_HEADER;
+                        file_head_breadcrumb += requested_record->length;
+                        file_head_breadcrumb += requested_record->breadcrumb;
+                        rewind(variable_length_records_file);
+                        fwrite(
+                            &file_head_breadcrumb, 1,
+                            sizeof(uint32_t), variable_length_records_file
+                        );
+                    } else {
                         fseek(
                             variable_length_records_file,
                             last_non_deleted_record_breadcrumb_offset - ftell(variable_length_records_file),
                             SEEK_CUR
                         );
-                        uint32_t new_breadcrumb =
-                            last_non_deleted_record_breadcrumb +
-                            (VARIABLE_LENGTH_RECORD_HEADER + requested_record->length + requested_record->breadcrumb);
-                        fwrite(
-                            &new_breadcrumb, 1,
-                            sizeof(uint32_t), variable_length_records_file
-                        );
-                        fflush(variable_length_records_file);
+                        uint32_t new_breadcrumb = 0;
+                        new_breadcrumb += last_non_deleted_record_breadcrumb;
+                        new_breadcrumb += VARIABLE_LENGTH_RECORD_HEADER;
+                        new_breadcrumb += requested_record->length;
+                        new_breadcrumb += requested_record->breadcrumb;
+                        fwrite(&new_breadcrumb, 1, sizeof(uint32_t), variable_length_records_file);
                     }
+                    // Immediately write to disk
+                    fflush(variable_length_records_file);
                     printf("Record deleted successfully\n\n");
                 } else if (choice == 4) {
                     // Access record by ID
@@ -1781,6 +1841,12 @@ int main() {
                         variable_length_records_file = fopen(
                             VARIABLE_LENGTH_RECORDS_FILE, "wb+"
                         );
+                        file_head_breadcrumb = 0;
+                        fwrite(
+                            &file_head_breadcrumb, 1,
+                            sizeof(uint32_t), variable_length_records_file
+                        );
+                        fflush(variable_length_records_file);
                         printf("All variable length records deleted\n");
                     }
                     printf("\n");
@@ -1796,11 +1862,22 @@ int main() {
     }
 
 EXIT:
-    if(fclose(fixed_length_records_file) == EOF) {
+    if (fclose(fixed_length_records_file) == EOF) {
         fprintf(
             stderr,
             "Failed to close file '%s'\n",
             FIXED_LENGTH_RECORDS_FILE
+        );
+        return EXIT_FAILURE;
+    }
+
+    rewind(variable_length_records_file);
+    fwrite(&file_head_breadcrumb, 1, sizeof(uint32_t), variable_length_records_file);
+    if (fclose(variable_length_records_file) == EOF) {
+        fprintf(
+            stderr,
+            "Failed to close file '%s'\n",
+            VARIABLE_LENGTH_RECORDS_FILE
         );
         return EXIT_FAILURE;
     }
