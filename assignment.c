@@ -337,6 +337,11 @@ int add_variable_length_record(
             return 1;
         }
 
+        if (current_id == id) {
+            // Record already exists
+            return -1;
+        }
+
         if (current_id != DELETED_RECORD_ID && current_record_breadcrumb >= VARIABLE_LENGTH_RECORD_HEADER + new_record_length) {
             new_record_breadcrumb =
                 current_record_breadcrumb -
@@ -1493,7 +1498,7 @@ int main() {
 
                     char *name;
                     while (1) {
-                        printf("name (240 characters max) > ");
+                        printf("name (%u characters max) > ", BIG_NAME_LENGTH);
                         (void)getchar(); // Skip \n from last call to scanf
                         name = read_string(BIG_NAME_LENGTH);
                         if (strlen(name) == 0) printf("Empty name\n");
@@ -1621,7 +1626,8 @@ int main() {
                             if (choice && update_values) {
                                 uint32_t updated_id = id_record->id;
                                 uint8_t updated_record_size =
-                                    VARIABLE_LENGTH_RECORD_FIXED_PARTS + id_record->name_bytes;
+                                    VARIABLE_LENGTH_RECORD_FIXED_PARTS +
+                                    id_record->name_bytes;
                                 if (requested_id != updated_id && access_variable_length_record(updated_id, NULL, NULL)) {
                                     fprintf(
                                         stderr,
@@ -1693,7 +1699,7 @@ int main() {
                         } else if (choice == 2) {
                             char *new_name;
                             while (1) {
-                                printf("Enter new name (240 characters max) > ");
+                                printf("Enter new name (%u characters max) > ", BIG_NAME_LENGTH);
                                 (void)getchar(); // Skip \n from last call to scanf
                                 new_name = read_string(BIG_NAME_LENGTH);
                                 if (strlen(new_name) == 0) printf("Empty name\n");
