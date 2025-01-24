@@ -1832,7 +1832,7 @@ int main() {
                                             update_offset - current_offset :
                                             current_offset - update_offset
                                         );
-                                        fseek(fixed_length_records_file, step, SEEK_CUR);
+                                        fseek(variable_length_records_file, step, SEEK_CUR);
                                     }
                                     fwrite(
                                         &updated_record_size, 1,
