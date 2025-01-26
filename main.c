@@ -1314,6 +1314,49 @@ void display_all_variable_length_records() {
     printf("################################################################\n");
 }
 
+void generate_fixed_length_records() {
+    FILE* names_file = fopen(names_file_name, "r");
+    if (!names_file) {
+        fprintf(
+            stderr,
+            "Failed to read names file '%s'",
+            CONFIG_FILE
+        );
+        return;
+    }
+    char* name = NULL;
+    size_t capacity;
+    ssize_t nread;
+    int id = 1;
+    fixed_record *new_record = calloc(1, FIXED_LENGTH_RECORD_SIZE);
+    while ((nread = getline(&name, &capacity, names_file)) != -1) {
+        new_record->id = id++;
+        strncpy(&(new_record->name[0]), name, nread);
+        new_record->score = random() % 100 + 1;
+        new_record->year = random() % 1995 + 10;
+        new_record->month = random() % 12 + 1;
+        new_record->day = random() % 31 + 1;
+        if (
+            fwrite(
+                new_record, 1,
+                FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+            ) != FIXED_LENGTH_RECORD_SIZE
+        ) {
+            fprintf(
+                stderr,
+                "Failed to write record to file '%s'\n",
+                fixed_length_records_file_name
+            );
+            free(new_record);
+            return;
+        }
+    }
+    free(new_record);
+    // Immediately write to file
+    fflush(fixed_length_records_file);
+    // Record added successfully
+}
+
 int main() {
     read_config();
 
@@ -1402,7 +1445,8 @@ int main() {
                 printf("4 - Access a record by ID\n");
                 printf("5 - Display all records\n");
                 printf("6 - Delete all records\n");
-                printf("7 - Previous menu\n");
+                printf("7 - Generate random data\n");
+                printf("8 - Previous menu\n");
                 printf("0 - Exit program\n");
                 printf("> ");
                 scanf("%d", &choice);
@@ -1411,6 +1455,8 @@ int main() {
                 if (choice == 0) {
                     goto EXIT;
                 } else if (choice == 7) {
+                    generate_fixed_length_records();
+                } else if (choice == 8) {
                     goto MAIN_MENU;
                 } else if (choice == 1) {
                     // Add record
