@@ -312,18 +312,21 @@ void display_all_fixed_length_records() {
 #define VARIABLE_LENGTH_RECORD_HEADER \
     (sizeof(uint8_t) + sizeof(uint32_t)) // Length byte + breadcrumb 4-bytes unsigned integer
 
-char* read_string(size_t max) {
-    char *buffer = calloc(1, BIG_NAME_LENGTH + 1);
-    size_t buffer_size;
-    ssize_t buffer_length;
-    if ((buffer_length = getline(&buffer, &buffer_size, stdin)) != -1) {
-        for (size_t i = 0;i < buffer_length;i++)
-            if (buffer[i] == '\n') {
-                for (size_t j = i;j < buffer_length;j++) buffer[j] = '\0';
+char* read_string() {
+    char *buffer = NULL;
+    size_t capacity;
+    ssize_t nread;
+    if ((nread = getline(&buffer, &capacity, stdin)) != -1) {
+        const char* end = buffer + capacity;
+        for (char* p = buffer; ; p++) {
+            if (*p == '\n') {
+                for (; p != end ; p++) *p = '\0';
                 break;
             }
+        }
+    } else {
+        free(buffer);
     }
-    if (buffer_size >= BIG_NAME_LENGTH) buffer[BIG_NAME_LENGTH] = '\0';
     return buffer;
 }
 
@@ -1788,9 +1791,9 @@ int main() {
 
                     char *name;
                     while (true) {
-                        printf("name (%u characters max) > ", BIG_NAME_LENGTH);
+                        printf("name > ");
                         (void)getchar(); // Skip \n from last call to scanf
-                        name = read_string(BIG_NAME_LENGTH);
+                        name = read_string();
                         if (strlen(name) == 0) printf("Empty name\n");
                         else break;
                     }
@@ -2017,9 +2020,9 @@ int main() {
                         } else if (choice == 2) {
                             char *new_name;
                             while (true) {
-                                printf("Enter new name (%u characters max) > ", BIG_NAME_LENGTH);
+                                printf("Enter new name > ");
                                 (void)getchar(); // Skip \n from last call to scanf
-                                new_name = read_string(BIG_NAME_LENGTH);
+                                new_name = read_string();
                                 if (strlen(new_name) == 0) printf("Empty name\n");
                                 else break;
                             }
