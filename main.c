@@ -306,8 +306,6 @@ void display_all_fixed_length_records() {
 
 // Variable length records
 
-#define BIG_NAME_LENGTH 240
-#define VARIABLE_LENGTH_RECORD_SIZE 23
 #define VARIABLE_LENGTH_RECORD_FIXED_PARTS 10 // id, name_bytes, score, year, month, day
 #define VARIABLE_LENGTH_RECORD_HEADER \
     (sizeof(uint8_t) + sizeof(uint32_t)) // Length byte + breadcrumb 4-bytes unsigned integer
@@ -718,7 +716,7 @@ variable_record* access_variable_length_record(
     // First 4 bytes are external fragmentation at file head
     fseek(variable_length_records_file, 4L, SEEK_SET);
 
-    variable_record* requested = calloc(1, VARIABLE_LENGTH_RECORD_SIZE);
+    variable_record* requested = calloc(1, sizeof(variable_record));
     while (true) {
         // Read record length byte
         if (
