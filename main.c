@@ -354,8 +354,8 @@ typedef struct {
 } variable_record;
 #pragma pack(pop)
 
-static uint32_t file_head_breadcrumb = 0;
 static const uint32_t ZERO_BREADCRUMB = 0;
+static uint32_t file_head_breadcrumb = ZERO_BREADCRUMB;
 
 // -1 : Can not add record, given already (id) exists
 // 0 : Success
@@ -971,6 +971,12 @@ int delete_variable_length_record(uint32_t id) {
 
             if (last_non_deleted_record_breadcrumb_offset == -1) {
                 // Reset file head breadcrumb
+                if (file_head_breadcrumb != ZERO_BREADCRUMB) {
+                    fprintf(
+                        stderr,
+                        "File head breadcrumb is not 0\n"
+                    );
+                }
                 file_head_breadcrumb += VARIABLE_LENGTH_RECORD_HEADER;
                 file_head_breadcrumb += current_length;
                 file_head_breadcrumb += current_breadcrumb;
@@ -1340,6 +1346,12 @@ int main() {
         variable_length_records_file = fopen(
             variable_length_records_file_name, "wb+"
         );
+        if (file_head_breadcrumb != ZERO_BREADCRUMB) {
+            fprintf(
+                stderr,
+                "File head breadcrumb is not 0\n"
+            );
+        }
         fwrite(
             &file_head_breadcrumb, 1,
             sizeof(uint32_t), variable_length_records_file
@@ -2129,6 +2141,12 @@ int main() {
                     );
                     // Seek to reset breadcrumb of last non-deleted record before this requested record
                     if (last_non_deleted_record_breadcrumb_offset == -1) {
+                        if (file_head_breadcrumb != ZERO_BREADCRUMB) {
+                            fprintf(
+                                stderr,
+                                "File head breadcrumb is not 0\n"
+                            );
+                        }
                         file_head_breadcrumb += VARIABLE_LENGTH_RECORD_HEADER;
                         file_head_breadcrumb += requested_record->length;
                         file_head_breadcrumb += requested_record->breadcrumb;
@@ -2192,7 +2210,7 @@ int main() {
                         variable_length_records_file = fopen(
                             variable_length_records_file_name, "wb+"
                         );
-                        file_head_breadcrumb = 0;
+                        file_head_breadcrumb = ZERO_BREADCRUMB;
                         fwrite(
                             &file_head_breadcrumb, 1,
                             sizeof(uint32_t), variable_length_records_file
