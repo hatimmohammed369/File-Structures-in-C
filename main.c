@@ -8,6 +8,95 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdbool.h>
+#include <ctype.h>
+
+#define CONFIG_FILE "config.ini"
+
+static char* names_file_name = NULL;
+static char* fixed_length_records_file_name = NULL;
+static char* variable_length_records_file_name = NULL;
+
+void read_config() {
+    FILE* config_file = fopen(CONFIG_FILE, "r");
+    if (!config_file) {
+        fprintf(
+            stderr,
+            "Failed to read config file '%s'",
+            CONFIG_FILE
+        );
+        exit(1);
+    }
+
+    fseek(config_file, 0L, SEEK_END);
+    size_t file_size = ftell(config_file);
+    rewind(config_file);
+    // skip first line
+    while (fgetc(config_file) != '\n');
+    // skip \n
+    (void)fgetc(config_file);
+
+    int c;
+    long begin;
+    size_t length;
+
+    while (fgetc(config_file) != '=');
+    (void)fgetc(config_file); // skip =
+    length = 0;
+    begin = ftell(config_file);
+    while ((c = fgetc(config_file)) != '\n') {
+        if (isspace(c)) continue;
+        length++;
+    }
+    (void)fgetc(config_file); // skip \n
+    names_file_name =
+        calloc(length + 1, 1);
+    fseek(
+        config_file,
+        begin - ftell(config_file),
+        SEEK_CUR
+    );
+    for (char* p = names_file_name; (c = fgetc(config_file)) != '\n' ; p++)
+        *p = c;
+    (void)fgetc(config_file); // skip \n
+
+    while (fgetc(config_file) != '=');
+    (void)fgetc(config_file); // skip =
+    length = 0;
+    begin = ftell(config_file);
+    while ((c = fgetc(config_file)) != '\n') {
+        if (isspace(c)) continue;
+        length++;
+    }
+    (void)fgetc(config_file); // skip \n
+    fixed_length_records_file_name =
+        calloc(length + 1, 1);
+    fseek(
+        config_file,
+        begin - ftell(config_file),
+        SEEK_CUR
+    );
+    for (char* p = fixed_length_records_file_name; (c = fgetc(config_file)) != '\n' ; p++)
+        *p = c;
+    (void)fgetc(config_file); // skip \n
+
+    while (fgetc(config_file) != '=');
+    (void)fgetc(config_file); // skip =
+    length = 0;
+    begin = ftell(config_file);
+    while (fgetc(config_file) != '\n')
+        length++;
+    variable_length_records_file_name =
+        calloc(length + 1, 1);
+    fseek(
+        config_file,
+        begin - ftell(config_file),
+        SEEK_CUR
+    );
+    for (char* p = variable_length_records_file_name; (c = fgetc(config_file)) != '\n' ; p++)
+        *p = c;
+
+    fclose(config_file);
+}
 
 #define FSEEK_CALL_SUCCESSFUL 0
 static const uint32_t DELETED_RECORD_ID = 0;
@@ -1221,6 +1310,8 @@ void display_all_variable_length_records() {
 }
 
 int main() {
+    read_config();
+
     fixed_length_records_file = fopen(
         FIXED_LENGTH_RECORDS_FILE, "rb+"
     );
