@@ -1474,7 +1474,7 @@ int main() {
                     while (true) {
                         printf("name (15 characters max) > ");
                         (void)getchar(); // Skip \n from last call to scanf
-                        name = read_string(MAX_NAME_FIELD_LENGTH);
+                        name = read_string();
                         if (strlen(name) == 0) printf("Empty name\n");
                         else break;
                     }
@@ -1647,7 +1647,7 @@ int main() {
                             while (true) {
                                 printf("Enter new name (15 characters max) > ");
                                 (void)getchar(); // Skip \n from last call to scanf
-                                new_name = read_string(MAX_NAME_FIELD_LENGTH);
+                                new_name = read_string();
                                 if (strlen(new_name) == 0) printf("Empty name\n");
                                 else break;
                             }
