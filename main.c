@@ -10,7 +10,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 
-#define CONFIG_FILE "config.ini"
+#define CONFIG_FILE "config.txt"
 
 static char* names_file_name = NULL;
 static char* fixed_length_records_file_name = NULL;
@@ -21,79 +21,74 @@ void read_config() {
     if (!config_file) {
         fprintf(
             stderr,
-            "Failed to read config file '%s'",
+            "Failed to read config file '%s'\n",
             CONFIG_FILE
         );
         exit(1);
     }
 
-    fseek(config_file, 0L, SEEK_END);
-    size_t file_size = ftell(config_file);
-    rewind(config_file);
-    // skip first line
-    while (fgetc(config_file) != '\n');
-    // skip \n
-    (void)fgetc(config_file);
-
     int c;
+    while ((c = fgetc(config_file)) != '\n'); // skip first line (comment line)
+    c = fgetc(config_file); // skip first \n
+
     long begin;
     size_t length;
 
-    while (fgetc(config_file) != '=');
-    (void)fgetc(config_file); // skip =
-    length = 0;
+    while ((c = fgetc(config_file)) != '='); // skip 'NamesFile'
     begin = ftell(config_file);
+    c = fgetc(config_file); // skip = after 'NamesFile'
+    length = 1;
+    // Calculate names file name length
     while ((c = fgetc(config_file)) != '\n') {
-        if (isspace(c)) continue;
         length++;
     }
-    (void)fgetc(config_file); // skip \n
-    names_file_name =
-        calloc(length + 1, 1);
-    fseek(
-        config_file,
-        begin - ftell(config_file),
-        SEEK_CUR
-    );
-    for (char* p = names_file_name; (c = fgetc(config_file)) != '\n' ; p++)
+    // rewind to first character after =
+    fseek(config_file, begin - ftell(config_file), SEEK_CUR);
+    names_file_name = calloc(length + 1, 1);
+    for (char* p = names_file_name; (c = fgetc(config_file)) != '\n'; p++) {
         *p = c;
-    (void)fgetc(config_file); // skip \n
+    }
+    names_file_name[length] = '\0';
+    c = fgetc(config_file); // skip second line \n
 
-    while (fgetc(config_file) != '=');
-    (void)fgetc(config_file); // skip =
-    length = 0;
+    while ((c = fgetc(config_file)) != '='); // skip 'FixedRecordsFile'
     begin = ftell(config_file);
+    c = fgetc(config_file); // skip = after 'FixedRecordsFile'
+    length = 1;
+    // Calculate fixed length records file name length
     while ((c = fgetc(config_file)) != '\n') {
-        if (isspace(c)) continue;
         length++;
     }
-    (void)fgetc(config_file); // skip \n
-    fixed_length_records_file_name =
-        calloc(length + 1, 1);
-    fseek(
-        config_file,
-        begin - ftell(config_file),
-        SEEK_CUR
-    );
-    for (char* p = fixed_length_records_file_name; (c = fgetc(config_file)) != '\n' ; p++)
+    // rewind to first character after =
+    fseek(config_file, begin - ftell(config_file), SEEK_CUR);
+    fixed_length_records_file_name = calloc(length + 1, 1);
+    for (
+        char* p = fixed_length_records_file_name;
+        (c = fgetc(config_file)) != '\n';
+        p++
+    ) {
         *p = c;
-    (void)fgetc(config_file); // skip \n
+    }
+    c = fgetc(config_file); // skip third line \n
 
-    while (fgetc(config_file) != '=');
-    (void)fgetc(config_file); // skip =
-    length = 0;
+    while ((c = fgetc(config_file)) != '='); // skip 'VariableRecordsFile'
     begin = ftell(config_file);
-    while (fgetc(config_file) != '\n')
+    c = fgetc(config_file); // skip = after 'VariableRecordsFile'
+    length = 1;
+    // Calculate variable length records file name length
+    while ((c = fgetc(config_file)) != '\n') {
         length++;
-    variable_length_records_file_name =
-        calloc(length + 1, 1);
-    fseek(
-        config_file,
-        begin - ftell(config_file),
-        SEEK_CUR
-    );
-    for (char* p = variable_length_records_file_name; (c = fgetc(config_file)) != '\n' ; p++)
+    }
+    // rewind to first character after =
+    variable_length_records_file_name = calloc(length + 1, 1);
+    fseek(config_file, begin - ftell(config_file), SEEK_CUR);
+    for (
+        char* p = variable_length_records_file_name;
+        (c = fgetc(config_file)) != '\n';
+        p++
+    ) {
         *p = c;
+    }
 
     fclose(config_file);
 }
