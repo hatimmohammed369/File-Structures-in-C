@@ -28,8 +28,28 @@ void read_config() {
     }
 
     int c;
-    while ((c = fgetc(config_file)) != '\n'); // skip first line (comment line)
-    c = fgetc(config_file); // skip first \n
+    // skip first line (comment line)
+    while (true) {
+        c = fgetc(config_file);
+        if (c == EOF || c == '\n') break;
+    }
+    c = fgetc(config_file); // Consume '\n' if any
+    if (c == EOF) {
+        fprintf(
+            stderr,
+            "Incomplete config file '%s'\n",
+            CONFIG_FILE
+        );
+        fprintf(
+            stderr,
+            "Missing entries:\n%s\n%s\n%s\n",
+            "names file name",
+            "fixed length records file name",
+            "variable length records file name"
+        );
+        fclose(config_file);
+        exit(1);
+    }
 
     long begin;
     size_t length;

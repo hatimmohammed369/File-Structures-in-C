@@ -1,4 +1,4 @@
 # ONLY CHANGE FILE NAMES, DO NOT CHANGE ANYTHING ELSE, DO NOT RE-ORDER FILE LINES
 NamesFile=first-names.txt
-FixedRecordsFile=fixed_length_records.dat
-VariableRecordsFile=variable_length_records.dat
+FixedLengthRecordsFile=fixed_length_records.dat
+VariableLengthRecordsFile=variable_length_records.dat
