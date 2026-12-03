@@ -10,7 +10,7 @@ run: compile
 	./main
 
 clean:
-	-rm main
+	-rm -f main
 
 cleanall: clean
-	-rm $(FIXED_RECORDS_FILE) $(VARIABLE_RECORDS_FILE)
+	-rm -f $(FIXED_RECORDS_FILE) $(VARIABLE_RECORDS_FILE)
