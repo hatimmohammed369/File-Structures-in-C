@@ -1,0 +1,4 @@
+# DO NOT RE-ORDER THESES LINES
+NamesFile=first-names.txt
+FixedRecordsFile=fixed_length_records.dat
+VariableRecordsFile=variable_length_records.dat
