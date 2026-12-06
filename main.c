@@ -96,6 +96,23 @@ READ_FILES_PATHS:
     variable_length_records_file_name[length] = '\0';
 
     fclose(config_file);
+    return;
+
+INCOMPLETE_CONFIG_FILE_ERROR:
+    fprintf(
+        stderr,
+        "Incomplete config file '%s'\n",
+        CONFIG_FILE
+    );
+    fprintf(
+        stderr,
+        "Missing paths:\n%s\n%s\n%s\n",
+        NAMES_FILE_PATH,
+        FIXED_LENGTH_RECORDS_FILE_PATH,
+        VARIABLE_LENGTH_RECORDS_FILE_PATH
+    );
+    fclose(config_file);
+    exit(1);
 }
 
 #define FSEEK_CALL_SUCCESSFUL 0
