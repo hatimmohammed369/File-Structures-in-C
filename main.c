@@ -63,13 +63,38 @@ INCOMPLETE_CONFIG_FILE_ERROR:
     fclose(config_file);
     exit(1);
 
-    while ((c = fgetc(config_file)) != '=');
+    // skip `NAMES_FILE_PATH` and its following `=`
+    while (true) {
+        c = fgetc(config_file);
+        if (c == EOF) {
+            goto INCOMPLETE_CONFIG_FILE_ERROR;
+        } else if (c == '=') {
+            break;
+        }
+    }
     begin = ftell(config_file);
     length = 0;
-    while ((c = fgetc(config_file)) != '\n') length++;
+    while (true) {
+        c = fgetc(config_file);
+        if (c == EOF) {
+            goto INCOMPLETE_CONFIG_FILE_ERROR;
+        } else if (c == '\n') {
+            break;
+        }
+        length++;
+    }
     fseek(config_file, begin - ftell(config_file), SEEK_CUR);
     names_file_name = calloc(length + 1, 1);
-    for (char* p = names_file_name; (c = fgetc(config_file)) != '\n'; p++) *p = c;
+    for (char* p = names_file_name;;p++) {
+        c = fgetc(config_file);
+        if (c == EOF) {
+            paths_failed = 2;
+            goto INCOMPLETE_CONFIG_FILE_ERROR;
+        } else if (c == '\n') {
+            break;
+        }
+        *p = c;
+    }
     names_file_name[length] = '\0';
 
     while ((c = fgetc(config_file)) != '=');
