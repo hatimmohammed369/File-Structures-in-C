@@ -27,6 +27,45 @@ void read_config() {
         exit(1);
     }
 
+    int c;
+    long begin;
+    size_t length;
+
+    // skip first line (comment line)
+    while ((c = fgetc(config_file)) != '\n');
+
+    while ((c = fgetc(config_file)) != '=');
+    begin = ftell(config_file);
+    length = 0;
+    while ((c = fgetc(config_file)) != '\n') length++;
+    fseek(config_file, begin - ftell(config_file), SEEK_CUR);
+    names_file_name = calloc(length + 1, 1);
+    for (char* p = names_file_name; (c = fgetc(config_file)) != '\n'; p++) *p = c;
+    names_file_name[length] = 0;
+
+    while ((c = fgetc(config_file)) != '=');
+    begin = ftell(config_file);
+    length = 0;
+    while ((c = fgetc(config_file)) != '\n') length++;
+    fseek(config_file, begin - ftell(config_file), SEEK_CUR);
+    fixed_length_records_file_name = calloc(length + 1, 1);
+    for (char* p = fixed_length_records_file_name; (c = fgetc(config_file)) != '\n'; p++) *p = c;
+    fixed_length_records_file_name[length] = 0;
+
+    while ((c = fgetc(config_file)) != '=');
+    begin = ftell(config_file);
+    length = 0;
+    while ((c = fgetc(config_file)) != '\n') length++;
+    fseek(config_file, begin - ftell(config_file), SEEK_CUR);
+    variable_length_records_file_name = calloc(length + 1, 1);
+    for (
+        char* p = variable_length_records_file_name;
+        (c = fgetc(config_file)) != EOF && c != '\n'; p++
+    ) {
+        *p = c;
+    }
+    variable_length_records_file_name[length] = 0;
+
     fclose(config_file);
 }
 
