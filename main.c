@@ -41,6 +41,7 @@ void read_config() {
     while (true) {
         c = fgetc(config_file);
         if (c == EOF) {
+            // paths_failed = 3;
             goto INCOMPLETE_CONFIG_FILE_ERROR;
         } else if (c == '\n') {
             break;
@@ -48,9 +49,11 @@ void read_config() {
     }
 
     // skip `NAMES_FILE_PATH` and its following `=`
+    // paths_failed = 3;
     while (true) {
         c = fgetc(config_file);
         if (c == EOF) {
+            // paths_failed = 3;
             goto INCOMPLETE_CONFIG_FILE_ERROR;
         } else if (c == '=') {
             break;
@@ -64,11 +67,11 @@ void read_config() {
             if (length > 0) {
                 paths_failed = 2;
             }
-            // paths_failed = 3
+            // else { paths_failed = 3; }
             goto INCOMPLETE_CONFIG_FILE_ERROR;
         } else if (c == '\n') {
             if (length == 0) {
-                // paths_failed = 3
+                // paths_failed = 3;
                 goto INCOMPLETE_CONFIG_FILE_ERROR;
             }
             break;
