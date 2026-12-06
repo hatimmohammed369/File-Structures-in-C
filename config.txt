@@ -1,4 +1,4 @@
-# ONLY CHANGE FILE NAMES, DO NOT CHANGE ANYTHING ELSE, DO NOT RE-ORDER FILE LINES
-NamesFile=first-names.txt
-FixedLengthRecordsFile=fixed_length_records.dat
-VariableLengthRecordsFile=variable_length_records.dat
+# ONLY CHANGE FILE PATHS, DO NOT CHANGE ANYTHING ELSE, DO NOT RE-ORDER THESE LINES
+NAMES_FILE_PATH=first-names.txt
+FIXED_LENGTH_RECORDS_FILE_PATH=fixed_length_records.dat
+VARIABLE_LENGTH_RECORDS_FILE_PATH=variable_length_records.dat
