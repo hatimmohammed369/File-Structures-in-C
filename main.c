@@ -37,8 +37,38 @@ void read_config() {
     size_t length;
 
     // skip first line (comment line)
-    while ((c = fgetc(config_file)) != '\n');
+    while (true) {
+        c = fgetc(config_file);
+        if (c == EOF) {
+            goto INCOMPLETE_CONFIG_FILE;
+        } else if (c == '\n') {
+            c = fgetc(config_file);
+            if (c == EOF) {
+                goto INCOMPLETE_CONFIG_FILE;
+            } else {
+                ungetc(c, config_file);
+                goto READ_SECOND_LINE;
+            }
+        }
+    }
 
+INCOMPLETE_CONFIG_FILE:
+    fprintf(
+        stderr,
+        "Incomplete config file '%s'\n",
+        CONFIG_FILE
+    );
+    fprintf(
+        stderr,
+        "Missing paths:\n%s\n%s\n%s\n",
+        NAMES_FILE_PATH,
+        FIXED_LENGTH_RECORDS_FILE_PATH,
+        VARIABLE_LENGTH_RECORDS_FILE_PATH
+    );
+    fclose(config_file);
+    exit(1);
+
+READ_SECOND_LINE:
     while ((c = fgetc(config_file)) != '=');
     begin = ftell(config_file);
     length = 0;
