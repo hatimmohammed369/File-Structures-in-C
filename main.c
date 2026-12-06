@@ -40,19 +40,13 @@ void read_config() {
     while (true) {
         c = fgetc(config_file);
         if (c == EOF) {
-            goto INCOMPLETE_CONFIG_FILE;
+            goto INCOMPLETE_CONFIG_FILE_ERROR;
         } else if (c == '\n') {
-            c = fgetc(config_file);
-            if (c == EOF) {
-                goto INCOMPLETE_CONFIG_FILE;
-            } else {
-                ungetc(c, config_file);
-                goto READ_SECOND_LINE;
-            }
+            goto READ_FILES_PATHS;
         }
     }
 
-INCOMPLETE_CONFIG_FILE:
+INCOMPLETE_CONFIG_FILE_ERROR:
     fprintf(
         stderr,
         "Incomplete config file '%s'\n",
@@ -68,7 +62,7 @@ INCOMPLETE_CONFIG_FILE:
     fclose(config_file);
     exit(1);
 
-READ_SECOND_LINE:
+READ_FILES_PATHS:
     while ((c = fgetc(config_file)) != '=');
     begin = ftell(config_file);
     length = 0;
