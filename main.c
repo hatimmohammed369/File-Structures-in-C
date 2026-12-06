@@ -92,13 +92,48 @@ void read_config() {
     }
     names_file_name[length] = '\0';
 
-    while ((c = fgetc(config_file)) != '=');
+    // skip `FIXED_LENGTH_RECORDS_FILE_PATH ` and its following `=`
+    paths_failed = 2;
+    while (true) {
+        c = fgetc(config_file);
+        if (c == EOF) {
+            // paths_failed = 2;
+            goto INCOMPLETE_CONFIG_FILE_ERROR;
+        } else if (c == '=') {
+            break;
+        }
+    }
     begin = ftell(config_file);
     length = 0;
-    while ((c = fgetc(config_file)) != '\n') length++;
+    while (true) {
+        c = fgetc(config_file);
+        if (c == EOF) {
+            if (length > 0) {
+                paths_failed = 1;
+            }
+            // else { paths_failed = 2; }
+            goto INCOMPLETE_CONFIG_FILE_ERROR;
+        } else if (c == '\n') {
+            if (length == 0) {
+                // paths_failed = 2;
+                goto INCOMPLETE_CONFIG_FILE_ERROR;
+            }
+            break;
+        }
+        length++;
+    }
     fseek(config_file, begin - ftell(config_file), SEEK_CUR);
     fixed_length_records_file_name = calloc(length + 1, 1);
-    for (char* p = fixed_length_records_file_name; (c = fgetc(config_file)) != '\n'; p++) *p = c;
+    for (char* p = fixed_length_records_file_name;;p++) {
+        c = fgetc(config_file);
+        if (c == EOF) {
+            paths_failed = 1;
+            goto INCOMPLETE_CONFIG_FILE_ERROR;
+        } else if (c == '\n') {
+            break;
+        }
+        *p = c;
+    }
     fixed_length_records_file_name[length] = '\0';
 
     while ((c = fgetc(config_file)) != '=');
