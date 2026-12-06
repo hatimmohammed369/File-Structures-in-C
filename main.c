@@ -43,7 +43,7 @@ void read_config() {
         if (c == EOF) {
             goto INCOMPLETE_CONFIG_FILE_ERROR;
         } else if (c == '\n') {
-            goto READ_FILES_PATHS;
+            break;
         }
     }
 
@@ -63,7 +63,6 @@ INCOMPLETE_CONFIG_FILE_ERROR:
     fclose(config_file);
     exit(1);
 
-READ_FILES_PATHS:
     while ((c = fgetc(config_file)) != '=');
     begin = ftell(config_file);
     length = 0;
