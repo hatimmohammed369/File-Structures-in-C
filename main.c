@@ -186,6 +186,15 @@ INCOMPLETE_CONFIG_FILE_ERROR:
         "Incomplete config file '%s'\n",
         CONFIG_FILE
     );
+    if (names_file_name) {
+        free(names_file_name);
+    }
+    if (fixed_length_records_file_name) {
+        free(fixed_length_records_file_name);
+    }
+    if (variable_length_records_file_name) {
+        free(variable_length_records_file_name);
+    }
     fprintf(stderr, "Failed to read paths:\n");
     if (paths_failed == 3) {
         fprintf(
