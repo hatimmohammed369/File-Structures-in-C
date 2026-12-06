@@ -61,8 +61,16 @@ void read_config() {
     while (true) {
         c = fgetc(config_file);
         if (c == EOF) {
+            if (length > 0) {
+                paths_failed = 2;
+            }
+            // paths_failed = 3
             goto INCOMPLETE_CONFIG_FILE_ERROR;
         } else if (c == '\n') {
+            if (length == 0) {
+                // paths_failed = 3
+                goto INCOMPLETE_CONFIG_FILE_ERROR;
+            }
             break;
         }
         length++;
