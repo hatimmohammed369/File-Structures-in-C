@@ -136,16 +136,43 @@ void read_config() {
     }
     fixed_length_records_file_name[length] = '\0';
 
-    while ((c = fgetc(config_file)) != '=');
+    // skip `VARIABLE_LENGTH_RECORDS_FILE_PATH` and its following `=`
+    paths_failed = 1;
+    while (true) {
+        c = fgetc(config_file);
+        if (c == EOF) {
+            // paths_failed = 1;
+            goto INCOMPLETE_CONFIG_FILE_ERROR;
+        } else if (c == '=') {
+            break;
+        }
+    }
     begin = ftell(config_file);
     length = 0;
-    while ((c = fgetc(config_file)) != '\n') length++;
+    while (true) {
+        c = fgetc(config_file);
+        if (c == EOF) {
+            if (length == 0) {
+                // paths_failed = 1;
+                goto INCOMPLETE_CONFIG_FILE_ERROR;
+            }
+            break;
+        } else if (c == '\n') {
+            if (length == 0) {
+                // paths_failed = 1;
+                goto INCOMPLETE_CONFIG_FILE_ERROR;
+            }
+            break;
+        }
+        length++;
+    }
     fseek(config_file, begin - ftell(config_file), SEEK_CUR);
     variable_length_records_file_name = calloc(length + 1, 1);
-    for (
-        char* p = variable_length_records_file_name;
-        (c = fgetc(config_file)) != EOF && c != '\n'; p++
-    ) {
+    for (char* p = variable_length_records_file_name;;p++) {
+        c = fgetc(config_file);
+        if (c == EOF || c == '\n') {
+            break;
+        }
         *p = c;
     }
     variable_length_records_file_name[length] = '\0';
@@ -274,7 +301,7 @@ int add_fixed_length_record(
 
         // Successfully read ID
         if (current_id == id) {
-            // Can not add record, given already (id) exists
+            // Can not add record, given (id) already exists
             return -1;
         } else if (current_id == DELETED_RECORD_ID) {
             // Overwrite this record
