@@ -34,7 +34,7 @@ void read_config() {
         c = fgetc(config_file);
         if (c == EOF) {
             goto INCOMPLETE_CONFIG_FILE;
-        } else if (isspace(c) && line_head) {
+        } else if (isblank(c) && line_head) {
             goto WHITESPACE_DETECTED_IN_CONFIG_FILE;
         }
     }
