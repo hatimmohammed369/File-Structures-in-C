@@ -42,6 +42,10 @@ void read_config() {
         } else if (c == '\n') {
             line++;
             column = 1;
+            if (ignore_line) {
+                ignore_line = false;
+                continue;
+            }
         }
         column++;
     }
