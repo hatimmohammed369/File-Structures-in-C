@@ -26,6 +26,20 @@ void read_config() {
         );
         exit(1);
     }
+
+    int line = 1;
+    int c = fgetc(config_file);
+    if (isspace(c)) {
+        goto WHITESPACE_DETECTED_IN_CONFIG_FILE;
+    }
+
+WHITESPACE_DETECTED_IN_CONFIG_FILE:
+    fprintf(
+        stderr,
+        "Whitespace detected in line %d in '%s'\n",
+        line, CONFIG_FILE
+    );
+
     fclose(config_file);
 }
 
