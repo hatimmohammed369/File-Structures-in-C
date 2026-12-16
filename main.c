@@ -29,6 +29,7 @@ void read_config() {
 
     int line = 1;
     int column = 1;
+    bool ignore_line = false;
     int c;
     while (true) {
         c = fgetc(config_file);
@@ -36,6 +37,8 @@ void read_config() {
             goto INCOMPLETE_CONFIG_FILE;
         } else if (isblank(c) && column == 1) {
             goto WHITESPACE_DETECTED_IN_CONFIG_FILE;
+        } else if (c == '#' && !ignore_line) {
+            ignore_line = true;
         }
         column++;
     }
