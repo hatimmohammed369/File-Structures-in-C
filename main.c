@@ -28,14 +28,14 @@ void read_config() {
     }
 
     int line = 1;
+    bool line_head = true;
     int c = fgetc(config_file);
-    if (isspace(c)) {
-        goto WHITESPACE_DETECTED_IN_CONFIG_FILE;
-    }
     while (true) {
         c = fgetc(config_file);
         if (c == EOF) {
             goto INCOMPLETE_CONFIG_FILE;
+        } else if (isspace(c) && line_head) {
+            goto WHITESPACE_DETECTED_IN_CONFIG_FILE;
         }
     }
 
