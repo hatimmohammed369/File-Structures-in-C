@@ -28,15 +28,16 @@ void read_config() {
     }
 
     int line = 1;
-    bool line_head = true;
+    int column = 1;
     int c;
     while (true) {
         c = fgetc(config_file);
         if (c == EOF) {
             goto INCOMPLETE_CONFIG_FILE;
-        } else if (isblank(c) && line_head) {
+        } else if (isblank(c) && column == 1) {
             goto WHITESPACE_DETECTED_IN_CONFIG_FILE;
         }
+        column++;
     }
 
 WHITESPACE_DETECTED_IN_CONFIG_FILE:
