@@ -29,7 +29,7 @@ void read_config() {
 
     int line = 1;
     bool line_head = true;
-    int c = fgetc(config_file);
+    int c;
     while (true) {
         c = fgetc(config_file);
         if (c == EOF) {
