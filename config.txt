@@ -1,6 +1,6 @@
 # Lines starting with # are comments to be ignored
 # empty/whitespaces-only lines are also ignored
 # whitespaces at beginning of a line are ignored
-NamesFile=first-names.txt
-FixedRecordsFile=fixed_length_records.dat
-VariableRecordsFile=variable_length_records.dat
+NAMES_FILE=first-names.txt
+FIXED_LENGTH_RECORDS_FILE=fixed_length_records.dat
+VARIABLE_LENGTH_RECORDS_FILE=variable_length_records.dat
