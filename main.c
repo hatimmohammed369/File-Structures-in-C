@@ -32,6 +32,12 @@ void read_config() {
     if (isspace(c)) {
         goto WHITESPACE_DETECTED_IN_CONFIG_FILE;
     }
+    while (true) {
+        c = fgetc(config_file);
+        if (c == EOF) {
+            goto INCOMPLETE_CONFIG_FILE;
+        }
+    }
 
 WHITESPACE_DETECTED_IN_CONFIG_FILE:
     fprintf(
@@ -39,7 +45,16 @@ WHITESPACE_DETECTED_IN_CONFIG_FILE:
         "Whitespace detected in line %d in '%s'\n",
         line, CONFIG_FILE
     );
+    goto CLOSE_CONFIG_FILE;
 
+INCOMPLETE_CONFIG_FILE:
+    fprintf(
+        stderr,
+        "Incomplete config file '%s'\n",
+        CONFIG_FILE
+    );
+
+CLOSE_CONFIG_FILE:
     fclose(config_file);
 }
 
