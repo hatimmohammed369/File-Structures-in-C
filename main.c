@@ -39,6 +39,9 @@ void read_config() {
             goto WHITESPACE_DETECTED_IN_CONFIG_FILE;
         } else if (c == '#' && !ignore_line) {
             ignore_line = true;
+        } else if (c == '\n') {
+            line++;
+            column = 1;
         }
         column++;
     }
