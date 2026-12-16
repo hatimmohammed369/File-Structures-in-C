@@ -1,6 +1,5 @@
 # Lines starting with # are comments to be ignored
-# empty/whitespaces-only lines are also ignored
-# whitespaces at beginning of a line are ignored
+# whitespaces anywhere cause errors and abort reading config.txt
 # Max file name length is 255 characters
 NAMES_FILE=first-names.txt
 FIXED_LENGTH_RECORDS_FILE=fixed_length_records.dat
