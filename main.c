@@ -10,7 +10,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 
-#define CONFIG_FILE "config.ini"
+#define CONFIG_FILE "config.txt"
 
 static char* names_file_name = NULL;
 static char* fixed_length_records_file_name = NULL;
@@ -21,7 +21,7 @@ void read_config() {
     if (!config_file) {
         fprintf(
             stderr,
-            "Failed to read config file '%s'",
+            "Failed to read config file '%s'\n",
             CONFIG_FILE
         );
         exit(1);
