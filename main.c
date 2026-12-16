@@ -46,6 +46,7 @@ void read_config() {
                 ignore_line = false;
                 continue;
             }
+            break;
         }
         column++;
     }
