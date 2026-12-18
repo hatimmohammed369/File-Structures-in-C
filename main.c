@@ -47,7 +47,7 @@ READ_LINE:
         (line[0] == '#' || isspace(line[0]))
     );
     if (len == -1) goto CHECK_LABELS;
-    len--; // \n is always part of pointer (line)
+    if (line[len-1] == '\n') len--; // true for all lines except possibly last line
 
 READ_NAMES_FILE_CONFIG_LABEL:
     if (names_file_name) {
