@@ -12,6 +12,10 @@
 
 #define CONFIG_FILE "config.txt"
 
+#define NAMES_FILE_CONFIG_LABEL "NAMES_FILE"
+#define FLR_FILE_CONFIG_LABEL "FLR_FILE"
+#define VLR_FILE_CONFIG_LABEL "VLR_FILE"
+
 static char* names_file_name = NULL;
 static char* fixed_length_records_file_name = NULL;
 static char* variable_length_records_file_name = NULL;
