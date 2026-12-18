@@ -1,6 +1,6 @@
 # Lines starting with # are comments to be ignored
 # whitespaces anywhere cause errors and abort reading config.txt
-# Max file name length is 255 characters
+# Max file name length is 255 bytes (Linux limit)
 NAMES_FILE=first-names.txt
 FLR_FILE=fixed_length_records.dat
 VLR_FILE=variable_length_records.dat
