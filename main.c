@@ -57,7 +57,8 @@ READ_NAMES_FILE_CONFIG_LABEL:
     if (
         len > NAMES_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
         line[NAMES_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
-        isalpha(line[NAMES_FILE_CONFIG_LABEL_LEN+1]) && // first character after = must be alpha
+        line[NAMES_FILE_CONFIG_LABEL_LEN + 1] != '/' &&
+        line[NAMES_FILE_CONFIG_LABEL_LEN + 1] != '\0' &&
         strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
     ) {
         size_t n = len - (NAMES_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
@@ -78,7 +79,8 @@ READ_FLR_FILE_CONFIG_LABEL:
     if (
         len > FLR_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
         line[FLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
-        isalpha(line[FLR_FILE_CONFIG_LABEL_LEN+1]) && // first character after = must be alpha
+        line[FLR_FILE_CONFIG_LABEL_LEN + 1] != '/' &&
+        line[FLR_FILE_CONFIG_LABEL_LEN + 1] != '\0' &&
         strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
     ) {
         size_t n = len - (FLR_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
@@ -99,7 +101,8 @@ READ_VLR_FILE_CONFIG_LABEL:
     if (
         len > VLR_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
         line[VLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
-        isalpha(line[VLR_FILE_CONFIG_LABEL_LEN+1]) && // first character after = must be alpha
+        line[VLR_FILE_CONFIG_LABEL_LEN + 1] != '/' &&
+        line[VLR_FILE_CONFIG_LABEL_LEN + 1] != '\0' &&
         strncmp(line, VLR_FILE_CONFIG_LABEL, VLR_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
     ) {
         size_t n = len - (VLR_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
