@@ -39,7 +39,7 @@ void read_config() {
     }
 
     char* line = NULL;
-    size_t capacity;
+    size_t capacity = 0;
     ssize_t len;
 READ_LINE:
     while (
