@@ -46,6 +46,7 @@ READ_LINE:
         (len = getline(&line, &capacity, config_file)) != -1 &&
         line[0] == '#' || isspace(line[0])
     );
+    if (len == -1) goto CHECK_LABELS;
     len--; // \n is always part of pointer (line)
 
 READ_NAMES_FILE_CONFIG_LABEL:
@@ -110,24 +111,44 @@ READ_VLR_FILE_CONFIG_LABEL:
         );
     }
 
+CHECK_LABELS:
     free(line);
+    fclose(config_file);
     if (
         names_file_name &&
         fixed_length_records_file_name &&
         variable_length_records_file_name
     ) {
-        goto CLOSE_CONFIG_FILE;
+        return;
     }
 
-INCOMPLETE_CONFIG_FILE:
     fprintf(
         stderr,
         "Incomplete config file '%s'\n",
         CONFIG_FILE
     );
-
-CLOSE_CONFIG_FILE:
-    fclose(config_file);
+    if (!names_file_name) {
+        fprintf(
+            stderr,
+            "Missing label '%s'\n",
+            NAMES_FILE_CONFIG_LABEL
+        );
+    }
+    if (!fixed_length_records_file_name) {
+        fprintf(
+            stderr,
+            "Missing label '%s'\n",
+            FLR_FILE_CONFIG_LABEL
+        );
+    }
+    if (!variable_length_records_file_name) {
+        fprintf(
+            stderr,
+            "Missing label '%s'\n",
+            VLR_FILE_CONFIG_LABEL
+        );
+    }
+    exit(EXIT_FAILURE);
 }
 
 #define FSEEK_CALL_SUCCESSFUL 0
