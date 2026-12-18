@@ -28,28 +28,6 @@ void read_config() {
     }
 
     int line = 1;
-    int column = 1;
-    bool ignore_line = false;
-    int c;
-    while (true) {
-        c = fgetc(config_file);
-        if (c == EOF) {
-            goto INCOMPLETE_CONFIG_FILE;
-        } else if (isblank(c) && column == 1) {
-            goto WHITESPACE_DETECTED_IN_CONFIG_FILE;
-        } else if (c == '#' && !ignore_line) {
-            ignore_line = true;
-        } else if (c == '\n') {
-            line++;
-            column = 1;
-            if (ignore_line) {
-                ignore_line = false;
-                continue;
-            }
-            break;
-        }
-        column++;
-    }
 
 WHITESPACE_DETECTED_IN_CONFIG_FILE:
     fprintf(
