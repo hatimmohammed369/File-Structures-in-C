@@ -59,11 +59,11 @@ READ_NAMES_FILE_CONFIG_LABEL:
         isalpha(line[NAMES_FILE_CONFIG_LABEL_LEN+1]) && // first character after = must be alpha
         strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
     ) {
-        size_t n = len - (NAMES_FILE_CONFIG_LABEL_LEN + 1);
-        names_file_name = calloc(1, n+1);
+        size_t n = len - (NAMES_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
+        names_file_name = calloc(1, n + 1); // actual characters + terminating \0
         strncpy(
             names_file_name,
-            &line[NAMES_FILE_CONFIG_LABEL_LEN + 1],
+            &line[NAMES_FILE_CONFIG_LABEL_LEN + 1], // first character after = and onwards
             n
         );
         goto READ_LINE;
@@ -80,11 +80,11 @@ READ_FLR_FILE_CONFIG_LABEL:
         isalpha(line[FLR_FILE_CONFIG_LABEL_LEN+1]) && // first character after = must be alpha
         strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
     ) {
-        size_t n = len - (FLR_FILE_CONFIG_LABEL_LEN + 1);
-        fixed_length_records_file_name = calloc(1, n+1);
+        size_t n = len - (FLR_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
+        fixed_length_records_file_name = calloc(1, n + 1); // actual characters + terminating \0
         strncpy(
             fixed_length_records_file_name,
-            &line[FLR_FILE_CONFIG_LABEL_LEN + 1],
+            &line[FLR_FILE_CONFIG_LABEL_LEN + 1], // first character after = and onwards
             n
         );
         goto READ_LINE;
