@@ -31,6 +31,20 @@ void read_config() {
         exit(1);
     }
 
+    char* line = NULL;
+    size_t capacity;
+    ssize_t len;
+    while ((len = getline(&line, &capacity, config_file)) != -1) {
+        if (line[0] == '#' || isspace(line[0])) continue;
+    }
+    free(line);
+    if (
+        names_file_name &&
+        fixed_length_records_file_name &&
+        variable_length_records_file_name
+    ) {
+        goto CLOSE_CONFIG_FILE;
+    }
 
 INCOMPLETE_CONFIG_FILE:
     fprintf(
