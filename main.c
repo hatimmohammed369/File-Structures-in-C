@@ -70,6 +70,26 @@ READ_NAMES_FILE_CONFIG_LABEL:
     }
 
 READ_FLR_FILE_CONFIG_LABEL:
+    if (fixed_length_records_file_name) {
+        if (!names_file_name) goto READ_FLR_FILE_CONFIG_LABEL;
+        if (!variable_length_records_file_name) goto READ_VLR_FILE_CONFIG_LABEL;
+    }
+    if (
+        len > FLR_FILE_CONFIG_LABEL_LEN+2 &&
+        line[FLR_FILE_CONFIG_LABEL_LEN] == '=' &&
+        isalpha(line[FLR_FILE_CONFIG_LABEL_LEN+1]) &&
+        strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LEN) == 0
+    ) {
+        size_t n = len - (FLR_FILE_CONFIG_LABEL_LEN + 1);
+        fixed_length_records_file_name = calloc(1, n+1);
+        strncpy(
+            fixed_length_records_file_name,
+            &line[FLR_FILE_CONFIG_LABEL_LEN + 1],
+            n
+        );
+        goto READ_LINE;
+    }
+
 READ_VLR_FILE_CONFIG_LABEL:
 
     free(line);
