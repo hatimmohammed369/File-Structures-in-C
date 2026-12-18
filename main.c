@@ -91,6 +91,24 @@ READ_FLR_FILE_CONFIG_LABEL:
     }
 
 READ_VLR_FILE_CONFIG_LABEL:
+    if (variable_length_records_file_name) {
+        if (!names_file_name) goto READ_NAMES_FILE_CONFIG_LABEL;
+        if (!fixed_length_records_file_name) goto READ_FLR_FILE_CONFIG_LABEL;
+    }
+    if (
+        len > VLR_FILE_CONFIG_LABEL_LEN+2 && // label length + 1 (=) + 1 (at least one non-whitespace)
+        line[VLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
+        isalpha(line[VLR_FILE_CONFIG_LABEL_LEN+1]) && // first character after = must be alpha
+        strncmp(line, VLR_FILE_CONFIG_LABEL, VLR_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
+    ) {
+        size_t n = len - (VLR_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
+        variable_length_records_file_name = calloc(1, n+1); // actual characters + terminating \0
+        strncpy(
+            variable_length_records_file_name,
+            &line[VLR_FILE_CONFIG_LABEL_LEN + 1], // first character after = and onwards
+            n
+        );
+    }
 
     free(line);
     if (
