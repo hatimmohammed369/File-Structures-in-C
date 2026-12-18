@@ -75,10 +75,10 @@ READ_FLR_FILE_CONFIG_LABEL:
         if (!variable_length_records_file_name) goto READ_VLR_FILE_CONFIG_LABEL;
     }
     if (
-        len > FLR_FILE_CONFIG_LABEL_LEN+2 &&
-        line[FLR_FILE_CONFIG_LABEL_LEN] == '=' &&
-        isalpha(line[FLR_FILE_CONFIG_LABEL_LEN+1]) &&
-        strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LEN) == 0
+        len > FLR_FILE_CONFIG_LABEL_LEN+2 && // label length + 1 (=) + 1 (at least one non-whitespace)
+        line[FLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
+        isalpha(line[FLR_FILE_CONFIG_LABEL_LEN+1]) && // first character after = must be alpha
+        strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
     ) {
         size_t n = len - (FLR_FILE_CONFIG_LABEL_LEN + 1);
         fixed_length_records_file_name = calloc(1, n+1);
