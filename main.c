@@ -67,7 +67,7 @@ READ_NAMES_FILE_CONFIG_LABEL:
             &line[NAMES_FILE_CONFIG_LABEL_LEN + 1], // first character after = and onwards
             n
         );
-        goto READ_LINE;
+        goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
     }
 
 READ_FLR_FILE_CONFIG_LABEL:
@@ -88,7 +88,7 @@ READ_FLR_FILE_CONFIG_LABEL:
             &line[FLR_FILE_CONFIG_LABEL_LEN + 1], // first character after = and onwards
             n
         );
-        goto READ_LINE;
+        goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
     }
 
 READ_VLR_FILE_CONFIG_LABEL:
@@ -109,6 +109,7 @@ READ_VLR_FILE_CONFIG_LABEL:
             &line[VLR_FILE_CONFIG_LABEL_LEN + 1], // first character after = and onwards
             n
         );
+        goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
     }
 
 CHECK_LABELS:
