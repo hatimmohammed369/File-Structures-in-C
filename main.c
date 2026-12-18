@@ -46,7 +46,7 @@ READ_LINE:
         (len = getline(&line, &capacity, config_file)) != -1 &&
         line[0] == '#' || isspace(line[0])
     );
-    if (line[len-1] == '\n') len--;
+    len--; // \n is always part of pointer (line)
 
 READ_NAMES_FILE_CONFIG_LABEL:
     if (names_file_name) {
