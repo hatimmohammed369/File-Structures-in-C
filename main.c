@@ -12,9 +12,16 @@
 
 #define CONFIG_FILE "config.txt"
 
+#define NAME_LIMIT 255
+
 #define NAMES_FILE_CONFIG_LABEL "NAMES_FILE"
+#define NAMES_FILE_CONFIG_LABEL_LEN 10
+
 #define FLR_FILE_CONFIG_LABEL "FLR_FILE"
+#define FLR_FILE_CONFIG_LABEL_LEN 8
+
 #define VLR_FILE_CONFIG_LABEL "VLR_FILE"
+#define VLR_FILE_CONFIG_LABEL_LEN 8
 
 static char* names_file_name = NULL;
 static char* fixed_length_records_file_name = NULL;
@@ -34,9 +41,37 @@ void read_config() {
     char* line = NULL;
     size_t capacity;
     ssize_t len;
-    while ((len = getline(&line, &capacity, config_file)) != -1) {
-        if (line[0] == '#' || isspace(line[0])) continue;
+READ_LINE:
+    while (
+        (len = getline(&line, &capacity, config_file)) != -1 &&
+        line[0] == '#' || isspace(line[0])
+    );
+    if (line[len-1] == '\n') len--;
+
+READ_NAMES_FILE_CONFIG_LABEL:
+    if (names_file_name) {
+        if (!fixed_length_records_file_name) goto READ_FLR_FILE_CONFIG_LABEL;
+        if (!variable_length_records_file_name) goto READ_VLR_FILE_CONFIG_LABEL;
     }
+    if (
+        len > NAMES_FILE_CONFIG_LABEL_LEN+2 &&
+        line[NAMES_FILE_CONFIG_LABEL_LEN] == '=' &&
+        isalpha(line[NAMES_FILE_CONFIG_LABEL_LEN+1]) &&
+        strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LEN) == 0
+    ) {
+        size_t n = len - (NAMES_FILE_CONFIG_LABEL_LEN + 1);
+        names_file_name = calloc(1, n+1);
+        strncpy(
+            names_file_name,
+            &line[NAMES_FILE_CONFIG_LABEL_LEN + 1],
+            n
+        );
+        goto READ_LINE;
+    }
+
+READ_FLR_FILE_CONFIG_LABEL:
+READ_VLR_FILE_CONFIG_LABEL:
+
     free(line);
     if (
         names_file_name &&
