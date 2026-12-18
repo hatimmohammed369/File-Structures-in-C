@@ -50,11 +50,8 @@ READ_LINE:
     if (line[len-1] == '\n') len--; // true for all lines except possibly last line
 
 READ_NAMES_FILE_CONFIG_LABEL:
-    if (names_file_name) {
-        if (!fixed_length_records_file_name) goto READ_FLR_FILE_CONFIG_LABEL;
-        if (!variable_length_records_file_name) goto READ_VLR_FILE_CONFIG_LABEL;
-    }
     if (
+        !names_file_name &&
         len > NAMES_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
         line[NAMES_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
         line[NAMES_FILE_CONFIG_LABEL_LEN + 1] != '/' &&
@@ -73,11 +70,8 @@ READ_NAMES_FILE_CONFIG_LABEL:
     }
 
 READ_FLR_FILE_CONFIG_LABEL:
-    if (fixed_length_records_file_name) {
-        if (!names_file_name) goto READ_NAMES_FILE_CONFIG_LABEL;
-        if (!variable_length_records_file_name) goto READ_VLR_FILE_CONFIG_LABEL;
-    }
     if (
+        !fixed_length_records_file_name &&
         len > FLR_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
         line[FLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
         line[FLR_FILE_CONFIG_LABEL_LEN + 1] != '/' &&
@@ -96,11 +90,8 @@ READ_FLR_FILE_CONFIG_LABEL:
     }
 
 READ_VLR_FILE_CONFIG_LABEL:
-    if (variable_length_records_file_name) {
-        if (!names_file_name) goto READ_NAMES_FILE_CONFIG_LABEL;
-        if (!fixed_length_records_file_name) goto READ_FLR_FILE_CONFIG_LABEL;
-    }
     if (
+        !variable_length_records_file_name &&
         len > VLR_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
         line[VLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
         line[VLR_FILE_CONFIG_LABEL_LEN + 1] != '/' &&
