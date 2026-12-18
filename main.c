@@ -44,7 +44,7 @@ void read_config() {
 READ_LINE:
     while (
         (len = getline(&line, &capacity, config_file)) != -1 &&
-        line[0] == '#' || isspace(line[0])
+        (line[0] == '#' || isspace(line[0]))
     );
     if (len == -1) goto CHECK_LABELS;
     len--; // \n is always part of pointer (line)
