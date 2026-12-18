@@ -27,15 +27,6 @@ void read_config() {
         exit(1);
     }
 
-    int line = 1;
-
-WHITESPACE_DETECTED_IN_CONFIG_FILE:
-    fprintf(
-        stderr,
-        "Whitespace detected in line %d in '%s'\n",
-        line, CONFIG_FILE
-    );
-    goto CLOSE_CONFIG_FILE;
 
 INCOMPLETE_CONFIG_FILE:
     fprintf(
