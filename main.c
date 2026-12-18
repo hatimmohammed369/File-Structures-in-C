@@ -71,7 +71,7 @@ READ_NAMES_FILE_CONFIG_LABEL:
 
 READ_FLR_FILE_CONFIG_LABEL:
     if (fixed_length_records_file_name) {
-        if (!names_file_name) goto READ_FLR_FILE_CONFIG_LABEL;
+        if (!names_file_name) goto READ_NAMES_FILE_CONFIG_LABEL;
         if (!variable_length_records_file_name) goto READ_VLR_FILE_CONFIG_LABEL;
     }
     if (
