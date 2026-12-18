@@ -1,6 +1,9 @@
 # Lines starting with # are comments to be ignored
-# whitespaces anywhere cause errors and abort reading config.txt
+# empty/whitespaces-only lines are also ignored
+# it's your job to keep this file consistent
 # Max file name length is 255 bytes (Linux limit)
+# DO NOT USE WHITESPACES WITHIN FILE NAMES LINES
+# whitespaces anywhere silently abort reading config.txt
 NAMES_FILE=first-names.txt
 FLR_FILE=fixed_length_records.dat
 VLR_FILE=variable_length_records.dat
