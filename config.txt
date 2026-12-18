@@ -2,5 +2,5 @@
 # whitespaces anywhere cause errors and abort reading config.txt
 # Max file name length is 255 characters
 NAMES_FILE=first-names.txt
-FIXED_LENGTH_RECORDS_FILE=fixed_length_records.dat
-VARIABLE_LENGTH_RECORDS_FILE=variable_length_records.dat
+FLR_FILE=fixed_length_records.dat
+VLR_FILE=variable_length_records.dat
