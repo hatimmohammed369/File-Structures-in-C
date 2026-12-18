@@ -55,7 +55,7 @@ READ_NAMES_FILE_CONFIG_LABEL:
         if (!variable_length_records_file_name) goto READ_VLR_FILE_CONFIG_LABEL;
     }
     if (
-        len > NAMES_FILE_CONFIG_LABEL_LEN+2 && // label length + 1 (=) + 1 (at least one non-whitespace)
+        len > NAMES_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
         line[NAMES_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
         isalpha(line[NAMES_FILE_CONFIG_LABEL_LEN+1]) && // first character after = must be alpha
         strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
@@ -76,7 +76,7 @@ READ_FLR_FILE_CONFIG_LABEL:
         if (!variable_length_records_file_name) goto READ_VLR_FILE_CONFIG_LABEL;
     }
     if (
-        len > FLR_FILE_CONFIG_LABEL_LEN+2 && // label length + 1 (=) + 1 (at least one non-whitespace)
+        len > FLR_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
         line[FLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
         isalpha(line[FLR_FILE_CONFIG_LABEL_LEN+1]) && // first character after = must be alpha
         strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
@@ -97,7 +97,7 @@ READ_VLR_FILE_CONFIG_LABEL:
         if (!fixed_length_records_file_name) goto READ_FLR_FILE_CONFIG_LABEL;
     }
     if (
-        len > VLR_FILE_CONFIG_LABEL_LEN+2 && // label length + 1 (=) + 1 (at least one non-whitespace)
+        len > VLR_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
         line[VLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
         isalpha(line[VLR_FILE_CONFIG_LABEL_LEN+1]) && // first character after = must be alpha
         strncmp(line, VLR_FILE_CONFIG_LABEL, VLR_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
