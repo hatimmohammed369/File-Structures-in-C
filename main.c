@@ -104,8 +104,9 @@ READ_LINE:
         const char* filename = line + read_offset;
         for (size_t i = 0; i < filename_length; i++) {
             char c = filename[i];
-            if (c == '/') {
+            if (c == '/' || c == '\0') {
                 // closing / is followed by at least one character
+                // or found an embedded \0
                 // ignore this line
                 free(names_file_name);
                 names_file_name = NULL; // mark un-initialized again
@@ -163,8 +164,9 @@ READ_LINE:
         const char* filename = line + read_offset;
         for (size_t i = 0; i < filename_length; i++) {
             char c = filename[i];
-            if (c == '/') {
+            if (c == '/' || c == '\0') {
                 // closing / is followed by at least one character
+                // or found an embedded \0
                 // ignore this line
                 free(fixed_length_records_file_name);
                 fixed_length_records_file_name = NULL; // mark un-initialized again
@@ -222,8 +224,9 @@ READ_LINE:
         const char* filename = line + read_offset;
         for (size_t i = 0; i < filename_length; i++) {
             char c = filename[i];
-            if (c == '/') {
+            if (c == '/' || c == '\0') {
                 // closing / is followed by at least one character
+                // or found an embedded \0
                 // ignore this line
                 free(variable_length_records_file_name);
                 variable_length_records_file_name = NULL; // mark un-initialized again
