@@ -256,10 +256,9 @@ CHECK_LABELS:
         return;
     }
 
-FAILED_TO_READ_CONFIG:
     fprintf(
         stderr,
-        "Failed to read config file '%s'\n",
+        "Invalid or incomplete config file '%s'\n",
         CONFIG_FILE
     );
     if (!names_file_name) {
