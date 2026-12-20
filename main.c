@@ -66,8 +66,20 @@ void read_config() {
     ssize_t line_length;
 READ_LINE:
     while (true) {
+        errno = 0;
         line_length = getline(&line, &capacity, config_file);
         if (line_length == -1) {
+            if (errno == ENOMEM) {
+                fprintf(stderr, "Fatal error: failed to allocate memory\n");
+                goto READ_CONFIG_CLEANUP_ON_ERROR;
+            } else if (errno != 0 || ferror(config_file)) {
+                fprintf(
+                    stderr,
+                    "Error read '%s': %s\n",
+                    CONFIG_FILE, strerror(errno)
+                );
+                goto READ_CONFIG_CLEANUP_ON_ERROR;
+            }
             // Reached EOF, no more lines to read
             goto CHECK_LABELS;
         }
