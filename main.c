@@ -12,9 +12,6 @@
 
 #define CONFIG_FILE "config.txt"
 
-// 8 (FLR_FILE or VLR_FILE) + 1 (=) + 1 (/) + 1 (x) + 1 (/)
-#define LEAST_VALID_CONFIG_LINE_LENGTH 12
-
 #define NAME_LIMIT 255
 
 #define NAMES_FILE_CONFIG_LABEL "NAMES_FILE"
@@ -51,10 +48,8 @@ READ_LINE:
             // Reached EOF, no more lines to read
             goto CHECK_LABELS;
         }
-        if (
-            line[0] != '#' && !isspace((unsigned char)line[0]) && // not commtented and not whitespace prefixed and
-            line_length >= LEAST_VALID_CONFIG_LINE_LENGTH // long enough to hold LABEL=/_file_name_/ syntax
-        ) {
+        if (line[0] != '#' && !isspace( (unsigned char) line[0] )) {
+            // not commtented and not whitespace prefixed and)
             if (line[line_length - 1] == '/') {
                 // This is possibly last line
                 line_length--; // Perform calculations without counting / at end
@@ -75,6 +70,7 @@ READ_LINE:
     // Check for NAMES_FILE prefix NAMES_FILE=/
     if (
         !names_file_name && // respective filename pointer not initialized and
+        line_length >= NAMES_FILE_CONFIG_LABEL_LEN + 4 && // long enough (4: = / x /) and
         line[NAMES_FILE_CONFIG_LABEL_LEN] == '=' && // first character after NAMES_FILE must be `=` and
         line[NAMES_FILE_CONFIG_LABEL_LEN + 1] == '/' && // first character after = must be opening / and
         strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LEN) == 0 // begins with NAMES_FILE label
@@ -83,8 +79,8 @@ READ_LINE:
             // everything left but NAMES_FILE and = and opening /
             line_length - (NAMES_FILE_CONFIG_LABEL_LEN + 2)
         );
-        if (filename_length > NAME_LIMIT) {
-            // _file_name_ longer than 255 bytes
+        if (filename_length == 0 || filename_length > NAME_LIMIT) {
+            // _file_name_ empty or longer than 255 bytes
             // ignore this line
             goto READ_LINE;
         }
@@ -133,6 +129,7 @@ READ_LINE:
     // Check for FLR_FILE prefix FLR_FILE=/
     if (
         !fixed_length_records_file_name && // respective filename pointer not initialized and
+        line_length >= FLR_FILE_CONFIG_LABEL_LEN + 4 && // long enough (4: = / x /) and
         line[FLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after FLR_FILE must be `=` and
         line[FLR_FILE_CONFIG_LABEL_LEN + 1] == '/' && // first character after = must be opening / and
         strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LEN) == 0 // begins with FLR_FILE label
@@ -141,8 +138,8 @@ READ_LINE:
             // everything left but FLR_FILE and = and opening /
             line_length - (FLR_FILE_CONFIG_LABEL_LEN + 2)
         );
-        if (filename_length > NAME_LIMIT) {
-            // _file_name_ longer than 255 bytes
+        if (filename_length == 0 || filename_length > NAME_LIMIT) {
+            // _file_name_ empty or longer than 255 bytes
             // ignore this line
             goto READ_LINE;
         }
@@ -191,6 +188,7 @@ READ_LINE:
     // Check for VLR_FILE prefix VLR_FILE=/
     if (
         !variable_length_records_file_name && // respective filename pointer not initialized and
+        line_length >= VLR_FILE_CONFIG_LABEL_LEN + 4 && // long enough (4: = / x /) and
         line[VLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after VLR_FILE must be `=` and
         line[VLR_FILE_CONFIG_LABEL_LEN + 1] == '/' && // first character after = must be opening / and
         strncmp(line, VLR_FILE_CONFIG_LABEL, VLR_FILE_CONFIG_LABEL_LEN) == 0 // begins with VLR_FILE label
@@ -199,8 +197,8 @@ READ_LINE:
             // everything left but VLR_FILE and = and opening /
             line_length - (VLR_FILE_CONFIG_LABEL_LEN + 2)
         );
-        if (filename_length > NAME_LIMIT) {
-            // _file_name_ longer than 255 bytes
+        if (filename_length == 0 || filename_length > NAME_LIMIT) {
+            // _file_name_ empty or longer than 255 bytes
             // ignore this line
             goto READ_LINE;
         }
