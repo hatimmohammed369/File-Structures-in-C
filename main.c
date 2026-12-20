@@ -232,6 +232,7 @@ READ_LINE:
         }
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
     }
+    goto READ_LINE;
 
 CHECK_LABELS:
     if (
