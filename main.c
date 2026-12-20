@@ -53,7 +53,7 @@ READ_LINE:
             goto CHECK_LABELS;
         }
         if (
-            line[0] != '#' && !isspace(line[0]) && // not commtented and not whitespace prefixed and
+            line[0] != '#' && !isspace((unsigned char)line[0]) && // not commtented and not whitespace prefixed and
             line_length >= LEAST_VALID_CONFIG_LINE_LENGTH && // long enough to hold LABEL=/_file_name_/ syntax and
             line_length <= LONGEST_VALID_CONFIG_LINE_LENGTH // not allow filenames longer than 255 bytes
         ) {
