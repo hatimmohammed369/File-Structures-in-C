@@ -267,21 +267,21 @@ CHECK_LABELS:
     if (!names_file_name) {
         fprintf(
             stderr,
-            "Missing label '%s'\n",
+            "Missing or invalid assingment for label '%s'\n",
             NAMES_FILE_CONFIG_LABEL
         );
     }
     if (!fixed_length_records_file_name) {
         fprintf(
             stderr,
-            "Missing label '%s'\n",
+            "Missing or invalid assingment for label '%s'\n",
             FLR_FILE_CONFIG_LABEL
         );
     }
     if (!variable_length_records_file_name) {
         fprintf(
             stderr,
-            "Missing label '%s'\n",
+            "Missing or invalid assingment for label '%s'\n",
             VLR_FILE_CONFIG_LABEL
         );
     }
