@@ -146,6 +146,39 @@ CHECK_LABELS:
             VLR_FILE_CONFIG_LABEL
         );
     }
+    fprintf(
+        stderr,
+        "If '%s' is missing, read below how well-formatted '%s' looks like:\n",
+        CONFIG_FILE, CONFIG_FILE
+    );
+    fprintf(
+        stderr,
+        "# lines starting with # are comments and have no effect"
+        "# empty lines have no effect"
+        "# lines consisting only of whitespaces have no effect"
+        "# exactly three lines are required, each is formatted as follows:"
+        "# LABEL=/_file_name_/"
+        "# where LABEL takes value one of:"
+        "# (1) NAMES_FILE"
+        "# (2) FLR_FILE"
+        "# (3) VLR_FILE"
+        "# _file_name_ represents a filename, not a filepath"
+        "# _file_name_ can not be empty or . or .."
+        "# _file_name_ must not exceed 255 bytes"
+        "# files are stored in directory `data`"
+        "# do not use whitespaces before LABEL"
+        "# do not use whitespaces after LABEL"
+        "# do not use whitespaces before ="
+        "# do not use whitespaces after ="
+        "# do not use whitespaces before /_file_name_/"
+        "# do not use whitespaces after /_file_name_/"
+        "# do not leave trailing characters after closing /"
+        "# two different _file_name_s can not take the same value"
+        "# duplicate LABEL assignments will be ignored, only first valid assignment is accepted"
+        "NAMES_FILE=/first-names.txt/"
+        "FLR_FILE=/fixed_length_records.dat/"
+        "VLR_FILE=/variable_length_records.dat/"
+    );
     exit(EXIT_FAILURE);
 }
 

@@ -22,7 +22,7 @@
 # do not use whitespaces after /_file_name_/
 # do not leave trailing characters after closing /
 # two different _file_name_s can not take the same value
-# duplicate LABEL assignments will be ignored, only first assignment is accepted
+# duplicate LABEL assignments will be ignored, only first valid assignment is accepted
 NAMES_FILE=/first-names.txt/
 FLR_FILE=/fixed_length_records.dat/
 VLR_FILE=/variable_length_records.dat/
