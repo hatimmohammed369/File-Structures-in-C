@@ -1,9 +1,28 @@
-# Lines starting with # are comments to be ignored
-# empty/whitespaces-only lines are also ignored
-# it's your job to keep this file consistent
-# Max file name length is 255 bytes (Linux limit)
-# DO NOT USE WHITESPACES WITHIN FILE NAMES LINES
-# whitespaces anywhere silently abort reading config.txt
-NAMES_FILE=first-names.txt
-FLR_FILE=fixed_length_records.dat
-VLR_FILE=variable_length_records.dat
+# READ CAREFULLY
+# it's your responsibility to keep this configuration sound
+# an ill formed config.txt will be silently ignored then a helpful friendly message is displayed asking you to re-read config.txt
+# lines starting with # are comments and have no effect
+# empty lines have no effect
+# lines consisting only of whitespaces have no effect
+# exactly three lines are required, each is formatted as follows:
+# LABEL=/_file_name_/
+# where LABEL takes value one of:
+# (1) NAMES_FILE
+# (2) FLR_FILE
+# (3) VLR_FILE
+# _file_name_ represents a filename, not a filepath
+# _file_name_ can not be empty or . or ..
+# _file_name_ must not exceed 255 bytes
+# files are stored in directory `data`
+# do not use whitespaces before LABEL
+# do not use whitespaces after LABEL
+# do not use whitespaces before =
+# do not use whitespaces after =
+# do not use whitespaces before /_file_name_/
+# do not use whitespaces after /_file_name_/
+# do not leave trailing characters after closing /
+# two different _file_name_s can not take the same value
+# duplicate LABEL assignments will be ignored, only first assignment is accepted
+NAMES_FILE=/first-names.txt/
+FLR_FILE=/fixed_length_records.dat/
+VLR_FILE=/variable_length_records.dat/
