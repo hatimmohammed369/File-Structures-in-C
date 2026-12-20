@@ -35,7 +35,7 @@ void read_config() {
             "Failed to read config file '%s'\n",
             CONFIG_FILE
         );
-        exit(1);
+        exit(EXIT_FAILURE);
     }
 
     char* line = NULL;
