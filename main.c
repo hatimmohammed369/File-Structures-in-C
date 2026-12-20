@@ -15,8 +15,8 @@
 // 8 (FLR_FILE or VLR_FILE) + 1 (=) + 1 (/) + 1 (x) + 1 (/)
 #define LEAST_VALID_CONFIG_LINE_LENGTH 12
 
-// 10 (NAME_LIMIT) + 1 (=) + 1 (/) + 255 bytes (longest filename allowed) + 1 (/)
-#define LONGEST_VALID_CONFIG_LINE_LENGTH 268
+// 10 (NAME_LIMIT) + 1 (=) + 1 (/) + 255 bytes (longest filename allowed) + 1 (/) + 1(\n)
+#define LONGEST_VALID_CONFIG_LINE_LENGTH 269
 
 #define NAMES_FILE_CONFIG_LABEL "NAMES_FILE"
 #define NAMES_FILE_CONFIG_LABEL_LEN 10
@@ -54,7 +54,7 @@ READ_LINE:
         }
         if (
             line[0] != '#' && !isspace(line[0]) && // not commtented and not whitespace prefixed and
-            line_length > LEAST_VALID_CONFIG_LINE_LENGTH && // long enough to hold LABEL=/_file_name_/ syntax and
+            line_length >= LEAST_VALID_CONFIG_LINE_LENGTH && // long enough to hold LABEL=/_file_name_/ syntax and
             line_length <= LONGEST_VALID_CONFIG_LINE_LENGTH // not allow filenames longer than 255 bytes
         ) {
             if (line[line_length - 1] == '/') {
