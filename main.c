@@ -48,7 +48,7 @@ void read_config() {
             CONFIG_FILE, strerror(errno)
         );
         fclose(config_file);
-        return;
+        exit(EXIT_FAILURE);
     }
 
     if (S_ISDIR(st.st_mode)) {
@@ -58,7 +58,7 @@ void read_config() {
             CONFIG_FILE, strerror(EISDIR)
         );
         fclose(config_file);
-        return;
+        exit(EXIT_FAILURE);
     }
 
     char* line = NULL;
@@ -105,7 +105,7 @@ READ_LINE:
     // Check for NAMES_FILE prefix NAMES_FILE=/
     if (
         !names_file_name && // respective filename pointer not initialized and
-        line_length >= NAMES_FILE_CONFIG_LABEL_LEN + 4 && // long enough (4: = / x /) and
+        line_length >= NAMES_FILE_CONFIG_LABEL_LEN + 3 && // long enough (3: = / x ) and
         line[NAMES_FILE_CONFIG_LABEL_LEN] == '=' && // first character after NAMES_FILE must be `=` and
         line[NAMES_FILE_CONFIG_LABEL_LEN + 1] == '/' && // first character after = must be opening / and
         strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LEN) == 0 // begins with NAMES_FILE label
@@ -165,7 +165,7 @@ READ_LINE:
     // Check for FLR_FILE prefix FLR_FILE=/
     if (
         !fixed_length_records_file_name && // respective filename pointer not initialized and
-        line_length >= FLR_FILE_CONFIG_LABEL_LEN + 4 && // long enough (4: = / x /) and
+        line_length >= FLR_FILE_CONFIG_LABEL_LEN + 3 && // long enough (3: = / x ) and
         line[FLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after FLR_FILE must be `=` and
         line[FLR_FILE_CONFIG_LABEL_LEN + 1] == '/' && // first character after = must be opening / and
         strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LEN) == 0 // begins with FLR_FILE label
@@ -225,7 +225,7 @@ READ_LINE:
     // Check for VLR_FILE prefix VLR_FILE=/
     if (
         !variable_length_records_file_name && // respective filename pointer not initialized and
-        line_length >= VLR_FILE_CONFIG_LABEL_LEN + 4 && // long enough (4: = / x /) and
+        line_length >= VLR_FILE_CONFIG_LABEL_LEN + 3 && // long enough (3: = / x ) and
         line[VLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after VLR_FILE must be `=` and
         line[VLR_FILE_CONFIG_LABEL_LEN + 1] == '/' && // first character after = must be opening / and
         strncmp(line, VLR_FILE_CONFIG_LABEL, VLR_FILE_CONFIG_LABEL_LEN) == 0 // begins with VLR_FILE label
