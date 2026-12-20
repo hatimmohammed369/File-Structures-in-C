@@ -271,7 +271,11 @@ FAILED_TO_READ_CONFIG:
             VLR_FILE_CONFIG_LABEL
         );
     }
-    fprintf(stderr, "A sample '%s':\n", CONFIG_FILE);
+    fprintf(
+        stderr,
+        "\nRead carefully this sample '%s':\n",
+        CONFIG_FILE
+    );
     fprintf(
         stderr,
         "# lines starting with # are comments and have no effect\n"
