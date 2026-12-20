@@ -45,26 +45,26 @@ void read_config() {
 READ_LINE:
     while (true) {
         line_length = getline(&line, &capacity, config_file);
-        if (
-            line_length != -1 && // successfully read a line
-            line[0] != '#' && !isspace(line[0]) && // not commented and not whitespaces prefixed
-            line_length > LEAST_VALID_CONFIG_LINE_LENGTH && // long enough
-            (line[line_length-1] == '/' || (line[line_length-1] == '\n' && line[line_length-2] == '/')) // properly suffixed
-        ) {
-            break;
+        if (line_length == -1) {
+            // Reached EOF, no more lines to read
+            goto CHECK_LABELS;
         }
-    }
-    if (line_length == -1) {
-        // No more lines to read
-        goto CHECK_LABELS;
-    } else if (line[line_length - 1] == '\n') {
-        // true for all lines except possibly last line
-        line_length -= 2; // trim closing / and ending \n from length counter
-    } else if (line[line_length - 1] != '/') {
-        // possibly last line
-        // if last line does not end with \n then it must end with closing /
-        // otherwise it's invalid and ignored
-        goto CHECK_LABELS;
+        if (
+            line[0] != '#' && !isspace(line[0]) && // not commtented and not whitespace prefixed
+            line_length > LEAST_VALID_CONFIG_LINE_LENGTH // and long enough to hold LABEL=/_file_name_/ syntax
+        ) {
+            if (line[line_length - 1] == '/') {
+                // This is possibly last line
+                line_length--; // Perform calculations without counting / at end
+                break;
+            } else if (line[line_length - 1] == '\n' && line[line_length - 2] == '/') {
+                line_length -= 2; // Perform calculations without counting /\n at end
+                break;
+            } else {
+                // This line is does not end with / or /\n
+                continue;
+            }
+        }
     }
 
 READ_NAMES_FILE_CONFIG_LABEL:
