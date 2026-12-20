@@ -12,8 +12,8 @@
 
 #define CONFIG_FILE "config.txt"
 
-// 10 (NAMES_FILE) + 1 (=) + 1 (/) + 1 (x) + 1 (/)
-#define LEAST_VALID_CONFIG_LINE_LENGTH 14
+// 8 (FLR_FILE or VLR_FILE) + 1 (=) + 1 (/) + 1 (x) + 1 (/)
+#define LEAST_VALID_CONFIG_LINE_LENGTH 12
 
 // 10 (NAME_LIMIT) + 1 (=) + 1 (/) + 255 bytes (longest filename allowed) + 1 (/)
 #define LONGEST_VALID_CONFIG_LINE_LENGTH 268
