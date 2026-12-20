@@ -75,7 +75,7 @@ READ_LINE:
             } else if (errno != 0 || ferror(config_file)) {
                 fprintf(
                     stderr,
-                    "Error read '%s': %s\n",
+                    "Error reading '%s': %s\n",
                     CONFIG_FILE, strerror(errno)
                 );
                 goto READ_CONFIG_CLEANUP_ON_ERROR;
@@ -302,21 +302,21 @@ CHECK_LABELS:
     if (!names_file_name) {
         fprintf(
             stderr,
-            "Missing or invalid assingment for label '%s'\n",
+            "Missing or invalid assignment for label '%s'\n",
             NAMES_FILE_CONFIG_LABEL
         );
     }
     if (!fixed_length_records_file_name) {
         fprintf(
             stderr,
-            "Missing or invalid assingment for label '%s'\n",
+            "Missing or invalid assignment for label '%s'\n",
             FLR_FILE_CONFIG_LABEL
         );
     }
     if (!variable_length_records_file_name) {
         fprintf(
             stderr,
-            "Missing or invalid assingment for label '%s'\n",
+            "Missing or invalid assignment for label '%s'\n",
             VLR_FILE_CONFIG_LABEL
         );
     }
