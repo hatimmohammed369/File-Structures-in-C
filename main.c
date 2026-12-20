@@ -232,13 +232,13 @@ READ_LINE:
     }
 
 CHECK_LABELS:
-    free(line);
-    fclose(config_file);
     if (
         names_file_name &&
         fixed_length_records_file_name &&
         variable_length_records_file_name
     ) {
+        fclose(config_file);
+        free(line);
         return;
     }
 
