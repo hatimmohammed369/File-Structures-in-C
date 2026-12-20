@@ -59,8 +59,18 @@ READ_LINE:
             continue;
         }
     }
-    if (line_length == -1) goto CHECK_LABELS;
-    if (line[line_length-1] == '\n') line_length--; // true for all lines except possibly last line
+    if (line_length == -1) {
+        // No more lines to read
+        goto CHECK_LABELS;
+    } else if (line[line_length - 1] == '\n') {
+        // true for all lines except possibly last line
+        line_length -= 2; // trim closing / and ending \n from length counter
+    } else if (line[line_length - 1] != '/') {
+        // possibly last line
+        // if last line does not end with \n then it must end with closing /
+        // otherwise it's invalid and ignored
+        goto CHECK_LABELS;
+    }
 
 READ_NAMES_FILE_CONFIG_LABEL:
     if (
