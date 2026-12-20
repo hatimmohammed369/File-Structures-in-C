@@ -50,11 +50,11 @@ READ_LINE:
         }
         if (line[0] != '#' && !isspace( (unsigned char) line[0] )) {
             // not commtented and not whitespace prefixed and)
-            if (line[line_length - 1] == '/') {
+            if (line_length > 1 && line[line_length - 1] == '/') {
                 // This is possibly last line
                 line_length--; // Perform calculations without counting / at end
                 break;
-            } else if (line[line_length - 1] == '\n' && line[line_length - 2] == '/') {
+            } else if (line_length > 2 && line[line_length - 1] == '\n' && line[line_length - 2] == '/') {
                 line_length -= 2; // Perform calculations without counting /\n at end
                 break;
             } else {
@@ -154,7 +154,7 @@ READ_LINE:
             (filename_length == 1 && line[read_offset] == '.') ||
             (filename_length == 2 && line[read_offset] == '.' && line[read_offset + 1] == '.')
         ) {
-            // Fatal: using . and .. as filenames
+            // using . and .. as filenames
             // ignore this line
             free(fixed_length_records_file_name);
             fixed_length_records_file_name = NULL; // mark un-initialized again
@@ -213,7 +213,7 @@ READ_LINE:
             (filename_length == 1 && line[read_offset] == '.') ||
             (filename_length == 2 && line[read_offset] == '.' && line[read_offset + 1] == '.')
         ) {
-            // Fatal: using . and .. as filenames
+            // using . and .. as filenames
             // ignore this line
             free(variable_length_records_file_name);
             variable_length_records_file_name = NULL; // mark un-initialized again
