@@ -53,9 +53,9 @@ READ_LINE:
             goto CHECK_LABELS;
         }
         if (
-            line[0] != '#' && !isspace(line[0]) && // not commtented and not whitespace prefixed
-            line_length > LEAST_VALID_CONFIG_LINE_LENGTH && // and long enough to hold LABEL=/_file_name_/ syntax
-            line_length <= LONGEST_VALID_CONFIG_LINE_LENGTH // does not allow filenames longer than 255 bytes
+            line[0] != '#' && !isspace(line[0]) && // not commtented and not whitespace prefixed and
+            line_length > LEAST_VALID_CONFIG_LINE_LENGTH && // long enough to hold LABEL=/_file_name_/ syntax and
+            line_length <= LONGEST_VALID_CONFIG_LINE_LENGTH // not allow filenames longer than 255 bytes
         ) {
             if (line[line_length - 1] == '/') {
                 // This is possibly last line
@@ -66,6 +66,7 @@ READ_LINE:
                 break;
             } else {
                 // This line is does not end with / or /\n
+                // ignore this line
                 continue;
             }
         }
@@ -95,8 +96,11 @@ READ_LINE:
             (filename_length == 1 && line[read_offset] == '.') ||
             (filename_length == 2 && line[read_offset] == '.' && line[read_offset + 1] == '.')
         ) {
-            // Fatal: using . and .. as filenames
-            goto FAILED_TO_READ_CONFIG;
+            // using . and .. as filenames
+            // ignore this line
+            free(names_file_name);
+            names_file_name = NULL; // mark un-initialized again
+            goto READ_LINE;
         }
         const char* filename = line + read_offset;
         for (size_t i = 0; i < filename_length; i++) {
@@ -146,7 +150,10 @@ READ_LINE:
             (filename_length == 2 && line[read_offset] == '.' && line[read_offset + 1] == '.')
         ) {
             // Fatal: using . and .. as filenames
-            goto FAILED_TO_READ_CONFIG;
+            // ignore this line
+            free(fixed_length_records_file_name);
+            fixed_length_records_file_name = NULL; // mark un-initialized again
+            goto READ_LINE;
         }
         const char* filename = line + read_offset;
         for (size_t i = 0; i < filename_length; i++) {
@@ -196,7 +203,10 @@ READ_LINE:
             (filename_length == 2 && line[read_offset] == '.' && line[read_offset + 1] == '.')
         ) {
             // Fatal: using . and .. as filenames
-            goto FAILED_TO_READ_CONFIG;
+            // ignore this line
+            free(variable_length_records_file_name);
+            variable_length_records_file_name = NULL; // mark un-initialized again
+            goto READ_LINE;
         }
         const char* filename = line + read_offset;
         for (size_t i = 0; i < filename_length; i++) {
