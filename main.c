@@ -13,6 +13,7 @@
 #define CONFIG_FILE "config.txt"
 
 #define NAME_LIMIT 255
+#define LEAST_VALID_CONFIG_LINE_LENGTH 14 // 10 (NAME_LIMIT) + 1 (=) + 1 (/) + 1 (x) + 1 (/)
 
 #define NAMES_FILE_CONFIG_LABEL "NAMES_FILE"
 #define NAMES_FILE_CONFIG_LABEL_LEN 10
@@ -42,10 +43,22 @@ void read_config() {
     size_t capacity = 0;
     ssize_t line_length;
 READ_LINE:
-    while (
-        (line_length = getline(&line, &capacity, config_file)) != -1 &&
-        (line[0] == '#' || isspace(line[0]))
-    );
+    while (true) {
+        line_length = getline(&line, &capacity, config_file);
+        if (line_length == -1) {
+            break;
+        } else if (
+            line[0] == '#' || isspace(line[0]) ||
+            (
+                // Works on every line except possibly last line
+                line_length > LEAST_VALID_CONFIG_LINE_LENGTH &&
+                line[line_length - 1] == '\n' &&
+                line[line_length - 2] != '/'
+            )
+        ) {
+            continue;
+        }
+    }
     if (line_length == -1) goto CHECK_LABELS;
     if (line[line_length-1] == '\n') line_length--; // true for all lines except possibly last line
 
