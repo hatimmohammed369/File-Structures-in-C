@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <ctype.h>
+#include <errno.h>
+#include <sys/stat.h>
 
 #define CONFIG_FILE "config.txt"
 
@@ -32,10 +34,31 @@ void read_config() {
     if (!config_file) {
         fprintf(
             stderr,
-            "Failed to read config file '%s'\n",
-            CONFIG_FILE
+            "Failed to open config file '%s': %s\n",
+            CONFIG_FILE, strerror(errno)
         );
         exit(EXIT_FAILURE);
+    }
+
+    struct stat st;
+    if (fstat(fileno(config_file), &st) == -1) {
+        fprintf(
+            stderr,
+            "Failed to stat '%s': %s\n",
+            CONFIG_FILE, strerror(errno)
+        );
+        fclose(config_file);
+        return;
+    }
+
+    if (S_ISDIR(st.st_mode)) {
+        fprintf(
+            stderr,
+            "Failed to open config file '%s': %s\n",
+            CONFIG_FILE, strerror(EISDIR)
+        );
+        fclose(config_file);
+        return;
     }
 
     char* line = NULL;
