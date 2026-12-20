@@ -45,18 +45,13 @@ void read_config() {
 READ_LINE:
     while (true) {
         line_length = getline(&line, &capacity, config_file);
-        if (line_length == -1) {
-            break;
-        } else if (
-            line[0] == '#' || isspace(line[0]) ||
-            (
-                // Works on every line except possibly last line
-                line_length > LEAST_VALID_CONFIG_LINE_LENGTH &&
-                line[line_length - 1] == '\n' &&
-                line[line_length - 2] != '/'
-            )
+        if (
+            line_length != -1 && // successfully read a line
+            line[0] != '#' && !isspace(line[0]) && // not commented and not whitespaces prefixed
+            line_length > LEAST_VALID_CONFIG_LINE_LENGTH && // long enough
+            (line[line_length-1] == '/' || (line[line_length-1] == '\n' && line[line_length-2] == '/')) // properly suffixed
         ) {
-            continue;
+            break;
         }
     }
     if (line_length == -1) {
