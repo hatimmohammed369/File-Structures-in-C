@@ -12,8 +12,11 @@
 
 #define CONFIG_FILE "config.txt"
 
-#define NAME_LIMIT 255
-#define LEAST_VALID_CONFIG_LINE_LENGTH 14 // 10 (NAME_LIMIT) + 1 (=) + 1 (/) + 1 (x) + 1 (/)
+// 10 (NAMES_FILE) + 1 (=) + 1 (/) + 1 (x) + 1 (/)
+#define LEAST_VALID_CONFIG_LINE_LENGTH 14
+
+// 10 (NAME_LIMIT) + 1 (=) + 1 (/) + 255 bytes (longest filename allowed) + 1 (/)
+#define LONGEST_VALID_CONFIG_LINE_LENGTH 268
 
 #define NAMES_FILE_CONFIG_LABEL "NAMES_FILE"
 #define NAMES_FILE_CONFIG_LABEL_LEN 10
@@ -51,7 +54,8 @@ READ_LINE:
         }
         if (
             line[0] != '#' && !isspace(line[0]) && // not commtented and not whitespace prefixed
-            line_length > LEAST_VALID_CONFIG_LINE_LENGTH // and long enough to hold LABEL=/_file_name_/ syntax
+            line_length > LEAST_VALID_CONFIG_LINE_LENGTH && // and long enough to hold LABEL=/_file_name_/ syntax
+            line_length <= LONGEST_VALID_CONFIG_LINE_LENGTH // does not allow filenames longer than 255 bytes
         ) {
             if (line[line_length - 1] == '/') {
                 // This is possibly last line
@@ -80,10 +84,6 @@ READ_LINE:
             // everything left but NAMES_FILE and = and opening /
             line_length - (NAMES_FILE_CONFIG_LABEL_LEN + 2)
         );
-        if (filename_length > NAME_LIMIT) {
-            // _file_name_ exceed 255 bytes limit, ignore this line
-            goto READ_LINE;
-        }
         names_file_name = calloc(1, filename_length + 1); // actual _file_name_ + terminating \0
         if (!names_file_name) {
             // Fatal error, failed to allocate memory, terminate immediately
@@ -134,10 +134,6 @@ READ_LINE:
             // everything left but FLR_FILE and = and opening /
             line_length - (FLR_FILE_CONFIG_LABEL_LEN + 2)
         );
-        if (filename_length > NAME_LIMIT) {
-            // _file_name_ exceed 255 bytes limit, ignore this line
-            goto READ_LINE;
-        }
         fixed_length_records_file_name = calloc(1, filename_length + 1); // actual _file_name_ + terminating \0
         if (!fixed_length_records_file_name) {
             // Fatal error, failed to allocate memory, terminate immediately
@@ -188,10 +184,6 @@ READ_LINE:
             // everything left but VLR_FILE and = and opening /
             line_length - (VLR_FILE_CONFIG_LABEL_LEN + 2)
         );
-        if (filename_length > NAME_LIMIT) {
-            // _file_name_ exceed 255 bytes limit, ignore this line
-            goto READ_LINE;
-        }
         variable_length_records_file_name = calloc(1, filename_length + 1); // actual _file_name_ + terminating \0
         if (!variable_length_records_file_name) {
             // Fatal error, failed to allocate memory, terminate immediately
