@@ -177,23 +177,57 @@ READ_LINE:
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
     }
 
-READ_VLR_FILE_CONFIG_LABEL:
+    // Check for VLR_FILE prefix VLR_FILE=/
     if (
-        !variable_length_records_file_name &&
-        line_length > VLR_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
-        line[VLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
-        line[VLR_FILE_CONFIG_LABEL_LEN + 1] != '/' &&
-        line[VLR_FILE_CONFIG_LABEL_LEN + 1] != '\0' &&
-        strncmp(line, VLR_FILE_CONFIG_LABEL, VLR_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
+        !variable_length_records_file_name && // respective filename pointer not initialized and
+        line[VLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after VLR_FILE must be `=` and
+        line[VLR_FILE_CONFIG_LABEL_LEN + 1] == '/' && // first character after = must be opening / and
+        strncmp(line, VLR_FILE_CONFIG_LABEL, VLR_FILE_CONFIG_LABEL_LEN) == 0 // begins with VLR_FILE label
     ) {
-        size_t n = line_length - (VLR_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
-        if (n > NAME_LIMIT) n = NAME_LIMIT;
-        variable_length_records_file_name = calloc(1, n + 1); // actual characters + terminating \0
-        strncpy(
-            variable_length_records_file_name,
-            &line[VLR_FILE_CONFIG_LABEL_LEN + 1], // first character after = and onwards
-            n
+        const size_t filename_length = (
+            // everything left but VLR_FILE and = and opening /
+            line_length - (VLR_FILE_CONFIG_LABEL_LEN + 2)
         );
+        if (filename_length > NAME_LIMIT) {
+            // _file_name_ exceed 255 bytes limit, ignore this line
+            goto READ_LINE;
+        }
+        variable_length_records_file_name = calloc(1, filename_length + 1); // actual _file_name_ + terminating \0
+        if (!variable_length_records_file_name) {
+            // Fatal error, failed to allocate memory, terminate immediately
+            fprintf(stderr, "Fatal error: failed to allocate memory\n");
+            goto READ_CONFIG_CLEANUP_ON_ERROR;
+        }
+        const size_t read_offset = VLR_FILE_CONFIG_LABEL_LEN + 2;
+        if (
+            (filename_length == 1 && line[read_offset] == '.') ||
+            (filename_length == 2 && line[read_offset] == '.' && line[read_offset + 1] == '.')
+        ) {
+            // Fatal: using . and .. as filenames
+            goto FAILED_TO_READ_CONFIG;
+        }
+        const char* filename = line + read_offset;
+        for (size_t i = 0; i < filename_length; i++) {
+            char c = filename[i];
+            if (c == '/') {
+                // closing / is followed by at least one character
+                // ignore this line
+                free(variable_length_records_file_name);
+                variable_length_records_file_name = NULL; // mark un-initialized again
+                goto READ_LINE;
+            }
+            variable_length_records_file_name[i] = c;
+        }
+        if (
+            (names_file_name && strcmp(names_file_name, variable_length_records_file_name) == 0) ||
+            (fixed_length_records_file_name && strcmp(fixed_length_records_file_name, variable_length_records_file_name) == 0)
+        ) {
+            // this _file_name_ collides with another _file_name_ in other LABEL
+            // ignore this line
+            free(variable_length_records_file_name);
+            variable_length_records_file_name = NULL; // mark un-initialized again
+            goto READ_LINE;
+        }
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
     }
 
