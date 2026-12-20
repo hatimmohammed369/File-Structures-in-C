@@ -67,23 +67,59 @@ READ_LINE:
         }
     }
 
-READ_NAMES_FILE_CONFIG_LABEL:
+    // closing / and ending \n (if any) are subtracted after lines read while loop
+
+    // Check for NAMES_FILE prefix NAMES_FILE=/
     if (
-        !names_file_name &&
-        line_length > NAMES_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
-        line[NAMES_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
-        line[NAMES_FILE_CONFIG_LABEL_LEN + 1] != '/' &&
-        line[NAMES_FILE_CONFIG_LABEL_LEN + 1] != '\0' &&
-        strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
+        !names_file_name && // respective filename pointer not initialized and
+        line[NAMES_FILE_CONFIG_LABEL_LEN] == '=' && // first character after NAMES_FILE must be `=` and
+        line[NAMES_FILE_CONFIG_LABEL_LEN + 1] == '/' && // first character after = must be opening / and
+        strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LEN) == 0 // begins with NAMES_FILE label
     ) {
-        size_t n = line_length - (NAMES_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
-        if (n > NAME_LIMIT) n = NAME_LIMIT;
-        names_file_name = calloc(1, n + 1); // actual characters + terminating \0
-        strncpy(
-            names_file_name,
-            &line[NAMES_FILE_CONFIG_LABEL_LEN + 1], // first character after = and onwards
-            n
+        const size_t filename_length = (
+            // everything left but NAMES_FILE and = and opening /
+            line_length - (NAMES_FILE_CONFIG_LABEL_LEN + 2)
         );
+        if (filename_length > NAME_LIMIT) {
+            // _file_name_ exceed 255 bytes limit, ignore this line
+            goto READ_LINE;
+        }
+        names_file_name = calloc(1, filename_length + 1); // actual _file_name_ + terminating \0
+        if (!names_file_name) {
+            // Fatal error, failed to allocate memory, terminate immediately
+            fprintf(stderr, "Fatal error: failed to allocate memory\n");
+            goto READ_CONFIG_CLEANUP_ON_ERROR;
+        }
+        const size_t read_offset = NAMES_FILE_CONFIG_LABEL_LEN + 2;
+        if (
+            (filename_length == 1 && line[read_offset] == '.') ||
+            (filename_length == 2 && line[read_offset] == '.' && line[read_offset + 1] == '.')
+        ) {
+            // Fatal: using . and .. as filenames
+            goto FAILED_TO_READ_CONFIG;
+        }
+        const char* filename = line + read_offset;
+        for (size_t i = 0; i < filename_length; i++) {
+            char c = filename[i];
+            if (c == '/') {
+                // closing / is followed by at least one character
+                // ignore this line
+                free(names_file_name);
+                names_file_name = NULL; // mark un-initialized again
+                goto READ_LINE;
+            }
+            names_file_name[i] = c;
+        }
+        if (
+            (fixed_length_records_file_name && strcmp(fixed_length_records_file_name, names_file_name) == 0) ||
+            (variable_length_records_file_name && strcmp(variable_length_records_file_name, names_file_name) == 0)
+        ) {
+            // this _file_name_ collides with another _file_name_ in other LABEL
+            // ignore this line
+            free(names_file_name);
+            names_file_name = NULL; // mark un-initialized again
+            goto READ_LINE;
+        }
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
     }
 
@@ -138,9 +174,10 @@ CHECK_LABELS:
         return;
     }
 
+FAILED_TO_READ_CONFIG:
     fprintf(
         stderr,
-        "Incomplete config file '%s'\n",
+        "Failed to read config file '%s'\n",
         CONFIG_FILE
     );
     if (!names_file_name) {
@@ -164,11 +201,7 @@ CHECK_LABELS:
             VLR_FILE_CONFIG_LABEL
         );
     }
-    fprintf(
-        stderr,
-        "If '%s' is missing, read below how well-formatted '%s' looks like:\n",
-        CONFIG_FILE, CONFIG_FILE
-    );
+    fprintf(stderr, "A sample '%s':\n", CONFIG_FILE);
     fprintf(
         stderr,
         "# lines starting with # are comments and have no effect"
@@ -197,6 +230,12 @@ CHECK_LABELS:
         "FLR_FILE=/fixed_length_records.dat/"
         "VLR_FILE=/variable_length_records.dat/"
     );
+READ_CONFIG_CLEANUP_ON_ERROR:
+    fclose(config_file);
+    free(line);
+    free(names_file_name);
+    free(fixed_length_records_file_name);
+    free(variable_length_records_file_name);
     exit(EXIT_FAILURE);
 }
 
