@@ -40,25 +40,25 @@ void read_config() {
 
     char* line = NULL;
     size_t capacity = 0;
-    ssize_t len;
+    ssize_t line_length;
 READ_LINE:
     while (
-        (len = getline(&line, &capacity, config_file)) != -1 &&
+        (line_length = getline(&line, &capacity, config_file)) != -1 &&
         (line[0] == '#' || isspace(line[0]))
     );
-    if (len == -1) goto CHECK_LABELS;
-    if (line[len-1] == '\n') len--; // true for all lines except possibly last line
+    if (line_length == -1) goto CHECK_LABELS;
+    if (line[line_length-1] == '\n') line_length--; // true for all lines except possibly last line
 
 READ_NAMES_FILE_CONFIG_LABEL:
     if (
         !names_file_name &&
-        len > NAMES_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
+        line_length > NAMES_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
         line[NAMES_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
         line[NAMES_FILE_CONFIG_LABEL_LEN + 1] != '/' &&
         line[NAMES_FILE_CONFIG_LABEL_LEN + 1] != '\0' &&
         strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
     ) {
-        size_t n = len - (NAMES_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
+        size_t n = line_length - (NAMES_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
         if (n > NAME_LIMIT) n = NAME_LIMIT;
         names_file_name = calloc(1, n + 1); // actual characters + terminating \0
         strncpy(
@@ -72,13 +72,13 @@ READ_NAMES_FILE_CONFIG_LABEL:
 READ_FLR_FILE_CONFIG_LABEL:
     if (
         !fixed_length_records_file_name &&
-        len > FLR_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
+        line_length > FLR_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
         line[FLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
         line[FLR_FILE_CONFIG_LABEL_LEN + 1] != '/' &&
         line[FLR_FILE_CONFIG_LABEL_LEN + 1] != '\0' &&
         strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
     ) {
-        size_t n = len - (FLR_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
+        size_t n = line_length - (FLR_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
         if (n > NAME_LIMIT) n = NAME_LIMIT;
         fixed_length_records_file_name = calloc(1, n + 1); // actual characters + terminating \0
         strncpy(
@@ -92,13 +92,13 @@ READ_FLR_FILE_CONFIG_LABEL:
 READ_VLR_FILE_CONFIG_LABEL:
     if (
         !variable_length_records_file_name &&
-        len > VLR_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
+        line_length > VLR_FILE_CONFIG_LABEL_LEN + 1 && // label length + 1 (=)
         line[VLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after label must be `=`
         line[VLR_FILE_CONFIG_LABEL_LEN + 1] != '/' &&
         line[VLR_FILE_CONFIG_LABEL_LEN + 1] != '\0' &&
         strncmp(line, VLR_FILE_CONFIG_LABEL, VLR_FILE_CONFIG_LABEL_LEN) == 0 // this line begins with the respective label
     ) {
-        size_t n = len - (VLR_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
+        size_t n = line_length - (VLR_FILE_CONFIG_LABEL_LEN + 1); // everything left but label and =
         if (n > NAME_LIMIT) n = NAME_LIMIT;
         variable_length_records_file_name = calloc(1, n + 1); // actual characters + terminating \0
         strncpy(
