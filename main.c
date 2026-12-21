@@ -81,12 +81,12 @@ READ_LINE:
             } else if (errno != 0 || ferror(config_file)) {
                 fprintf(
                     stderr,
-                    "Error reading '%s': %s\n",
+                    "I/O error occurred while reading '%s': %s\n",
                     CONFIG_FILE, strerror(errno)
                 );
                 goto READ_CONFIG_CLEANUP_ON_ERROR;
             }
-            // Reached EOF, no more lines to read
+            // Reached EOF successfully, no more lines to read
             goto CHECK_LABELS;
         }
         if (
@@ -94,11 +94,11 @@ READ_LINE:
             !isspace( (unsigned char) line[0] ) && // not whitespace prefixed and
             line_length >= CONFIG_LINE_MIN_LENGTH // long enough to shortest valid line: VLR_FILE=/x/ or FLR_FILE=/x/
         ) {
-            if (line[line_length - 1] == '/') {
+            if (line[line_length-1] == '/') {
                 // This is possibly last line
                 line_length--; // Perform calculations without counting / at end
                 break;
-            } else if (line[line_length - 1] == '\n' && line[line_length - 2] == '/') {
+            } else if (line[line_length-1] == '\n' && line[line_length-2] == '/') {
                 line_length -= 2; // Perform calculations without counting /\n at end
                 break;
             } else {
@@ -114,9 +114,9 @@ READ_LINE:
     // Check for NAMES_FILE prefix NAMES_FILE=/
     if (
         !names_file_name && // respective filename pointer not initialized and
+        strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LENGTH) == 0 && // begins with NAMES_FILE label and
         line[NAMES_FILE_CONFIG_LABEL_LENGTH] == '=' && // first character after NAMES_FILE must be `=` and
-        line[NAMES_FILE_CONFIG_LABEL_LENGTH + 1] == '/' && // first character after = must be opening / and
-        strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LENGTH) == 0 // begins with NAMES_FILE label
+        line[NAMES_FILE_CONFIG_LABEL_LENGTH+1] == '/' // first character after = must be opening /
     ) {
         const size_t filename_length = (
             // everything left but NAMES_FILE and = and opening /
@@ -136,7 +136,7 @@ READ_LINE:
         const size_t read_offset = NAMES_FILE_CONFIG_LABEL_LENGTH + 2;
         if (
             (filename_length == 1 && line[read_offset] == '.') ||
-            (filename_length == 2 && line[read_offset] == '.' && line[read_offset + 1] == '.')
+            (filename_length == 2 && line[read_offset] == '.' && line[read_offset+1] == '.')
         ) {
             // using . and .. as filenames
             // ignore this line
@@ -173,9 +173,9 @@ READ_LINE:
     // Check for FLR_FILE prefix FLR_FILE=/
     if (
         !fixed_length_records_file_name && // respective filename pointer not initialized and
+        strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LENGTH) == 0 && // begins with FLR_FILE label and
         line[FLR_FILE_CONFIG_LABEL_LENGTH] == '=' && // first character after FLR_FILE must be `=` and
-        line[FLR_FILE_CONFIG_LABEL_LENGTH + 1] == '/' && // first character after = must be opening / and
-        strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LENGTH) == 0 // begins with FLR_FILE label
+        line[FLR_FILE_CONFIG_LABEL_LENGTH+1] == '/' // first character after = must be opening /
     ) {
         const size_t filename_length = (
             // everything left but FLR_FILE and = and opening /
@@ -196,7 +196,7 @@ READ_LINE:
         const size_t read_offset = FLR_FILE_CONFIG_LABEL_LENGTH + 2;
         if (
             (filename_length == 1 && line[read_offset] == '.') ||
-            (filename_length == 2 && line[read_offset] == '.' && line[read_offset + 1] == '.')
+            (filename_length == 2 && line[read_offset] == '.' && line[read_offset+1] == '.')
         ) {
             // using . and .. as filenames
             // ignore this line
@@ -233,9 +233,9 @@ READ_LINE:
     // Check for VLR_FILE prefix VLR_FILE=/
     if (
         !variable_length_records_file_name && // respective filename pointer not initialized and
+        strncmp(line, VLR_FILE_CONFIG_LABEL, VLR_FILE_CONFIG_LABEL_LENGTH) == 0 && // begins with VLR_FILE label and
         line[VLR_FILE_CONFIG_LABEL_LENGTH] == '=' && // first character after VLR_FILE must be `=` and
-        line[VLR_FILE_CONFIG_LABEL_LENGTH + 1] == '/' && // first character after = must be opening / and
-        strncmp(line, VLR_FILE_CONFIG_LABEL, VLR_FILE_CONFIG_LABEL_LENGTH) == 0 // begins with VLR_FILE label
+        line[VLR_FILE_CONFIG_LABEL_LENGTH+1] == '/' // first character after = must be opening /
     ) {
         const size_t filename_length = (
             // everything left but VLR_FILE and = and opening /
@@ -256,7 +256,7 @@ READ_LINE:
         const size_t read_offset = VLR_FILE_CONFIG_LABEL_LENGTH + 2;
         if (
             (filename_length == 1 && line[read_offset] == '.') ||
-            (filename_length == 2 && line[read_offset] == '.' && line[read_offset + 1] == '.')
+            (filename_length == 2 && line[read_offset] == '.' && line[read_offset+1] == '.')
         ) {
             // using . and .. as filenames
             // ignore this line
