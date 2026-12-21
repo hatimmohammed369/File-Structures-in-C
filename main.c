@@ -24,6 +24,10 @@
 // shortest valid line: VLR_FILE=/x/ or FLR_FILE=/x/
 #define CONFIG_LINE_MIN_LENGTH 10
 
+// 10 (NAMES_FILE) + 1 (=) + 1 (/) + 255 (longest filename allowed) + 1 (/) + 1 (\n)
+// longest valid line: NAMES_FILE=/255 bytes sequence/\n
+#define CONFIG_LINE_MAX_LENGTH 269
+
 #define NAMES_FILE_CONFIG_LABEL "NAMES_FILE"
 #define NAMES_FILE_CONFIG_LABEL_LENGTH 10
 
@@ -111,7 +115,8 @@ READ_LINE:
         if (
             line[0] != '#' && // not commented and
             !isspace( (unsigned char) line[0] ) && // not whitespace prefixed and
-            line_length >= CONFIG_LINE_MIN_LENGTH // long enough to shortest valid line: VLR_FILE=/x/ or FLR_FILE=/x/
+            line_length >= CONFIG_LINE_MIN_LENGTH && // long enough to hold shortest valid line and
+            line_length <= CONFIG_LINE_MAX_LENGTH // short enough to hold 255 bytes _file_name_
         ) {
             if (line[line_length-1] == '/') {
                 // This is possibly last line
@@ -141,8 +146,9 @@ READ_LINE:
             // everything left but NAMES_FILE and = and opening /
             line_length - (NAMES_FILE_CONFIG_LABEL_LENGTH + 2)
         );
-        if (filename_length == 0 || filename_length > NAME_LIMIT) {
-            // _file_name_ empty or longer than 255 bytes
+        // _file_name_ can never be exceed 255 bytes, guaranteed by line_length <= CONFIG_LINE_MAX_LENGTH
+        if (filename_length == 0) {
+            // _file_name_ empty
             // ignore this line
             goto READ_LINE;
         }
