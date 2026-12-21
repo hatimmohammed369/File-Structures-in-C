@@ -17,13 +17,13 @@
 #define NAME_LIMIT 255
 
 #define NAMES_FILE_CONFIG_LABEL "NAMES_FILE"
-#define NAMES_FILE_CONFIG_LABEL_LEN 10
+#define NAMES_FILE_CONFIG_LABEL_LENGTH 10
 
 #define FLR_FILE_CONFIG_LABEL "FLR_FILE"
-#define FLR_FILE_CONFIG_LABEL_LEN 8
+#define FLR_FILE_CONFIG_LABEL_LENGTH 8
 
 #define VLR_FILE_CONFIG_LABEL "VLR_FILE"
-#define VLR_FILE_CONFIG_LABEL_LEN 8
+#define VLR_FILE_CONFIG_LABEL_LENGTH 8
 
 static char* names_file_name = NULL;
 static char* fixed_length_records_file_name = NULL;
@@ -105,14 +105,14 @@ READ_LINE:
     // Check for NAMES_FILE prefix NAMES_FILE=/
     if (
         !names_file_name && // respective filename pointer not initialized and
-        line_length >= NAMES_FILE_CONFIG_LABEL_LEN + 3 && // long enough (3: = / x ) and
-        line[NAMES_FILE_CONFIG_LABEL_LEN] == '=' && // first character after NAMES_FILE must be `=` and
-        line[NAMES_FILE_CONFIG_LABEL_LEN + 1] == '/' && // first character after = must be opening / and
-        strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LEN) == 0 // begins with NAMES_FILE label
+        line_length >= NAMES_FILE_CONFIG_LABEL_LENGTH + 3 && // long enough (3: = / x ) and
+        line[NAMES_FILE_CONFIG_LABEL_LENGTH] == '=' && // first character after NAMES_FILE must be `=` and
+        line[NAMES_FILE_CONFIG_LABEL_LENGTH + 1] == '/' && // first character after = must be opening / and
+        strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LENGTH) == 0 // begins with NAMES_FILE label
     ) {
         const size_t filename_length = (
             // everything left but NAMES_FILE and = and opening /
-            line_length - (NAMES_FILE_CONFIG_LABEL_LEN + 2)
+            line_length - (NAMES_FILE_CONFIG_LABEL_LENGTH + 2)
         );
         if (filename_length == 0 || filename_length > NAME_LIMIT) {
             // _file_name_ empty or longer than 255 bytes
@@ -125,7 +125,7 @@ READ_LINE:
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
             goto READ_CONFIG_CLEANUP_ON_ERROR;
         }
-        const size_t read_offset = NAMES_FILE_CONFIG_LABEL_LEN + 2;
+        const size_t read_offset = NAMES_FILE_CONFIG_LABEL_LENGTH + 2;
         if (
             (filename_length == 1 && line[read_offset] == '.') ||
             (filename_length == 2 && line[read_offset] == '.' && line[read_offset + 1] == '.')
@@ -165,14 +165,14 @@ READ_LINE:
     // Check for FLR_FILE prefix FLR_FILE=/
     if (
         !fixed_length_records_file_name && // respective filename pointer not initialized and
-        line_length >= FLR_FILE_CONFIG_LABEL_LEN + 3 && // long enough (3: = / x ) and
-        line[FLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after FLR_FILE must be `=` and
-        line[FLR_FILE_CONFIG_LABEL_LEN + 1] == '/' && // first character after = must be opening / and
-        strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LEN) == 0 // begins with FLR_FILE label
+        line_length >= FLR_FILE_CONFIG_LABEL_LENGTH + 3 && // long enough (3: = / x ) and
+        line[FLR_FILE_CONFIG_LABEL_LENGTH] == '=' && // first character after FLR_FILE must be `=` and
+        line[FLR_FILE_CONFIG_LABEL_LENGTH + 1] == '/' && // first character after = must be opening / and
+        strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LENGTH) == 0 // begins with FLR_FILE label
     ) {
         const size_t filename_length = (
             // everything left but FLR_FILE and = and opening /
-            line_length - (FLR_FILE_CONFIG_LABEL_LEN + 2)
+            line_length - (FLR_FILE_CONFIG_LABEL_LENGTH + 2)
         );
         if (filename_length == 0 || filename_length > NAME_LIMIT) {
             // _file_name_ empty or longer than 255 bytes
@@ -185,7 +185,7 @@ READ_LINE:
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
             goto READ_CONFIG_CLEANUP_ON_ERROR;
         }
-        const size_t read_offset = FLR_FILE_CONFIG_LABEL_LEN + 2;
+        const size_t read_offset = FLR_FILE_CONFIG_LABEL_LENGTH + 2;
         if (
             (filename_length == 1 && line[read_offset] == '.') ||
             (filename_length == 2 && line[read_offset] == '.' && line[read_offset + 1] == '.')
@@ -225,14 +225,14 @@ READ_LINE:
     // Check for VLR_FILE prefix VLR_FILE=/
     if (
         !variable_length_records_file_name && // respective filename pointer not initialized and
-        line_length >= VLR_FILE_CONFIG_LABEL_LEN + 3 && // long enough (3: = / x ) and
-        line[VLR_FILE_CONFIG_LABEL_LEN] == '=' && // first character after VLR_FILE must be `=` and
-        line[VLR_FILE_CONFIG_LABEL_LEN + 1] == '/' && // first character after = must be opening / and
-        strncmp(line, VLR_FILE_CONFIG_LABEL, VLR_FILE_CONFIG_LABEL_LEN) == 0 // begins with VLR_FILE label
+        line_length >= VLR_FILE_CONFIG_LABEL_LENGTH + 3 && // long enough (3: = / x ) and
+        line[VLR_FILE_CONFIG_LABEL_LENGTH] == '=' && // first character after VLR_FILE must be `=` and
+        line[VLR_FILE_CONFIG_LABEL_LENGTH + 1] == '/' && // first character after = must be opening / and
+        strncmp(line, VLR_FILE_CONFIG_LABEL, VLR_FILE_CONFIG_LABEL_LENGTH) == 0 // begins with VLR_FILE label
     ) {
         const size_t filename_length = (
             // everything left but VLR_FILE and = and opening /
-            line_length - (VLR_FILE_CONFIG_LABEL_LEN + 2)
+            line_length - (VLR_FILE_CONFIG_LABEL_LENGTH + 2)
         );
         if (filename_length == 0 || filename_length > NAME_LIMIT) {
             // _file_name_ empty or longer than 255 bytes
@@ -245,7 +245,7 @@ READ_LINE:
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
             goto READ_CONFIG_CLEANUP_ON_ERROR;
         }
-        const size_t read_offset = VLR_FILE_CONFIG_LABEL_LEN + 2;
+        const size_t read_offset = VLR_FILE_CONFIG_LABEL_LENGTH + 2;
         if (
             (filename_length == 1 && line[read_offset] == '.') ||
             (filename_length == 2 && line[read_offset] == '.' && line[read_offset + 1] == '.')
