@@ -152,7 +152,7 @@ READ_LINE:
             // ignore this line
             goto READ_LINE;
         }
-        names_file_name = calloc(1, filename_length + 1); // actual _file_name_ + terminating \0
+        names_file_name = malloc(filename_length + 1); // actual _file_name_ + terminating \0
         if (!names_file_name) {
             // Fatal error, failed to allocate memory, terminate immediately
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
@@ -192,6 +192,7 @@ READ_LINE:
             names_file_name = NULL; // mark un-initialized again
             goto READ_LINE;
         }
+        names_file_name[filename_length] = '\0';
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
     }
 
@@ -212,7 +213,7 @@ READ_LINE:
             // ignore this line
             goto READ_LINE;
         }
-        fixed_length_records_file_name = calloc(1, filename_length + 1); // actual _file_name_ + terminating \0
+        fixed_length_records_file_name = malloc(filename_length + 1); // actual _file_name_ + terminating \0
         if (!fixed_length_records_file_name) {
             // Fatal error, failed to allocate memory, terminate immediately
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
@@ -252,6 +253,7 @@ READ_LINE:
             fixed_length_records_file_name = NULL; // mark un-initialized again
             goto READ_LINE;
         }
+        fixed_length_records_file_name[filename_length] = '\0';
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
     }
 
@@ -272,7 +274,7 @@ READ_LINE:
             // ignore this line
             goto READ_LINE;
         }
-        variable_length_records_file_name = calloc(1, filename_length + 1); // actual _file_name_ + terminating \0
+        variable_length_records_file_name = malloc(filename_length + 1); // actual _file_name_ + terminating \0
         if (!variable_length_records_file_name) {
             // Fatal error, failed to allocate memory, terminate immediately
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
@@ -312,6 +314,7 @@ READ_LINE:
             variable_length_records_file_name = NULL; // mark un-initialized again
             goto READ_LINE;
         }
+        variable_length_records_file_name[filename_length] = '\0';
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
     }
     goto READ_LINE; // Attempt to read next if current line failed all three tests
