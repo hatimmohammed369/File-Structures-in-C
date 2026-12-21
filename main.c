@@ -16,6 +16,12 @@
 
 #define NAME_LIMIT 255
 
+// 8 (VLR_FILE or FLR_FILE) + 1 (=) + 1 (/) + 1 (x) + 1 (/)
+// excluding \n accounting for last line which might lack \n
+// using shortest label (VLR_FILE or FLR_FILE)
+// shortest valid line: VLR_FILE=/x/ or FLR_FILE=/x/
+#define CONFIG_LINE_MIN_LENGTH 10
+
 #define NAMES_FILE_CONFIG_LABEL "NAMES_FILE"
 #define NAMES_FILE_CONFIG_LABEL_LENGTH 10
 
@@ -83,13 +89,16 @@ READ_LINE:
             // Reached EOF, no more lines to read
             goto CHECK_LABELS;
         }
-        if (line[0] != '#' && !isspace( (unsigned char) line[0] )) {
-            // not commtented and not whitespace prefixed and)
-            if (line_length > 1 && line[line_length - 1] == '/') {
+        if (
+            line[0] != '#' && // not commented and
+            !isspace( (unsigned char) line[0] ) && // not whitespace prefixed and
+            line_length >= CONFIG_LINE_MIN_LENGTH // long enough to shortest valid line: VLR_FILE=/x/ or FLR_FILE=/x/
+        ) {
+            if (line[line_length - 1] == '/') {
                 // This is possibly last line
                 line_length--; // Perform calculations without counting / at end
                 break;
-            } else if (line_length > 2 && line[line_length - 1] == '\n' && line[line_length - 2] == '/') {
+            } else if (line[line_length - 1] == '\n' && line[line_length - 2] == '/') {
                 line_length -= 2; // Perform calculations without counting /\n at end
                 break;
             } else {
@@ -105,7 +114,6 @@ READ_LINE:
     // Check for NAMES_FILE prefix NAMES_FILE=/
     if (
         !names_file_name && // respective filename pointer not initialized and
-        line_length >= NAMES_FILE_CONFIG_LABEL_LENGTH + 3 && // long enough (3: = / x ) and
         line[NAMES_FILE_CONFIG_LABEL_LENGTH] == '=' && // first character after NAMES_FILE must be `=` and
         line[NAMES_FILE_CONFIG_LABEL_LENGTH + 1] == '/' && // first character after = must be opening / and
         strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LENGTH) == 0 // begins with NAMES_FILE label
@@ -165,7 +173,6 @@ READ_LINE:
     // Check for FLR_FILE prefix FLR_FILE=/
     if (
         !fixed_length_records_file_name && // respective filename pointer not initialized and
-        line_length >= FLR_FILE_CONFIG_LABEL_LENGTH + 3 && // long enough (3: = / x ) and
         line[FLR_FILE_CONFIG_LABEL_LENGTH] == '=' && // first character after FLR_FILE must be `=` and
         line[FLR_FILE_CONFIG_LABEL_LENGTH + 1] == '/' && // first character after = must be opening / and
         strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LENGTH) == 0 // begins with FLR_FILE label
@@ -174,8 +181,9 @@ READ_LINE:
             // everything left but FLR_FILE and = and opening /
             line_length - (FLR_FILE_CONFIG_LABEL_LENGTH + 2)
         );
-        if (filename_length == 0 || filename_length > NAME_LIMIT) {
-            // _file_name_ empty or longer than 255 bytes
+        // _file_name_ can never be empty, guaranteed by line_length >= CONFIG_LINE_MIN_LENGTH
+        if (filename_length > NAME_LIMIT) {
+            // _file_name_ longer than 255 bytes
             // ignore this line
             goto READ_LINE;
         }
@@ -225,7 +233,6 @@ READ_LINE:
     // Check for VLR_FILE prefix VLR_FILE=/
     if (
         !variable_length_records_file_name && // respective filename pointer not initialized and
-        line_length >= VLR_FILE_CONFIG_LABEL_LENGTH + 3 && // long enough (3: = / x ) and
         line[VLR_FILE_CONFIG_LABEL_LENGTH] == '=' && // first character after VLR_FILE must be `=` and
         line[VLR_FILE_CONFIG_LABEL_LENGTH + 1] == '/' && // first character after = must be opening / and
         strncmp(line, VLR_FILE_CONFIG_LABEL, VLR_FILE_CONFIG_LABEL_LENGTH) == 0 // begins with VLR_FILE label
@@ -234,8 +241,9 @@ READ_LINE:
             // everything left but VLR_FILE and = and opening /
             line_length - (VLR_FILE_CONFIG_LABEL_LENGTH + 2)
         );
-        if (filename_length == 0 || filename_length > NAME_LIMIT) {
-            // _file_name_ empty or longer than 255 bytes
+        // _file_name_ can never be empty, guaranteed by line_length >= CONFIG_LINE_MIN_LENGTH
+        if (filename_length > NAME_LIMIT) {
+            // _file_name_ longer than 255 bytes
             // ignore this line
             goto READ_LINE;
         }
