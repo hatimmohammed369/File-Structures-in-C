@@ -11,6 +11,8 @@
 #include <ctype.h>
 #include <errno.h>
 #include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
 
 #define CONFIG_FILE "config.txt"
 
@@ -36,8 +38,9 @@ static char* fixed_length_records_file_name = NULL;
 static char* variable_length_records_file_name = NULL;
 
 void read_config() {
-    FILE* config_file = fopen(CONFIG_FILE, "r");
-    if (!config_file) {
+    // 1. Open read-only
+    int fd = open(CONFIG_FILE, O_RDONLY | O_NONBLOCK | O_CLOEXEC); // file descriptor
+    if (fd == -1) {
         fprintf(
             stderr,
             "Failed to open config file '%s': %s\n",
@@ -47,23 +50,39 @@ void read_config() {
     }
 
     struct stat st;
-    if (fstat(fileno(config_file), &st) == -1) {
-        fprintf(
-            stderr,
-            "Failed to stat '%s': %s\n",
-            CONFIG_FILE, strerror(errno)
-        );
-        fclose(config_file);
-        exit(EXIT_FAILURE);
-    }
-
-    if (S_ISDIR(st.st_mode)) {
+    // 2. Inspect the actual opened object
+    if (fstat(fd, &st) == -1) {
+        close(fd);
         fprintf(
             stderr,
             "Failed to open config file '%s': %s\n",
-            CONFIG_FILE, strerror(EISDIR)
+            CONFIG_FILE, strerror(errno)
         );
-        fclose(config_file);
+        exit(EXIT_FAILURE);
+    }
+
+    // 3. Accept regular files only
+    if (!S_ISREG(st.st_mode)) {
+        close(fd);
+        errno = EINVAL;
+        fprintf(
+            stderr,
+            "Failed to open config file '%s': %s\n",
+            CONFIG_FILE, strerror(errno)
+        );
+        exit(EXIT_FAILURE);
+    }
+
+    // 4. Convert file descriptor to FILE*
+    FILE* config_file = fdopen(fd, "r");
+    // Now we ensured that config.txt is only opened as a regular file
+    if (!config_file) {
+        close(fd);
+        fprintf(
+            stderr,
+            "Failed to open config file '%s': %s\n",
+            CONFIG_FILE, strerror(errno)
+        );
         exit(EXIT_FAILURE);
     }
 
