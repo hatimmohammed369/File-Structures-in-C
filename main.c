@@ -3,39 +3,7 @@
 // Department: Computer Science Mathematics
 
 // breadcrumb: external fragmentation
-#include <stdint.h>
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <stdbool.h>
-#include <ctype.h>
-#include <errno.h>
-#include <sys/stat.h>
-#include <fcntl.h>
-#include <unistd.h>
-
-#define CONFIG_FILE "config.txt"
-
-#define CONFIG_LABEL_FILENAME_MAX_LENGTH 255
-
-// 8 (VLR_FILE or FLR_FILE) + 1 (=) + 1 (/) + 1 (x) + 1 (/)
-// excluding \n accounting for last line which might lack \n
-// using shortest label (VLR_FILE or FLR_FILE)
-// shortest valid line: VLR_FILE=/x/ or FLR_FILE=/x/
-#define CONFIG_LINE_MIN_LENGTH 12
-
-// 10 (NAMES_FILE) + 1 (=) + 1 (/) + 255 (longest filename allowed) + 1 (/) + 1 (\n)
-// longest valid line: NAMES_FILE=/255 bytes sequence/\n
-#define CONFIG_LINE_MAX_LENGTH 269
-
-#define CONFIG_NAMES_FILE_LABEL "NAMES_FILE"
-#define CONFIG_NAMES_FILE_LABEL_LENGTH 10
-
-#define CONFIG_FLR_FILE_LABEL "FLR_FILE"
-#define CONFIG_FLR_FILE_LABEL_LENGTH 8
-
-#define CONFIG_VLR_FILE_LABEL "VLR_FILE"
-#define CONFIG_VLR_FILE_LABEL_LENGTH 8
+#include "common.h"
 
 static char* names_file_name = NULL;
 static char* fixed_length_records_file_name = NULL;
@@ -395,7 +363,6 @@ READ_CONFIG_CLEANUP_ON_ERROR:
     exit(EXIT_FAILURE);
 }
 
-#define FSEEK_CALL_SUCCESSFUL 0
 static const uint32_t DELETED_RECORD_ID = 0;
 
 static int MONTHS_DAYS[12] = {

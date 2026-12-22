@@ -1,5 +1,5 @@
-compile:
-	gcc -g main.c -o ./main
+compile: main.c header.h
+	gcc -g main.c -o main
 
 .PHONY: compile
 
