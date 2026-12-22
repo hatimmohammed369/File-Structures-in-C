@@ -31,8 +31,8 @@
 #define CONFIG_NAMES_FILE_LABEL "NAMES_FILE"
 #define CONFIG_NAMES_FILE_LABEL_LENGTH 10
 
-#define FLR_FILE_CONFIG_LABEL "FLR_FILE"
-#define FLR_FILE_CONFIG_LABEL_LENGTH 8
+#define CONFIG_FLR_FILE_LABEL "FLR_FILE"
+#define CONFIG_FLR_FILE_LABEL_LENGTH 8
 
 #define VLR_FILE_CONFIG_LABEL "VLR_FILE"
 #define VLR_FILE_CONFIG_LABEL_LENGTH 8
@@ -198,13 +198,13 @@ READ_LINE:
     // Check for FLR_FILE prefix FLR_FILE=/
     if (
         !fixed_length_records_file_name && // respective filename pointer not initialized and
-        strncmp(line, FLR_FILE_CONFIG_LABEL, FLR_FILE_CONFIG_LABEL_LENGTH) == 0 && // begins with FLR_FILE label and
-        line[FLR_FILE_CONFIG_LABEL_LENGTH] == '=' && // first character after FLR_FILE must be `=` and
-        line[FLR_FILE_CONFIG_LABEL_LENGTH+1] == '/' // first character after = must be opening /
+        strncmp(line, CONFIG_FLR_FILE_LABEL, CONFIG_FLR_FILE_LABEL_LENGTH) == 0 && // begins with FLR_FILE label and
+        line[CONFIG_FLR_FILE_LABEL_LENGTH] == '=' && // first character after FLR_FILE must be `=` and
+        line[CONFIG_FLR_FILE_LABEL_LENGTH+1] == '/' // first character after = must be opening /
     ) {
         const size_t filename_length = (
             // everything left but FLR_FILE and = and opening /
-            line_length - (FLR_FILE_CONFIG_LABEL_LENGTH + 2)
+            line_length - (CONFIG_FLR_FILE_LABEL_LENGTH + 2)
         );
         if (filename_length == 0 || filename_length > CONFIG_LABEL_FILENAME_MAX_LENGTH) {
             // _file_name_ empty or longer than 255 bytes
@@ -217,7 +217,7 @@ READ_LINE:
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
             goto READ_CONFIG_CLEANUP_ON_ERROR;
         }
-        const size_t read_offset = FLR_FILE_CONFIG_LABEL_LENGTH + 2;
+        const size_t read_offset = CONFIG_FLR_FILE_LABEL_LENGTH + 2;
         if (
             (filename_length == 1 && line[read_offset] == '.') ||
             (filename_length == 2 && line[read_offset] == '.' && line[read_offset+1] == '.')
@@ -343,7 +343,7 @@ CHECK_LABELS:
         fprintf(
             stderr,
             "Missing or invalid assignment for label '%s'\n",
-            FLR_FILE_CONFIG_LABEL
+            CONFIG_FLR_FILE_LABEL
         );
     }
     if (!variable_length_records_file_name) {
