@@ -28,8 +28,8 @@
 // longest valid line: NAMES_FILE=/255 bytes sequence/\n
 #define CONFIG_LINE_MAX_LENGTH 269
 
-#define NAMES_FILE_CONFIG_LABEL "NAMES_FILE"
-#define NAMES_FILE_CONFIG_LABEL_LENGTH 10
+#define CONFIG_NAMES_FILE_LABEL "NAMES_FILE"
+#define CONFIG_NAMES_FILE_LABEL_LENGTH 10
 
 #define FLR_FILE_CONFIG_LABEL "FLR_FILE"
 #define FLR_FILE_CONFIG_LABEL_LENGTH 8
@@ -138,13 +138,13 @@ READ_LINE:
     // Check for NAMES_FILE prefix NAMES_FILE=/
     if (
         !names_file_name && // respective filename pointer not initialized and
-        strncmp(line, NAMES_FILE_CONFIG_LABEL, NAMES_FILE_CONFIG_LABEL_LENGTH) == 0 && // begins with NAMES_FILE label and
-        line[NAMES_FILE_CONFIG_LABEL_LENGTH] == '=' && // first character after NAMES_FILE must be `=` and
-        line[NAMES_FILE_CONFIG_LABEL_LENGTH+1] == '/' // first character after = must be opening /
+        strncmp(line, CONFIG_NAMES_FILE_LABEL, CONFIG_NAMES_FILE_LABEL_LENGTH) == 0 && // begins with NAMES_FILE label and
+        line[CONFIG_NAMES_FILE_LABEL_LENGTH] == '=' && // first character after NAMES_FILE must be `=` and
+        line[CONFIG_NAMES_FILE_LABEL_LENGTH+1] == '/' // first character after = must be opening /
     ) {
         const size_t filename_length = (
             // everything left but NAMES_FILE and = and opening /
-            line_length - (NAMES_FILE_CONFIG_LABEL_LENGTH + 2)
+            line_length - (CONFIG_NAMES_FILE_LABEL_LENGTH + 2)
         );
         if (filename_length == 0 || filename_length > CONFIG_LABEL_FILENAME_MAX_LENGTH) {
             // _file_name_ empty or longer than 255 bytes
@@ -157,7 +157,7 @@ READ_LINE:
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
             goto READ_CONFIG_CLEANUP_ON_ERROR;
         }
-        const size_t read_offset = NAMES_FILE_CONFIG_LABEL_LENGTH + 2;
+        const size_t read_offset = CONFIG_NAMES_FILE_LABEL_LENGTH + 2;
         if (
             (filename_length == 1 && line[read_offset] == '.') ||
             (filename_length == 2 && line[read_offset] == '.' && line[read_offset+1] == '.')
@@ -336,7 +336,7 @@ CHECK_LABELS:
         fprintf(
             stderr,
             "Missing or invalid assignment for label '%s'\n",
-            NAMES_FILE_CONFIG_LABEL
+            CONFIG_NAMES_FILE_LABEL
         );
     }
     if (!fixed_length_records_file_name) {
