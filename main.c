@@ -6,28 +6,6 @@
 #include "common.h"
 
 // FLR: Fixed Length Record(s)
-// VLR: Variable Length Record(s)
-
-static const uint32_t DELETED_RECORD_ID = 0;
-
-static int MONTHS_DAYS[12] = {
-    31, 29, 31,
-    30, 31, 30,
-    31, 31, 30,
-    31, 30, 31
-};
-
-static const char* MONTHS_NAMES[12] = {
-    "January", "Febuary", "March",
-    "April", "May", "June",
-    "July", "August", "September",
-    "October", "November", "December"
-};
-
-// ------------------------------------------------------------------------
-
-// Fixed length records
-
 #define MAX_NAME_FIELD_LENGTH 16 // 15 characters + \0 character
 
 static FILE* FLR_file;
@@ -212,8 +190,7 @@ void display_all_FLR() {
 }
 
 // ------------------------------------------------------------------------
-
-// Variable length records
+// VLR: Variable Length Record(s)
 
 #define VLR_FIXED_PARTS 10 // id, name_bytes, score, year, month, day
 #define VLR_HEADER \

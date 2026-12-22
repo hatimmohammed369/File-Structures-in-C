@@ -1,5 +1,22 @@
 #include "common.h"
 
+const uint32_t DELETED_RECORD_ID = 0;
+
+int MONTHS_DAYS[12] = {
+    31, 29, 31,
+    30, 31, 30,
+    31, 31, 30,
+    31, 30, 31
+};
+
+const char* MONTHS_NAMES[12] = {
+    "January", "Febuary", "March",
+    "April", "May", "June",
+    "July", "August", "September",
+    "October", "November", "December"
+};
+
+
 char* names_file_name = NULL;
 char* FLR_file_name = NULL;
 char* VLR_file_name = NULL;
