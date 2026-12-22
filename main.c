@@ -16,7 +16,7 @@
 
 #define CONFIG_FILE "config.txt"
 
-#define FILENAME_MAX_LENGTH 255
+#define CONFIG_LABEL_FILENAME_MAX_LENGTH 255
 
 // 8 (VLR_FILE or FLR_FILE) + 1 (=) + 1 (/) + 1 (x) + 1 (/)
 // excluding \n accounting for last line which might lack \n
@@ -146,7 +146,7 @@ READ_LINE:
             // everything left but NAMES_FILE and = and opening /
             line_length - (NAMES_FILE_CONFIG_LABEL_LENGTH + 2)
         );
-        if (filename_length == 0 || filename_length > FILENAME_MAX_LENGTH) {
+        if (filename_length == 0 || filename_length > CONFIG_LABEL_FILENAME_MAX_LENGTH) {
             // _file_name_ empty or longer than 255 bytes
             // ignore this line
             goto READ_LINE;
@@ -206,7 +206,7 @@ READ_LINE:
             // everything left but FLR_FILE and = and opening /
             line_length - (FLR_FILE_CONFIG_LABEL_LENGTH + 2)
         );
-        if (filename_length == 0 || filename_length > FILENAME_MAX_LENGTH) {
+        if (filename_length == 0 || filename_length > CONFIG_LABEL_FILENAME_MAX_LENGTH) {
             // _file_name_ empty or longer than 255 bytes
             // ignore this line
             goto READ_LINE;
@@ -266,7 +266,7 @@ READ_LINE:
             // everything left but VLR_FILE and = and opening /
             line_length - (VLR_FILE_CONFIG_LABEL_LENGTH + 2)
         );
-        if (filename_length == 0 || filename_length > FILENAME_MAX_LENGTH) {
+        if (filename_length == 0 || filename_length > CONFIG_LABEL_FILENAME_MAX_LENGTH) {
             // _file_name_ empty or longer than 255 bytes
             // ignore this line
             goto READ_LINE;
