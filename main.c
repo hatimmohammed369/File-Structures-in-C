@@ -16,13 +16,13 @@
 
 #define CONFIG_FILE "config.txt"
 
-#define NAME_LIMIT 255
+#define FILENAME_MAX_LENGTH 255
 
 // 8 (VLR_FILE or FLR_FILE) + 1 (=) + 1 (/) + 1 (x) + 1 (/)
 // excluding \n accounting for last line which might lack \n
 // using shortest label (VLR_FILE or FLR_FILE)
 // shortest valid line: VLR_FILE=/x/ or FLR_FILE=/x/
-#define CONFIG_LINE_MIN_LENGTH 10
+#define CONFIG_LINE_MIN_LENGTH 12
 
 // 10 (NAMES_FILE) + 1 (=) + 1 (/) + 255 (longest filename allowed) + 1 (/) + 1 (\n)
 // longest valid line: NAMES_FILE=/255 bytes sequence/\n
@@ -146,9 +146,8 @@ READ_LINE:
             // everything left but NAMES_FILE and = and opening /
             line_length - (NAMES_FILE_CONFIG_LABEL_LENGTH + 2)
         );
-        // _file_name_ can never be exceed 255 bytes, guaranteed by line_length <= CONFIG_LINE_MAX_LENGTH
-        if (filename_length == 0) {
-            // _file_name_ empty
+        if (filename_length == 0 || filename_length > FILENAME_MAX_LENGTH) {
+            // _file_name_ empty or longer than 255 bytes
             // ignore this line
             goto READ_LINE;
         }
@@ -207,9 +206,8 @@ READ_LINE:
             // everything left but FLR_FILE and = and opening /
             line_length - (FLR_FILE_CONFIG_LABEL_LENGTH + 2)
         );
-        // _file_name_ can never be empty, guaranteed by line_length >= CONFIG_LINE_MIN_LENGTH
-        if (filename_length > NAME_LIMIT) {
-            // _file_name_ longer than 255 bytes
+        if (filename_length == 0 || filename_length > FILENAME_MAX_LENGTH) {
+            // _file_name_ empty or longer than 255 bytes
             // ignore this line
             goto READ_LINE;
         }
@@ -268,9 +266,8 @@ READ_LINE:
             // everything left but VLR_FILE and = and opening /
             line_length - (VLR_FILE_CONFIG_LABEL_LENGTH + 2)
         );
-        // _file_name_ can never be empty, guaranteed by line_length >= CONFIG_LINE_MIN_LENGTH
-        if (filename_length > NAME_LIMIT) {
-            // _file_name_ longer than 255 bytes
+        if (filename_length == 0 || filename_length > FILENAME_MAX_LENGTH) {
+            // _file_name_ empty or longer than 255 bytes
             // ignore this line
             goto READ_LINE;
         }
