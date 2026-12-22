@@ -8,10 +8,6 @@
 // FLR: Fixed Length Record(s)
 // VLR: Variable Length Record(s)
 
-static char* names_file_name = NULL;
-static char* FLR_file_name = NULL;
-static char* VLR_file_name = NULL;
-
 void read_config() {
     // 1. Open read-only
     int fd = open(CONFIG_FILE, O_RDONLY | O_NONBLOCK | O_CLOEXEC); // file descriptor

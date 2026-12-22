@@ -36,3 +36,7 @@
 #define CONFIG_VLR_FILE_LABEL_LENGTH 8
 
 #define FSEEK_CALL_SUCCESSFUL 0
+
+extern char* names_file_name;
+extern char* FLR_file_name;
+extern char* VLR_file_name;
