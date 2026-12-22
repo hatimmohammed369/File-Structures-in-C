@@ -5,6 +5,9 @@
 // breadcrumb: external fragmentation
 #include "common.h"
 
+// FLR: Fixed Length Record(s)
+// VLR: Variable Length Record(s)
+
 static char* names_file_name = NULL;
 static char* FLR_file_name = NULL;
 static char* VLR_file_name = NULL;
@@ -323,7 +326,7 @@ CHECK_LABELS:
     }
     fprintf(
         stderr,
-        "\nRead carefully this sample '%s':\n",
+        "\nCarefully, read this sample '%s':\n",
         CONFIG_FILE
     );
     fprintf(

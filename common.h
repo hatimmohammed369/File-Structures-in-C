@@ -13,6 +13,9 @@
 
 #define CONFIG_LABEL_FILENAME_MAX_LENGTH 255
 
+// FLR: Fixed Length Record(s)
+// VLR: Variable Length Record(s)
+
 // 8 (VLR_FILE or FLR_FILE) + 1 (=) + 1 (/) + 1 (x) + 1 (/)
 // excluding \n accounting for last line which might lack \n
 // using shortest label (VLR_FILE or FLR_FILE)

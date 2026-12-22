@@ -1,6 +1,9 @@
 # READ CAREFULLY
 # it's your responsibility to keep this configuration sound
-# an ill formed config.txt will be silently ignored then a helpful friendly message is displayed asking you to re-read config.txt
+# any malformed line in config.txt will be silently ignored
+# a sample config.txt will printed if at least one label was not loaded
+# FLR: Fixed Length Record(s)
+# VLR: Variable Length Record(s)
 # lines starting with # are comments and have no effect
 # empty lines have no effect
 # lines consisting only of whitespaces have no effect
