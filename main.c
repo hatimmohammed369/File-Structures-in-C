@@ -105,7 +105,7 @@ READ_LINE:
                 fprintf(
                     stderr,
                     "I/O error occurred while reading '%s': %s\n",
-                    CONFIG_FILE, strerror(errno)
+                    CONFIG_FILE, strerror(EIO)
                 );
                 goto READ_CONFIG_CLEANUP_ON_ERROR;
             }
