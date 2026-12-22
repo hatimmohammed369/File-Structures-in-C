@@ -181,6 +181,7 @@ READ_LINE:
             }
             names_file_name[i] = c;
         }
+        names_file_name[filename_length] = '\0'; // otherwise next strcmp calls will read past bound
         if (
             (fixed_length_records_file_name && strcmp(fixed_length_records_file_name, names_file_name) == 0) ||
             (variable_length_records_file_name && strcmp(variable_length_records_file_name, names_file_name) == 0)
@@ -191,7 +192,6 @@ READ_LINE:
             names_file_name = NULL; // mark un-initialized again
             goto READ_LINE;
         }
-        names_file_name[filename_length] = '\0';
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
     }
 
@@ -241,6 +241,7 @@ READ_LINE:
             }
             fixed_length_records_file_name[i] = c;
         }
+        fixed_length_records_file_name[filename_length] = '\0'; // otherwise next strcmp calls will read past bound
         if (
             (names_file_name && strcmp(names_file_name, fixed_length_records_file_name) == 0) ||
             (variable_length_records_file_name && strcmp(variable_length_records_file_name, fixed_length_records_file_name) == 0)
@@ -251,7 +252,6 @@ READ_LINE:
             fixed_length_records_file_name = NULL; // mark un-initialized again
             goto READ_LINE;
         }
-        fixed_length_records_file_name[filename_length] = '\0';
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
     }
 
@@ -301,6 +301,7 @@ READ_LINE:
             }
             variable_length_records_file_name[i] = c;
         }
+        variable_length_records_file_name[filename_length] = '\0'; // otherwise next strcmp calls will read past bound
         if (
             (names_file_name && strcmp(names_file_name, variable_length_records_file_name) == 0) ||
             (fixed_length_records_file_name && strcmp(fixed_length_records_file_name, variable_length_records_file_name) == 0)
@@ -311,7 +312,6 @@ READ_LINE:
             variable_length_records_file_name = NULL; // mark un-initialized again
             goto READ_LINE;
         }
-        variable_length_records_file_name[filename_length] = '\0';
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
     }
     goto READ_LINE; // Attempt to read next if current line failed all three tests
