@@ -1,7 +1,16 @@
-compile: main.c header.h
-	gcc -g main.c -o main
+CC = gcc
+FLAGS = -g
+HEADERS = *.h
+EXECUTABLE = main
 
-.PHONY: compile
+main: main.o common.o
+	$(CC) $(FLAGS) -o $(EXECUTABLE) $^ $(HEADERS)
+
+main.o: main.c
+	$(CC) $(FLAGS) -o $@ -c $<
+
+common.o: common.c
+	$(CC) $(FLAGS) -o $@ -c $<
 
 run: compile
 	./main
