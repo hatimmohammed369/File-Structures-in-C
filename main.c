@@ -6,7 +6,7 @@
 #include "common.h"
 
 static char* names_file_name = NULL;
-static char* fixed_length_records_file_name = NULL;
+static char* FLR_file_name = NULL;
 static char* variable_length_records_file_name = NULL;
 
 void read_config() {
@@ -151,7 +151,7 @@ READ_LINE:
         }
         names_file_name[filename_length] = '\0'; // otherwise next strcmp calls will read past bound
         if (
-            (fixed_length_records_file_name && strcmp(fixed_length_records_file_name, names_file_name) == 0) ||
+            (FLR_file_name && strcmp(FLR_file_name, names_file_name) == 0) ||
             (variable_length_records_file_name && strcmp(variable_length_records_file_name, names_file_name) == 0)
         ) {
             // this _file_name_ collides with another _file_name_ in other LABEL
@@ -165,7 +165,7 @@ READ_LINE:
 
     // Check for FLR_FILE prefix FLR_FILE=/
     if (
-        !fixed_length_records_file_name && // respective filename pointer not initialized and
+        !FLR_file_name && // respective filename pointer not initialized and
         strncmp(line, CONFIG_FLR_FILE_LABEL, CONFIG_FLR_FILE_LABEL_LENGTH) == 0 && // begins with FLR_FILE label and
         line[CONFIG_FLR_FILE_LABEL_LENGTH] == '=' && // first character after FLR_FILE must be `=` and
         line[CONFIG_FLR_FILE_LABEL_LENGTH+1] == '/' // first character after = must be opening /
@@ -179,8 +179,8 @@ READ_LINE:
             // ignore this line
             goto READ_LINE;
         }
-        fixed_length_records_file_name = malloc(filename_length + 1); // actual _file_name_ + terminating \0
-        if (!fixed_length_records_file_name) {
+        FLR_file_name = malloc(filename_length + 1); // actual _file_name_ + terminating \0
+        if (!FLR_file_name) {
             // Fatal error, failed to allocate memory, terminate immediately
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
             goto READ_CONFIG_CLEANUP_ON_ERROR;
@@ -192,8 +192,8 @@ READ_LINE:
         ) {
             // using . and .. as filenames
             // ignore this line
-            free(fixed_length_records_file_name);
-            fixed_length_records_file_name = NULL; // mark un-initialized again
+            free(FLR_file_name);
+            FLR_file_name = NULL; // mark un-initialized again
             goto READ_LINE;
         }
         const char* filename = line + read_offset;
@@ -203,21 +203,21 @@ READ_LINE:
                 // closing / is followed by at least one character
                 // or found an embedded \0
                 // ignore this line
-                free(fixed_length_records_file_name);
-                fixed_length_records_file_name = NULL; // mark un-initialized again
+                free(FLR_file_name);
+                FLR_file_name = NULL; // mark un-initialized again
                 goto READ_LINE;
             }
-            fixed_length_records_file_name[i] = c;
+            FLR_file_name[i] = c;
         }
-        fixed_length_records_file_name[filename_length] = '\0'; // otherwise next strcmp calls will read past bound
+        FLR_file_name[filename_length] = '\0'; // otherwise next strcmp calls will read past bound
         if (
-            (names_file_name && strcmp(names_file_name, fixed_length_records_file_name) == 0) ||
-            (variable_length_records_file_name && strcmp(variable_length_records_file_name, fixed_length_records_file_name) == 0)
+            (names_file_name && strcmp(names_file_name, FLR_file_name) == 0) ||
+            (variable_length_records_file_name && strcmp(variable_length_records_file_name, FLR_file_name) == 0)
         ) {
             // this _file_name_ collides with another _file_name_ in other LABEL
             // ignore this line
-            free(fixed_length_records_file_name);
-            fixed_length_records_file_name = NULL; // mark un-initialized again
+            free(FLR_file_name);
+            FLR_file_name = NULL; // mark un-initialized again
             goto READ_LINE;
         }
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
@@ -272,7 +272,7 @@ READ_LINE:
         variable_length_records_file_name[filename_length] = '\0'; // otherwise next strcmp calls will read past bound
         if (
             (names_file_name && strcmp(names_file_name, variable_length_records_file_name) == 0) ||
-            (fixed_length_records_file_name && strcmp(fixed_length_records_file_name, variable_length_records_file_name) == 0)
+            (FLR_file_name && strcmp(FLR_file_name, variable_length_records_file_name) == 0)
         ) {
             // this _file_name_ collides with another _file_name_ in other LABEL
             // ignore this line
@@ -287,7 +287,7 @@ READ_LINE:
 CHECK_LABELS:
     if (
         names_file_name &&
-        fixed_length_records_file_name &&
+        FLR_file_name &&
         variable_length_records_file_name
     ) {
         fclose(config_file);
@@ -307,7 +307,7 @@ CHECK_LABELS:
             CONFIG_NAMES_FILE_LABEL
         );
     }
-    if (!fixed_length_records_file_name) {
+    if (!FLR_file_name) {
         fprintf(
             stderr,
             "Missing or invalid assignment for label '%s'\n",
@@ -351,14 +351,14 @@ CHECK_LABELS:
         "# two different _file_name_s can not take the same value\n"
         "# duplicate LABEL assignments will be ignored, only first valid assignment is accepted\n"
         "NAMES_FILE=/first-names.txt/\n"
-        "FLR_FILE=/fixed_length_records.dat/\n"
+        "FLR_FILE=/FLR.dat/\n"
         "VLR_FILE=/variable_length_records.dat/\n"
     );
 READ_CONFIG_CLEANUP_ON_ERROR:
     fclose(config_file);
     free(line);
     free(names_file_name);
-    free(fixed_length_records_file_name);
+    free(FLR_file_name);
     free(variable_length_records_file_name);
     exit(EXIT_FAILURE);
 }
@@ -385,7 +385,7 @@ static const char* MONTHS_NAMES[12] = {
 
 #define MAX_NAME_FIELD_LENGTH 16 // 15 characters + \0 character
 
-static FILE* fixed_length_records_file;
+static FILE* FLR_file;
 
 // Fixed length records:
 // ID: 4 bytes
@@ -411,7 +411,7 @@ typedef struct {
 
 #define FIXED_LENGTH_RECORD_SIZE sizeof(fixed_record)
 
-void print_fixed_length_record(const fixed_record* r) {
+void print_FLR(const fixed_record* r) {
     printf("ID: %u\n", r->id);
     printf("Name: %s\n", r->name);
     printf("Score: %u\n", r->score);
@@ -423,26 +423,26 @@ void print_fixed_length_record(const fixed_record* r) {
 // -1 : Can not add record, given already (id) exists
 // 0 : Success
 // else : error
-int add_fixed_length_record(
+int add_FLR(
     uint32_t id, const char* name, uint8_t score,
     uint16_t year, uint8_t month, uint8_t day
 ) {
     // Move to beginning of file
-    rewind(fixed_length_records_file);
+    rewind(FLR_file);
     uint32_t current_id;
     while (true) {
         if (
             fread(
                 &current_id, 1,
-                sizeof(uint32_t), fixed_length_records_file
+                sizeof(uint32_t), FLR_file
             ) != sizeof(uint32_t)
         ) {
-            if (!feof(fixed_length_records_file)) {
+            if (!feof(FLR_file)) {
                 // Failed to read record ID before end of file
                 fprintf(
                     stderr,
                     "Failed to read record ID before end of file '%s'\n",
-                    fixed_length_records_file_name
+                    FLR_file_name
                 );
                 return 1;
             } else {
@@ -460,14 +460,14 @@ int add_fixed_length_record(
             // Overwrite this record
             // Seek to record head
             // Move sizeof(uint32_t) steps backwards
-            fseek(fixed_length_records_file, -sizeof(uint32_t), SEEK_CUR);
+            fseek(FLR_file, -sizeof(uint32_t), SEEK_CUR);
             break;
         } else {
             // This record is not deleted
             // Seek to next record
             if (
                 fseek(
-                    fixed_length_records_file,
+                    FLR_file,
                     FIXED_LENGTH_RECORD_SIZE - sizeof(uint32_t),
                     SEEK_CUR
                 ) != FSEEK_CALL_SUCCESSFUL
@@ -475,7 +475,7 @@ int add_fixed_length_record(
                 fprintf(
                     stderr,
                     "Failed to seek to next record in file '%s'\n",
-                    fixed_length_records_file_name
+                    FLR_file_name
                 );
                 return 1;
             }
@@ -493,13 +493,13 @@ int add_fixed_length_record(
     if (
         fwrite(
             new_record, 1,
-            FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+            FIXED_LENGTH_RECORD_SIZE, FLR_file
         ) != FIXED_LENGTH_RECORD_SIZE
     ) {
         fprintf(
             stderr,
             "Failed to write record to file '%s'\n",
-            fixed_length_records_file_name
+            FLR_file_name
         );
         free(new_record);
         return 1;
@@ -507,33 +507,33 @@ int add_fixed_length_record(
 
     free(new_record);
     // Immediately write to file
-    fflush(fixed_length_records_file);
+    fflush(FLR_file);
     // Record added successfully
 
     return 0;
 }
 
-fixed_record* access_fixed_length_record(uint32_t id) {
+fixed_record* access_FLR(uint32_t id) {
     // Move to beginning of file
-    rewind(fixed_length_records_file);
+    rewind(FLR_file);
     fixed_record* current = calloc(1, FIXED_LENGTH_RECORD_SIZE);
     while (true) {
         if (
             fread(
                 current, 1,
-                FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+                FIXED_LENGTH_RECORD_SIZE, FLR_file
             ) == FIXED_LENGTH_RECORD_SIZE
         ) {
             if (current->id == id) {
                 // Search succeeded, return data record
                 return current;
             }
-        } else if (!feof(fixed_length_records_file)) {
+        } else if (!feof(FLR_file)) {
             // Failed to read record before end of file
             fprintf(
                 stderr,
                 "Failed to read record before end of file '%s'\n",
-                fixed_length_records_file_name
+                FLR_file_name
             );
             break;
         } else {
@@ -547,19 +547,19 @@ fixed_record* access_fixed_length_record(uint32_t id) {
     return NULL;
 }
 
-void display_all_fixed_length_records() {
-    rewind(fixed_length_records_file);
+void display_all_FLR() {
+    rewind(FLR_file);
     printf("################################################################\n");
     fixed_record r;
     while (
         fread(
             &r, 1,
-            FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+            FIXED_LENGTH_RECORD_SIZE, FLR_file
         ) == FIXED_LENGTH_RECORD_SIZE
     ) {
         if (r.id != DELETED_RECORD_ID) {
             // Display only non-deleted records
-            print_fixed_length_record(&r);
+            print_FLR(&r);
             printf("----------------------------------------------------------------\n");
         }
     }
@@ -1578,7 +1578,7 @@ void display_all_variable_length_records() {
     printf("################################################################\n");
 }
 
-void generate_fixed_length_records() {
+void generate_FLR() {
     FILE* names_file = fopen(names_file_name, "r");
     if (!names_file) {
         fprintf(
@@ -1603,13 +1603,13 @@ void generate_fixed_length_records() {
         if (
             fwrite(
                 new_record, 1,
-                FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+                FIXED_LENGTH_RECORD_SIZE, FLR_file
             ) != FIXED_LENGTH_RECORD_SIZE
         ) {
             fprintf(
                 stderr,
                 "Failed to write record to file '%s'\n",
-                fixed_length_records_file_name
+                FLR_file_name
             );
             free(new_record);
             return;
@@ -1617,28 +1617,28 @@ void generate_fixed_length_records() {
     }
     free(new_record);
     // Immediately write to file
-    fflush(fixed_length_records_file);
+    fflush(FLR_file);
     // Record added successfully
 }
 
 int main() {
     read_config();
 
-    fixed_length_records_file = fopen(
-        fixed_length_records_file_name, "rb+"
+    FLR_file = fopen(
+        FLR_file_name, "rb+"
     );
-    if (!fixed_length_records_file) {
+    if (!FLR_file) {
         // File does not exist
         printf(
             "Creating file '%s' . . .\n",
-            fixed_length_records_file_name
+            FLR_file_name
         );
-        fixed_length_records_file = fopen(
-            fixed_length_records_file_name, "wb+"
+        FLR_file = fopen(
+            FLR_file_name, "wb+"
         );
         printf(
             "Created file '%s'\n\n",
-            fixed_length_records_file_name
+            FLR_file_name
         );
     }
 
@@ -1719,7 +1719,7 @@ int main() {
                 if (choice == 0) {
                     goto EXIT;
                 } else if (choice == 7) {
-                    generate_fixed_length_records();
+                    generate_FLR();
                 } else if (choice == 8) {
                     goto MAIN_MENU;
                 } else if (choice == 1) {
@@ -1789,7 +1789,7 @@ int main() {
                         goto FIXED_LENGTH_RECORDS_MENU;
                     }
 
-                    int added = add_fixed_length_record(
+                    int added = add_FLR(
                         id, name, score,
                         (uint16_t)year, month, day
                     );
@@ -1815,14 +1815,14 @@ int main() {
                         if (requested_id <= 0) printf("ID must be positive\n");
                         else break;
                     }
-                    fixed_record* id_record = access_fixed_length_record(requested_id);
+                    fixed_record* id_record = access_FLR(requested_id);
                     if (!id_record) {
                         fprintf(stderr, "No record with ID '%ld'\n\n", requested_id);
                         goto FIXED_LENGTH_RECORDS_MENU;
                     }
                     int update_values = 0;
                     printf("Retrieved record with ID '%ld':\n", requested_id);
-                    print_fixed_length_record(id_record);
+                    print_FLR(id_record);
                     while (true) {
                         printf("Fixed length record update menu:\n");
                         printf("1 - Update field (ID)\n");
@@ -1856,14 +1856,14 @@ int main() {
                             }
                             if (choice && update_values) {
                                 long update_offset =
-                                    ftell(fixed_length_records_file) - FIXED_LENGTH_RECORD_SIZE;
+                                    ftell(FLR_file) - FIXED_LENGTH_RECORD_SIZE;
                                 uint32_t updated_id = id_record->id;
-                                if (updated_id != requested_id && access_fixed_length_record(updated_id)) {
+                                if (updated_id != requested_id && access_FLR(updated_id)) {
                                     // New ID already exists, abort update
                                     fprintf(stderr, "New ID %u already exists, failed to update\n", updated_id);
                                     break;
                                 }
-                                long current_offset = ftell(fixed_length_records_file);
+                                long current_offset = ftell(FLR_file);
                                 if (current_offset != update_offset) {
                                     // Seek back to first byte in requested record
                                     long step = (
@@ -1871,18 +1871,18 @@ int main() {
                                         update_offset - current_offset :
                                         current_offset - update_offset
                                     );
-                                    fseek(fixed_length_records_file, step, SEEK_CUR);
+                                    fseek(FLR_file, step, SEEK_CUR);
                                 }
                                 // Update record
                                 if (
                                     fwrite(
                                         id_record, 1,
-                                        FIXED_LENGTH_RECORD_SIZE, fixed_length_records_file
+                                        FIXED_LENGTH_RECORD_SIZE, FLR_file
                                     ) == FIXED_LENGTH_RECORD_SIZE
                                 ) {
                                     // Write succeeded
                                     // Immediately write to disk
-                                    fflush(fixed_length_records_file);
+                                    fflush(FLR_file);
                                     printf("Record updated successfully\n");
                                 } else {
                                     fprintf(stderr, "Failed to update record\n");
@@ -1893,7 +1893,7 @@ int main() {
                             }
                         } else if (choice == 7) {
                             printf("Pending data:\n");
-                            print_fixed_length_record(id_record);
+                            print_FLR(id_record);
                         } else if (choice == 1) {
                             int64_t new_id;
                             while (true) {
@@ -1988,7 +1988,7 @@ int main() {
                         else break;
                     }
                     fixed_record* requested_record =
-                        access_fixed_length_record(requested_id);
+                        access_FLR(requested_id);
                     if (!requested_record) {
                         fprintf(
                             stderr,
@@ -1999,7 +1999,7 @@ int main() {
                         goto FIXED_LENGTH_RECORDS_MENU;
                     }
                     printf("Requested record to be delete:\n");
-                    print_fixed_length_record(requested_record);
+                    print_FLR(requested_record);
                     printf("Confirm record deletion ?\n");
                     printf("0 - No\n");
                     printf("1 - Yes\n");
@@ -2011,17 +2011,17 @@ int main() {
                     }
                     // Seek back to beginning of record
                     fseek(
-                        fixed_length_records_file,
+                        FLR_file,
                         -FIXED_LENGTH_RECORD_SIZE,
                         SEEK_CUR
                     );
                     // Set ID field to 0
                     fwrite(
                         &DELETED_RECORD_ID, 1,
-                        sizeof(uint32_t), fixed_length_records_file
+                        sizeof(uint32_t), FLR_file
                     );
                     // Immediately write to file
-                    fflush(fixed_length_records_file);
+                    fflush(FLR_file);
                     printf("Record deleted successfully\n\n");
                 } else if (choice == 4) {
                     // Access record by ID
@@ -2033,17 +2033,17 @@ int main() {
                         if (id <= 0) printf("ID must be positive\n");
                         else break;
                     }
-                    fixed_record* retrieved_record = access_fixed_length_record(id);
+                    fixed_record* retrieved_record = access_FLR(id);
                     if (retrieved_record) {
                         printf("Retrieved record with ID '%ld':\n", id);
-                        print_fixed_length_record(retrieved_record);
+                        print_FLR(retrieved_record);
                         free(retrieved_record);
                     } else {
                         fprintf(stderr, "No record with ID '%ld'\n", id);
                     }
                     printf("\n");
                 } else if (choice == 5) {
-                    display_all_fixed_length_records();
+                    display_all_FLR();
                     printf("\n");
                 } else if (choice == 6) {
                     printf("THIS IS DANGEROUS, are you sure ? \n");
@@ -2053,10 +2053,10 @@ int main() {
                     scanf("%d", &choice);
                     if (choice == 1) {
                         // Write all pending data
-                        fflush(fixed_length_records_file);
+                        fflush(FLR_file);
                         // Open in write mode which truncates
-                        fixed_length_records_file = fopen(
-                            fixed_length_records_file_name, "wb+"
+                        FLR_file = fopen(
+                            FLR_file_name, "wb+"
                         );
                         printf("All fixed length records deleted\n");
                     }
@@ -2543,11 +2543,11 @@ int main() {
     }
 
 EXIT:
-    if (fclose(fixed_length_records_file) == EOF) {
+    if (fclose(FLR_file) == EOF) {
         fprintf(
             stderr,
             "Failed to close file '%s'\n",
-            fixed_length_records_file_name
+            FLR_file_name
         );
         return EXIT_FAILURE;
     }
