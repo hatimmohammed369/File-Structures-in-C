@@ -1665,12 +1665,16 @@ int main() {
                     printf("> ");
                     scanf("%d", &choice);
                     if (choice == 1) {
-                        // Write all pending data
-                        fflush(FLR_file);
                         // Open in write mode which truncates
-                        FLR_file = fopen(
-                            FLR_file_name, "wb+"
-                        );
+                        FLR_file = fopen(FLR_file_path, "wb+");
+                        if (!FLR_file) {
+                            fprintf(
+                                stderr,
+                                "Failed to erase file '%s': %s",
+                                FLR_file_path, strerror(errno)
+                            );
+                            exit(EXIT_FAILURE);
+                        }
                         printf("All fixed length records deleted\n");
                     }
                     printf("\n");
