@@ -1,5 +1,4 @@
 #include "common.h"
-#include <unistd.h>
 
 const uint32_t DELETED_RECORD_ID = 0;
 
@@ -366,4 +365,18 @@ READ_CONFIG_CLEANUP_ON_ERROR:
     free(FLR_file_name);
     free(VLR_file_name);
     exit(EXIT_FAILURE);
+}
+
+void create_data_directory() {
+    if (
+        mkdir(DATA_DIR, DATA_DIR_MODE) == -1 &&
+        errno != EEXIST
+    ) {
+        fprintf(
+            stderr,
+            "Failed to create data files directory '%s': %s\n",
+            DATA_DIR, strerror(errno)
+        );
+        exit(EXIT_FAILURE);
+    }
 }

@@ -1218,6 +1218,7 @@ void generate_FLR() {
 
 int main() {
     read_config();
+    create_data_directory();
 
     FLR_file = fopen(
         FLR_file_name, "rb+"
