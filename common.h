@@ -1,3 +1,6 @@
+#ifndef COMMON_H
+#define COMMON_H
+
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
@@ -46,3 +49,5 @@ extern char* FLR_file_name;
 extern char* VLR_file_name;
 
 void read_config();
+
+#endif
