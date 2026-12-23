@@ -1,4 +1,5 @@
 #include "common.h"
+#include <unistd.h>
 
 const uint32_t DELETED_RECORD_ID = 0;
 
@@ -21,47 +22,42 @@ char* names_file_name = NULL;
 char* FLR_file_name = NULL;
 char* VLR_file_name = NULL;
 
-void read_config() {
+FILE* open_regular(const char* path, int flags) {
     // 1. Open read-only
-    int fd = open(CONFIG_FILE, O_RDONLY | O_NONBLOCK | O_CLOEXEC); // file descriptor
-    if (fd == -1) {
-        fprintf(
-            stderr,
-            "Failed to open config file '%s': %s\n",
-            CONFIG_FILE, strerror(errno)
-        );
-        exit(EXIT_FAILURE);
-    }
+    int fd = open(path, flags); // file descriptor
+    if (fd == -1) return NULL;
 
-    struct stat st;
     // 2. Inspect the actual opened object
+    struct stat st;
     if (fstat(fd, &st) == -1) {
         close(fd);
-        fprintf(
-            stderr,
-            "Failed to open config file '%s': %s\n",
-            CONFIG_FILE, strerror(errno)
-        );
-        exit(EXIT_FAILURE);
+        return NULL;
     }
 
     // 3. Accept regular files only
     if (!S_ISREG(st.st_mode)) {
         close(fd);
         errno = EINVAL;
-        fprintf(
-            stderr,
-            "Failed to open config file '%s': %s\n",
-            CONFIG_FILE, strerror(errno)
-        );
-        exit(EXIT_FAILURE);
+        return NULL;
     }
 
     // 4. Convert file descriptor to FILE*
-    FILE* config_file = fdopen(fd, "r");
-    // Now we ensured that config.txt is only opened as a regular file
-    if (!config_file) {
+    FILE* file_ptr = fdopen(fd, "r");
+    if (!file_ptr) {
         close(fd);
+        return NULL;
+    }
+
+    // it's now ensured that opened file with `path` is indeed a regular file
+    return file_ptr;
+}
+
+void read_config() {
+    FILE* config_file = open_regular(
+        CONFIG_FILE,
+        O_RDONLY | O_NONBLOCK | O_CLOEXEC
+    );
+    if (!config_file) {
         fprintf(
             stderr,
             "Failed to open config file '%s': %s\n",
