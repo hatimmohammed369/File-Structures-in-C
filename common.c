@@ -53,10 +53,7 @@ FILE* open_regular(const char* path, int flags) {
 }
 
 void read_config() {
-    FILE* config_file = open_regular(
-        CONFIG_FILE,
-        O_RDONLY | O_NONBLOCK | O_CLOEXEC
-    );
+    FILE* config_file = open_regular(CONFIG_FILE, O_RDONLY);
     if (!config_file) {
         fprintf(
             stderr,
