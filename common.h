@@ -38,7 +38,7 @@
 #define FSEEK_CALL_SUCCESSFUL 0
 
 extern const uint32_t DELETED_RECORD_ID;
-extern int MONTHS_DAYS[12];
+extern const int MONTHS_DAYS[12];
 extern const char* MONTHS_NAMES[12];
 
 extern char* names_file_name;

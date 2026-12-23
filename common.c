@@ -2,7 +2,7 @@
 
 const uint32_t DELETED_RECORD_ID = 0;
 
-int MONTHS_DAYS[12] = {
+const int MONTHS_DAYS[12] = {
     31, 29, 31,
     30, 31, 30,
     31, 31, 30,
