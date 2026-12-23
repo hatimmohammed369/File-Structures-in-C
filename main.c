@@ -1220,21 +1220,38 @@ int main() {
     read_config();
     create_data_directory();
 
-    FLR_file = fopen(
-        FLR_file_name, "rb+"
+    size_t FLR_filename_length = strlen(FLR_file_name);
+    char FLR_file_path[DATA_DIR_PREFIX_STRING_LEGNTH + FLR_filename_length + 1];
+    FLR_file_path[DATA_DIR_PREFIX_STRING_LEGNTH + FLR_filename_length] = '\0';
+    strncpy(
+        &FLR_file_path[0],
+        DATA_DIR_PREFIX_STRING,
+        DATA_DIR_PREFIX_STRING_LEGNTH
     );
+    strncpy(
+        &FLR_file_path[DATA_DIR_PREFIX_STRING_LEGNTH],
+        FLR_file_name,
+        FLR_filename_length
+    );
+    FLR_file = open_regular(FLR_file_path, O_RDWR, "rb+");
     if (!FLR_file) {
         // File does not exist
         printf(
             "Creating file '%s' . . .\n",
-            FLR_file_name
+            FLR_file_path
         );
-        FLR_file = fopen(
-            FLR_file_name, "wb+"
-        );
+        FLR_file = fopen(FLR_file_path, "wb+");
+        if (!FLR_file) {
+            fprintf(
+                stderr,
+                "Failed to create file '%s': %s",
+                FLR_file_path, strerror(errno)
+            );
+            exit(EXIT_FAILURE);
+        }
         printf(
             "Created file '%s'\n\n",
-            FLR_file_name
+            FLR_file_path
         );
     }
 
