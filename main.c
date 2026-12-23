@@ -1174,15 +1174,29 @@ void display_all_VLR() {
 }
 
 void generate_FLR() {
-    FILE* names_file = fopen(names_file_name, "r");
+    size_t names_filename_length = strlen(names_file_name);
+    char names_file_path[DATA_DIR_PREFIX_STRING_LEGNTH + names_filename_length + 1];
+    names_file_path[DATA_DIR_PREFIX_STRING_LEGNTH + names_filename_length] = '\0';
+    strncpy(
+        &names_file_path[0],
+        DATA_DIR_PREFIX_STRING,
+        DATA_DIR_PREFIX_STRING_LEGNTH
+    );
+    strncpy(
+        &names_file_path[DATA_DIR_PREFIX_STRING_LEGNTH],
+        names_file_name,
+        names_filename_length
+    );
+    FILE* names_file = open_regular(names_file_path, O_RDWR, "rb+");
     if (!names_file) {
         fprintf(
             stderr,
-            "Failed to read names file '%s'",
-            CONFIG_FILE
+            "Failed to read names file '%s': %s\n",
+            names_file_name, strerror(errno)
         );
         return;
     }
+
     char* name = NULL;
     size_t capacity;
     ssize_t nread;
@@ -1207,13 +1221,27 @@ void generate_FLR() {
                 FLR_file_name
             );
             free(new_record);
-            return;
+            if (fclose(names_file) == EOF) {
+                fprintf(
+                    stderr,
+                    "Failed to close names file '%s': %s\n",
+                    names_file_path, strerror(errno)
+                );
+            }
+            exit(EXIT_FAILURE);
         }
     }
     free(new_record);
     // Immediately write to file
     fflush(FLR_file);
     // Record added successfully
+    if (fclose(names_file) == EOF) {
+        fprintf(
+            stderr,
+            "Failed to close names file '%s': %s\n",
+            names_file_path, strerror(errno)
+        );
+    }
 }
 
 int main() {
