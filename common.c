@@ -22,9 +22,9 @@ char* names_file_name = NULL;
 char* FLR_file_name = NULL;
 char* VLR_file_name = NULL;
 
-FILE* open_regular(const char* path, int flags) {
+FILE* open_regular(const char* path, int open_flags, const char* fdopen_mode) {
     // 1. Open read-only
-    int fd = open(path, flags); // file descriptor
+    int fd = open(path, open_flags); // file descriptor
     if (fd == -1) return NULL;
 
     // 2. Inspect the actual opened object
@@ -42,7 +42,7 @@ FILE* open_regular(const char* path, int flags) {
     }
 
     // 4. Convert file descriptor to FILE*
-    FILE* file_ptr = fdopen(fd, "r");
+    FILE* file_ptr = fdopen(fd, fdopen_mode);
     if (!file_ptr) {
         close(fd);
         return NULL;
@@ -53,7 +53,7 @@ FILE* open_regular(const char* path, int flags) {
 }
 
 void read_config() {
-    FILE* config_file = open_regular(CONFIG_FILE, O_RDONLY);
+    FILE* config_file = open_regular(CONFIG_FILE, O_RDONLY, "r");
     if (!config_file) {
         fprintf(
             stderr,

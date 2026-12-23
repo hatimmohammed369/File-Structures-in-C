@@ -48,7 +48,7 @@ extern char* names_file_name;
 extern char* FLR_file_name;
 extern char* VLR_file_name;
 
-FILE* open_regular(const char* path, int flags);
+FILE* open_regular(const char* path, int open_flags, const char* fdopen_mode);
 void read_config();
 
 #endif
