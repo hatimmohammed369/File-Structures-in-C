@@ -1476,24 +1476,7 @@ int main() {
                     fflush(FLR_file);
                     printf("Record deleted successfully\n\n");
                 } else if (choice == 4) {
-                    // Access record by ID
-                    printf("Fixed length records -> access record by ID\n");
-                    int64_t id;
-                    while (true) {
-                        printf("Enter record ID > ");
-                        scanf("%ld", &id);
-                        if (id <= 0) printf("ID must be positive\n");
-                        else break;
-                    }
-                    fixed_record* retrieved_record = access_FLR(id);
-                    if (retrieved_record) {
-                        printf("Retrieved record with ID '%ld':\n", id);
-                        print_FLR(retrieved_record);
-                        free(retrieved_record);
-                    } else {
-                        fprintf(stderr, "No record with ID '%ld'\n", id);
-                    }
-                    printf("\n");
+                    access_FLR_menu();
                 } else if (choice == 5) {
                     display_all_FLR();
                     printf("\n");

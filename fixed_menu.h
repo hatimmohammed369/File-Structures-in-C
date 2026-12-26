@@ -4,5 +4,6 @@
 #include "fixed.h"
 
 void erase_FLR_file(void);
+void access_FLR_menu(void);
 
 #endif
