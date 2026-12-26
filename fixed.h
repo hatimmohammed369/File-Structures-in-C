@@ -2,6 +2,7 @@
 #define FIXED_H
 
 #include "common.h"
+#include <linux/btrfs.h>
 
 extern FILE* FLR_file;
 
@@ -30,5 +31,7 @@ typedef struct {
 // a object of fixed_record is EXACTLY 25 bytes long
 
 #define FIXED_LENGTH_RECORD_SIZE sizeof(fixed_record)
+
+void print_FLR(const fixed_record* r);
 
 #endif
