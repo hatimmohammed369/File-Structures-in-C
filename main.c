@@ -1168,13 +1168,19 @@ int main() {
                         else break;
                     }
 
-                    char *name;
+                    char* name = NULL;
+                    ssize_t* name_length;
                     while (true) {
                         printf("name (15 characters max) > ");
                         (void)getchar(); // Skip \n from last call to scanf
-                        name = read_string();
-                        if (strlen(name) == 0) printf("Empty name\n");
-                        else break;
+                        if (read_string(name, name_length) == 0) {
+                            if (*name_length == 0) printf("Empty name\n");
+                            else if (*name_length > 15) printf("Name too long\n");
+                            else break;
+                        } else {
+                            free(name);
+                            goto EXIT;
+                        }
                     }
 
                     int score;
@@ -1341,13 +1347,20 @@ int main() {
                                 update_values = 1;
                             }
                         } else if (choice == 2) {
-                            char *new_name;
+                            char* new_name = NULL;
+                            ssize_t* name_length;
                             while (true) {
-                                printf("Enter new name (15 characters max) > ");
+                                printf("name (15 characters max) > ");
                                 (void)getchar(); // Skip \n from last call to scanf
-                                new_name = read_string();
-                                if (strlen(new_name) == 0) printf("Empty name\n");
-                                else break;
+                                if (read_string(new_name, name_length) == 0) {
+                                    if (*name_length == 0) printf("Empty name\n");
+                                    else if (*name_length > 15) printf("Name too long\n");
+                                    else break;
+                                } else {
+                                    free(id_record);
+                                    free(new_name)
+                                    goto EXIT;
+                                }
                             }
                             int cmp = strncmp(id_record->name, new_name, MAX_NAME_FIELD_LENGTH);
                             if (cmp) {
@@ -1456,13 +1469,18 @@ int main() {
                         else break;
                     }
 
-                    char *name;
+                    char* name = NULL;
+                    ssize_t* name_length;
                     while (true) {
                         printf("name > ");
                         (void)getchar(); // Skip \n from last call to scanf
-                        name = read_string();
-                        if (strlen(name) == 0) printf("Empty name\n");
-                        else break;
+                        if (read_string(name, name_length) == 0) {
+                            if (*name_length == 0) printf("Empty name\n");
+                            else break;
+                        } else {
+                            free(name);
+                            goto EXIT;
+                        }
                     }
 
                     int score;
@@ -1685,23 +1703,28 @@ int main() {
                                 update_values = 1;
                             }
                         } else if (choice == 2) {
-                            char *new_name;
+                            char* new_name = NULL;
+                            ssize_t* new_name_length;
                             while (true) {
-                                printf("Enter new name > ");
+                                printf("name > ");
                                 (void)getchar(); // Skip \n from last call to scanf
-                                new_name = read_string();
-                                if (strlen(new_name) == 0) printf("Empty name\n");
-                                else break;
+                                if (read_string(new_name, new_name_length) == 0) {
+                                    if (*new_name_length == 0) printf("Empty name\n");
+                                    else break;
+                                } else {
+                                    free(id_record);
+                                    free(new_name);
+                                    goto EXIT;
+                                }
                             }
-                            uint8_t new_name_len = strlen(new_name);
                             if (
-                                id_record->name_bytes != new_name_len ||
+                                id_record->name_bytes != *new_name_length ||
                                 strncmp(id_record->name, new_name, id_record->name_bytes)
                             ) {
-                                id_record->name_bytes = new_name_len;
+                                id_record->name_bytes = *new_name_length;
                                 free(id_record->name);
                                 id_record->name = calloc(1, id_record->name_bytes);
-                                strncpy(id_record->name, new_name, new_name_len);
+                                strncpy(id_record->name, new_name, *new_name_length);
                                 update_values = 1;
                             }
                         } else if (choice == 3) {
