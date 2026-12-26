@@ -1,7 +1,6 @@
 #include "fixed_menu.h"
 
 void erase_FLR_file(void) {
-    int choice;
     printf("THIS IS DANGEROUS, are you sure ? \n");
     printf("0 - No\n");
     printf("1 - Yes\n");
@@ -66,7 +65,6 @@ void delete_FLR_menu(void) {
     }
     printf("Requested record to be delete:\n");
     print_FLR(requested_record);
-    int choice;
     printf("Confirm record deletion ?\n");
     printf("0 - No\n");
     printf("1 - Yes\n");
@@ -110,7 +108,6 @@ int update_FLR_menu(void) {
     int update_values = 0;
     printf("Retrieved record with ID '%ld':\n", requested_id);
     print_FLR(id_record);
-    int choice;
     while (true) {
         printf("Fixed length record update menu:\n");
         printf("1 - Update field (ID)\n");
@@ -335,7 +332,6 @@ int add_FLR_menu(void) {
         } else break;
     }
 
-    int choice;
     printf("Confirm record insertion ?\n");
     printf("0 - No\n");
     printf("1 - Yes\n");
@@ -366,7 +362,6 @@ int add_FLR_menu(void) {
 }
 
 int display_FLR_menu(void) {
-    int choice;
     while (true) {
         printf("Fixed length records data file menu:\n");
         printf("1 - Add record\n");

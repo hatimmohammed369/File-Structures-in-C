@@ -1057,7 +1057,6 @@ int main() {
         printf("2 - Variable length records file\n");
         printf("0 - Exit program\n");
         printf("> ");
-        int choice;
         scanf("%d", &choice);
         if (choice == 1 || choice == 2) printf("\n");
 

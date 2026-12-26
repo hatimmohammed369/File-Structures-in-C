@@ -1,5 +1,7 @@
 #include "common.h"
 
+int choice;
+
 const uint32_t DELETED_RECORD_ID = 0;
 
 const int MONTHS_DAYS[12] = {
