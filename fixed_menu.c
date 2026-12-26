@@ -271,3 +271,96 @@ int update_FLR_menu(void) {
     printf("\n");
     return 1;
 }
+
+int add_FLR_menu(void) {
+    // Add record
+    printf("Fixed length records -> add record\n");
+
+    int64_t id;
+    while (true) {
+        printf("ID > ");
+        scanf("%ld", &id);
+        if (id <= 0) printf("ID must be positive\n");
+        else break;
+    }
+
+    char* name = NULL;
+    ssize_t* name_length;
+    while (true) {
+        printf("name (15 characters max) > ");
+        (void)getchar(); // Skip \n from last call to scanf
+        if (read_string(name, name_length) == 0) {
+            if (*name_length == 0) printf("Empty name\n");
+            else if (*name_length > 15) printf("Name too long\n");
+            else break;
+        } else {
+            free(name);
+            return 0;
+        }
+    }
+
+    int score;
+    while (true) {
+        printf("score > ");
+        scanf("%d", &score);
+        if (score < 0 || score > 100) {
+            printf("Score is an integer in range 0..100 inclusive\n");
+        } else {
+            break;
+        }
+    }
+
+    int year;
+    printf("year > ");
+    scanf("%d", &year);
+    int is_leap_year = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
+
+    int month;
+    while (true) {
+        printf("month > ");
+        scanf("%d", &month);
+        if (month <= 0 || month > 12) printf("Invalid month %d\n", month);
+        else break;
+    }
+
+    int day;
+    while (true) {
+        printf("day > ");
+        scanf("%d", &day);
+        uint32_t max = MONTHS_DAYS[month-1];
+        if (month == 2 && is_leap_year) max = 28;
+        if (day == 0 || day > max) {
+            printf("Invalid day for month %s\n", MONTHS_NAMES[month-1]);
+            printf("Allowed values in range 1..%u\n", max);
+        } else break;
+    }
+
+    int choice;
+    printf("Confirm record insertion ?\n");
+    printf("0 - No\n");
+    printf("1 - Yes\n");
+    printf("> ");
+    scanf("%d", &choice);
+    if (choice == 0) {
+        printf("Insertion aborted\n\n");
+        return 1;
+    }
+
+    int added = add_FLR(
+        id, name, score,
+        (uint16_t)year, month, day
+    );
+    if (added == -1) {
+        fprintf(
+            stderr,
+            "Record with ID '%ld' already exists\n",
+            id
+        );
+    } else if (added == 0) {
+        printf("Record added successfully\n");
+    } else {
+        fprintf(stderr, "Failed to add record\n");
+    }
+    printf("\n");
+    return 1;
+}
