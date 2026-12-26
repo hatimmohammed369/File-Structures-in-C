@@ -22,7 +22,7 @@ run: compile
 	./main
 
 clean:
-	-rm -f main
+	-rm -f $(EXECUTABLE) *.o
 
 cleanall: clean
 	-rm -rf data/* *.dat
