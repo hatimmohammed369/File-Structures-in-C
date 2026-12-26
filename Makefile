@@ -3,7 +3,7 @@ FLAGS = -g
 HEADERS = *.h
 EXECUTABLE = main
 
-main: main.o common.o fixed.o
+main: main.o common.o fixed.o fixed_menu.o
 	$(CC) $(FLAGS) -o $(EXECUTABLE) $^ $(HEADERS)
 
 main.o: main.c
@@ -13,6 +13,9 @@ common.o: common.c
 	$(CC) $(FLAGS) -o $@ -c $<
 
 fixed.o: fixed.c
+	$(CC) $(FLAGS) -o $@ -c $<
+
+fixed_menu.o: fixed_menu.c
 	$(CC) $(FLAGS) -o $@ -c $<
 
 run: compile
