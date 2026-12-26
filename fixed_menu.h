@@ -3,4 +3,6 @@
 
 #include "fixed.h"
 
+void erase_FLR_file(void);
+
 #endif
