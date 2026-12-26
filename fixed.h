@@ -33,5 +33,9 @@ typedef struct {
 #define FIXED_LENGTH_RECORD_SIZE sizeof(fixed_record)
 
 void print_FLR(const fixed_record* r);
+int add_FLR(
+    uint32_t id, const char* name, uint8_t score,
+    uint16_t year, uint8_t month, uint8_t day
+);
 
 #endif
