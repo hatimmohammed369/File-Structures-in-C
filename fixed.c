@@ -137,3 +137,22 @@ fixed_record* access_FLR(uint32_t id) {
     free(current);
     return NULL;
 }
+
+void display_all_FLR() {
+    rewind(FLR_file);
+    printf("################################################################\n");
+    fixed_record r;
+    while (
+        fread(
+            &r, 1,
+            FIXED_LENGTH_RECORD_SIZE, FLR_file
+        ) == FIXED_LENGTH_RECORD_SIZE
+    ) {
+        if (r.id != DELETED_RECORD_ID) {
+            // Display only non-deleted records
+            print_FLR(&r);
+            printf("----------------------------------------------------------------\n");
+        }
+    }
+    printf("################################################################\n");
+}

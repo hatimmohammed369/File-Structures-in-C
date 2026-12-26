@@ -38,5 +38,6 @@ int add_FLR(
     uint16_t year, uint8_t month, uint8_t day
 );
 fixed_record* access_FLR(uint32_t id);
+void display_all_FLR();
 
 #endif
