@@ -1020,19 +1020,19 @@ void display_all_VLR() {
 
 void generate_FLR() {
     size_t names_filename_length = strlen(names_filename);
-    char names_file_path[DATA_DIR_PREFIX_STRING_LEGNTH + names_filename_length + 1];
-    names_file_path[DATA_DIR_PREFIX_STRING_LEGNTH + names_filename_length] = '\0';
+    char names_filepath[DATA_DIR_PREFIX_STRING_LEGNTH + names_filename_length + 1];
+    names_filepath[DATA_DIR_PREFIX_STRING_LEGNTH + names_filename_length] = '\0';
     strncpy(
-        &names_file_path[0],
+        &names_filepath[0],
         DATA_DIR_PREFIX_STRING,
         DATA_DIR_PREFIX_STRING_LEGNTH
     );
     strncpy(
-        &names_file_path[DATA_DIR_PREFIX_STRING_LEGNTH],
+        &names_filepath[DATA_DIR_PREFIX_STRING_LEGNTH],
         names_filename,
         names_filename_length
     );
-    FILE* names_file = open_regular(names_file_path, O_RDWR, "rb+");
+    FILE* names_file = open_regular(names_filepath, O_RDWR, "rb+");
     if (!names_file) {
         fprintf(
             stderr,
@@ -1070,7 +1070,7 @@ void generate_FLR() {
                 fprintf(
                     stderr,
                     "Failed to close names file '%s': %s\n",
-                    names_file_path, strerror(errno)
+                    names_filepath, strerror(errno)
                 );
             }
             exit(EXIT_FAILURE);
@@ -1084,7 +1084,7 @@ void generate_FLR() {
         fprintf(
             stderr,
             "Failed to close names file '%s': %s\n",
-            names_file_path, strerror(errno)
+            names_filepath, strerror(errno)
         );
     }
 }
