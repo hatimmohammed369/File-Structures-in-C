@@ -1063,46 +1063,7 @@ int main() {
 
         if (choice == 0) goto EXIT;
         else if (choice == 1) {
-            while (true) {
-            FIXED_LENGTH_RECORDS_MENU:
-                printf("Fixed length records data file menu:\n");
-                printf("1 - Add record\n");
-                printf("2 - Update record\n");
-                printf("3 - Delete record\n");
-                printf("4 - Access a record by ID\n");
-                printf("5 - Display all records\n");
-                printf("6 - Delete all records\n");
-                printf("7 - Generate random data\n");
-                printf("8 - Previous menu\n");
-                printf("0 - Exit program\n");
-                printf("> ");
-                scanf("%d", &choice);
-                if (0 < choice && choice <= 7) printf("\n");
-
-                if (choice == 0) {
-                    goto EXIT;
-                } else if (choice == 7) {
-                    generate_FLR();
-                } else if (choice == 8) {
-                    goto MAIN_MENU;
-                } else if (choice == 1) {
-                    if (add_FLR_menu() == 0) goto EXIT;
-                } else if (choice == 2) {
-                    if (update_FLR_menu() == 0) goto EXIT;
-                } else if (choice == 3) {
-                    delete_FLR_menu();
-                } else if (choice == 4) {
-                    access_FLR_menu();
-                } else if (choice == 5) {
-                    display_all_FLR();
-                    printf("\n");
-                } else if (choice == 6) {
-                    erase_FLR_file();
-                } else {
-                    printf("Invalid choice %d\n", choice);
-                    printf("Please try again\n\n");
-                }
-            }
+            if (display_FLR_menu() == 0) goto EXIT;
         } else if (choice == 2) {
             while (true) {
             VLR_MENU:

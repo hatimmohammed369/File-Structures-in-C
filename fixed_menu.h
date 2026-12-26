@@ -8,5 +8,6 @@ void access_FLR_menu(void);
 void delete_FLR_menu(void);
 int update_FLR_menu(void);
 int add_FLR_menu(void);
+int display_FLR_menu(void);
 
 #endif
