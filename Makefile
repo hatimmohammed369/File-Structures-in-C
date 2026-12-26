@@ -25,4 +25,4 @@ clean:
 	-rm -f main
 
 cleanall: clean
-	-rm data/*
+	-rm -rf data/* *.dat
