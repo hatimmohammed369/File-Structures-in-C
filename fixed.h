@@ -5,6 +5,7 @@
 #include <linux/btrfs.h>
 
 extern FILE* FLR_file;
+extern char* FLR_filepath;
 
 #define MAX_NAME_FIELD_LENGTH 16 // 15 characters + \0 character
 
@@ -31,6 +32,8 @@ typedef struct {
 // a object of fixed_record is EXACTLY 25 bytes long
 
 #define FIXED_LENGTH_RECORD_SIZE sizeof(fixed_record)
+
+void open_FLR_file(void);
 
 void print_FLR(const fixed_record* r);
 int add_FLR(

@@ -1092,41 +1092,7 @@ void generate_FLR() {
 int main() {
     read_config();
     create_data_directory();
-
-    size_t FLR_filename_length = strlen(FLR_filename);
-    char FLR_file_path[DATA_DIR_PREFIX_STRING_LEGNTH + FLR_filename_length + 1];
-    FLR_file_path[DATA_DIR_PREFIX_STRING_LEGNTH + FLR_filename_length] = '\0';
-    strncpy(
-        &FLR_file_path[0],
-        DATA_DIR_PREFIX_STRING,
-        DATA_DIR_PREFIX_STRING_LEGNTH
-    );
-    strncpy(
-        &FLR_file_path[DATA_DIR_PREFIX_STRING_LEGNTH],
-        FLR_filename,
-        FLR_filename_length
-    );
-    FLR_file = open_regular(FLR_file_path, O_RDWR, "rb+");
-    if (!FLR_file) {
-        // File does not exist
-        printf(
-            "Creating file '%s' . . .\n",
-            FLR_file_path
-        );
-        FLR_file = fopen(FLR_file_path, "wb+");
-        if (!FLR_file) {
-            fprintf(
-                stderr,
-                "Failed to create file '%s': %s",
-                FLR_file_path, strerror(errno)
-            );
-            exit(EXIT_FAILURE);
-        }
-        printf(
-            "Created file '%s'\n\n",
-            FLR_file_path
-        );
-    }
+    open_FLR_file();
 
     VLR_file = fopen(
         VLR_filename, "rb+"
@@ -1539,12 +1505,12 @@ int main() {
                     scanf("%d", &choice);
                     if (choice == 1) {
                         // Open in write mode which truncates
-                        FLR_file = fopen(FLR_file_path, "wb+");
+                        FLR_file = fopen(FLR_filepath, "wb+");
                         if (!FLR_file) {
                             fprintf(
                                 stderr,
                                 "Failed to erase file '%s': %s",
-                                FLR_file_path, strerror(errno)
+                                FLR_filepath, strerror(errno)
                             );
                             exit(EXIT_FAILURE);
                         }

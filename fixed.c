@@ -1,6 +1,44 @@
 #include "fixed.h"
 
 FILE* FLR_file = NULL;
+char* FLR_filepath = NULL;
+
+void open_FLR_file() {
+    size_t FLR_filename_length = strlen(FLR_filename);
+    FLR_filepath = malloc(DATA_DIR_PREFIX_STRING_LEGNTH + FLR_filename_length + 1);
+    FLR_filepath[DATA_DIR_PREFIX_STRING_LEGNTH + FLR_filename_length] = '\0';
+    strncpy(
+        &FLR_filepath[0],
+        DATA_DIR_PREFIX_STRING,
+        DATA_DIR_PREFIX_STRING_LEGNTH
+    );
+    strncpy(
+        &FLR_filepath[DATA_DIR_PREFIX_STRING_LEGNTH],
+        FLR_filename,
+        FLR_filename_length
+    );
+    FLR_file = open_regular(FLR_filepath, O_RDWR, "rb+");
+    if (!FLR_file) {
+        // File does not exist
+        printf(
+            "Creating file '%s' . . .\n",
+            FLR_filepath
+        );
+        FLR_file = fopen(FLR_filepath, "wb+");
+        if (!FLR_file) {
+            fprintf(
+                stderr,
+                "Failed to create file '%s': %s",
+                FLR_filepath, strerror(errno)
+            );
+            exit(EXIT_FAILURE);
+        }
+        printf(
+            "Created file '%s'\n\n",
+            FLR_filepath
+        );
+    }
+}
 
 void print_FLR(const fixed_record* r) {
     printf("ID: %u\n", r->id);
