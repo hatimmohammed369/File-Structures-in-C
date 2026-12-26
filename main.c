@@ -7,40 +7,6 @@
 
 // FLR: Fixed Length Record(s)
 
-fixed_record* access_FLR(uint32_t id) {
-    // Move to beginning of file
-    rewind(FLR_file);
-    fixed_record* current = calloc(1, FIXED_LENGTH_RECORD_SIZE);
-    while (true) {
-        if (
-            fread(
-                current, 1,
-                FIXED_LENGTH_RECORD_SIZE, FLR_file
-            ) == FIXED_LENGTH_RECORD_SIZE
-        ) {
-            if (current->id == id) {
-                // Search succeeded, return data record
-                return current;
-            }
-        } else if (!feof(FLR_file)) {
-            // Failed to read record before end of file
-            fprintf(
-                stderr,
-                "Failed to read record before end of file '%s'\n",
-                FLR_file_name
-            );
-            break;
-        } else {
-            // End of File
-            // No more records, stop
-            break;
-        }
-    }
-    // Search failed, free (current)
-    free(current);
-    return NULL;
-}
-
 void display_all_FLR() {
     rewind(FLR_file);
     printf("################################################################\n");
