@@ -47,9 +47,9 @@ extern const uint32_t DELETED_RECORD_ID;
 extern const int MONTHS_DAYS[12];
 extern const char* MONTHS_NAMES[12];
 
-extern char* names_file_name;
-extern char* FLR_file_name;
-extern char* VLR_file_name;
+extern char* names_filename;
+extern char* FLR_filename;
+extern char* VLR_filename;
 
 FILE* open_regular(const char* path, int open_flags, const char* fdopen_mode);
 void read_config();

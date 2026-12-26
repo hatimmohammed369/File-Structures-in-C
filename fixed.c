@@ -33,7 +33,7 @@ int add_FLR(
                 fprintf(
                     stderr,
                     "Failed to read record ID before end of file '%s'\n",
-                    FLR_file_name
+                    FLR_filename
                 );
                 return 1;
             } else {
@@ -66,7 +66,7 @@ int add_FLR(
                 fprintf(
                     stderr,
                     "Failed to seek to next record in file '%s'\n",
-                    FLR_file_name
+                    FLR_filename
                 );
                 return 1;
             }
@@ -90,7 +90,7 @@ int add_FLR(
         fprintf(
             stderr,
             "Failed to write record to file '%s'\n",
-            FLR_file_name
+            FLR_filename
         );
         free(new_record);
         return 1;
@@ -124,7 +124,7 @@ fixed_record* access_FLR(uint32_t id) {
             fprintf(
                 stderr,
                 "Failed to read record before end of file '%s'\n",
-                FLR_file_name
+                FLR_filename
             );
             break;
         } else {

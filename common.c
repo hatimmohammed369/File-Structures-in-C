@@ -17,9 +17,9 @@ const char* MONTHS_NAMES[12] = {
 };
 
 
-char* names_file_name = NULL;
-char* FLR_file_name = NULL;
-char* VLR_file_name = NULL;
+char* names_filename = NULL;
+char* FLR_filename = NULL;
+char* VLR_filename = NULL;
 
 FILE* open_regular(const char* path, int open_flags, const char* fdopen_mode) {
     // 1. Open read-only
@@ -88,7 +88,7 @@ READ_LINE:
             line[0] != '#' && // not commented and
             !isspace( (unsigned char) line[0] ) && // not whitespace prefixed and
             line_length >= CONFIG_LINE_MIN_LENGTH && // long enough to hold shortest valid line and
-            line_length <= CONFIG_LINE_MAX_LENGTH // short enough to hold 255 bytes _file_name_
+            line_length <= CONFIG_LINE_MAX_LENGTH // short enough to hold 255 bytes _filename_
         ) {
             if (line[line_length-1] == '/') {
                 // This is possibly last line
@@ -109,7 +109,7 @@ READ_LINE:
 
     // Check for NAMES_FILE prefix NAMES_FILE=/
     if (
-        !names_file_name && // respective filename pointer not initialized and
+        !names_filename && // respective filename pointer not initialized and
         strncmp(line, CONFIG_NAMES_FILE_LABEL, CONFIG_NAMES_FILE_LABEL_LENGTH) == 0 && // begins with NAMES_FILE label and
         line[CONFIG_NAMES_FILE_LABEL_LENGTH] == '=' && // first character after NAMES_FILE must be `=` and
         line[CONFIG_NAMES_FILE_LABEL_LENGTH+1] == '/' // first character after = must be opening /
@@ -119,12 +119,12 @@ READ_LINE:
             line_length - (CONFIG_NAMES_FILE_LABEL_LENGTH + 2)
         );
         if (filename_length == 0 || filename_length > CONFIG_LABEL_FILENAME_MAX_LENGTH) {
-            // _file_name_ empty or longer than 255 bytes
+            // _filename_ empty or longer than 255 bytes
             // ignore this line
             goto READ_LINE;
         }
-        names_file_name = malloc(filename_length + 1); // actual _file_name_ + terminating \0
-        if (!names_file_name) {
+        names_filename = malloc(filename_length + 1); // actual _filename_ + terminating \0
+        if (!names_filename) {
             // Fatal error, failed to allocate memory, terminate immediately
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
             goto READ_CONFIG_CLEANUP_ON_ERROR;
@@ -136,8 +136,8 @@ READ_LINE:
         ) {
             // using . and .. as filenames
             // ignore this line
-            free(names_file_name);
-            names_file_name = NULL; // mark un-initialized again
+            free(names_filename);
+            names_filename = NULL; // mark un-initialized again
             goto READ_LINE;
         }
         const char* filename = line + read_offset;
@@ -147,21 +147,21 @@ READ_LINE:
                 // closing / is followed by at least one character
                 // or found an embedded \0
                 // ignore this line
-                free(names_file_name);
-                names_file_name = NULL; // mark un-initialized again
+                free(names_filename);
+                names_filename = NULL; // mark un-initialized again
                 goto READ_LINE;
             }
-            names_file_name[i] = c;
+            names_filename[i] = c;
         }
-        names_file_name[filename_length] = '\0'; // otherwise next strcmp calls will read past bound
+        names_filename[filename_length] = '\0'; // otherwise next strcmp calls will read past bound
         if (
-            (FLR_file_name && strcmp(FLR_file_name, names_file_name) == 0) ||
-            (VLR_file_name && strcmp(VLR_file_name, names_file_name) == 0)
+            (FLR_filename && strcmp(FLR_filename, names_filename) == 0) ||
+            (VLR_filename && strcmp(VLR_filename, names_filename) == 0)
         ) {
-            // this _file_name_ collides with another _file_name_ in other LABEL
+            // this _filename_ collides with another _filename_ in other LABEL
             // ignore this line
-            free(names_file_name);
-            names_file_name = NULL; // mark un-initialized again
+            free(names_filename);
+            names_filename = NULL; // mark un-initialized again
             goto READ_LINE;
         }
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
@@ -169,7 +169,7 @@ READ_LINE:
 
     // Check for FLR_FILE prefix FLR_FILE=/
     if (
-        !FLR_file_name && // respective filename pointer not initialized and
+        !FLR_filename && // respective filename pointer not initialized and
         strncmp(line, CONFIG_FLR_FILE_LABEL, CONFIG_FLR_FILE_LABEL_LENGTH) == 0 && // begins with FLR_FILE label and
         line[CONFIG_FLR_FILE_LABEL_LENGTH] == '=' && // first character after FLR_FILE must be `=` and
         line[CONFIG_FLR_FILE_LABEL_LENGTH+1] == '/' // first character after = must be opening /
@@ -179,12 +179,12 @@ READ_LINE:
             line_length - (CONFIG_FLR_FILE_LABEL_LENGTH + 2)
         );
         if (filename_length == 0 || filename_length > CONFIG_LABEL_FILENAME_MAX_LENGTH) {
-            // _file_name_ empty or longer than 255 bytes
+            // _filename_ empty or longer than 255 bytes
             // ignore this line
             goto READ_LINE;
         }
-        FLR_file_name = malloc(filename_length + 1); // actual _file_name_ + terminating \0
-        if (!FLR_file_name) {
+        FLR_filename = malloc(filename_length + 1); // actual _filename_ + terminating \0
+        if (!FLR_filename) {
             // Fatal error, failed to allocate memory, terminate immediately
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
             goto READ_CONFIG_CLEANUP_ON_ERROR;
@@ -196,8 +196,8 @@ READ_LINE:
         ) {
             // using . and .. as filenames
             // ignore this line
-            free(FLR_file_name);
-            FLR_file_name = NULL; // mark un-initialized again
+            free(FLR_filename);
+            FLR_filename = NULL; // mark un-initialized again
             goto READ_LINE;
         }
         const char* filename = line + read_offset;
@@ -207,21 +207,21 @@ READ_LINE:
                 // closing / is followed by at least one character
                 // or found an embedded \0
                 // ignore this line
-                free(FLR_file_name);
-                FLR_file_name = NULL; // mark un-initialized again
+                free(FLR_filename);
+                FLR_filename = NULL; // mark un-initialized again
                 goto READ_LINE;
             }
-            FLR_file_name[i] = c;
+            FLR_filename[i] = c;
         }
-        FLR_file_name[filename_length] = '\0'; // otherwise next strcmp calls will read past bound
+        FLR_filename[filename_length] = '\0'; // otherwise next strcmp calls will read past bound
         if (
-            (names_file_name && strcmp(names_file_name, FLR_file_name) == 0) ||
-            (VLR_file_name && strcmp(VLR_file_name, FLR_file_name) == 0)
+            (names_filename && strcmp(names_filename, FLR_filename) == 0) ||
+            (VLR_filename && strcmp(VLR_filename, FLR_filename) == 0)
         ) {
-            // this _file_name_ collides with another _file_name_ in other LABEL
+            // this _filename_ collides with another _filename_ in other LABEL
             // ignore this line
-            free(FLR_file_name);
-            FLR_file_name = NULL; // mark un-initialized again
+            free(FLR_filename);
+            FLR_filename = NULL; // mark un-initialized again
             goto READ_LINE;
         }
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
@@ -229,7 +229,7 @@ READ_LINE:
 
     // Check for VLR_FILE prefix VLR_FILE=/
     if (
-        !VLR_file_name && // respective filename pointer not initialized and
+        !VLR_filename && // respective filename pointer not initialized and
         strncmp(line, CONFIG_VLR_FILE_LABEL, CONFIG_VLR_FILE_LABEL_LENGTH) == 0 && // begins with VLR_FILE label and
         line[CONFIG_VLR_FILE_LABEL_LENGTH] == '=' && // first character after VLR_FILE must be `=` and
         line[CONFIG_VLR_FILE_LABEL_LENGTH+1] == '/' // first character after = must be opening /
@@ -239,12 +239,12 @@ READ_LINE:
             line_length - (CONFIG_VLR_FILE_LABEL_LENGTH + 2)
         );
         if (filename_length == 0 || filename_length > CONFIG_LABEL_FILENAME_MAX_LENGTH) {
-            // _file_name_ empty or longer than 255 bytes
+            // _filename_ empty or longer than 255 bytes
             // ignore this line
             goto READ_LINE;
         }
-        VLR_file_name = malloc(filename_length + 1); // actual _file_name_ + terminating \0
-        if (!VLR_file_name) {
+        VLR_filename = malloc(filename_length + 1); // actual _filename_ + terminating \0
+        if (!VLR_filename) {
             // Fatal error, failed to allocate memory, terminate immediately
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
             goto READ_CONFIG_CLEANUP_ON_ERROR;
@@ -256,8 +256,8 @@ READ_LINE:
         ) {
             // using . and .. as filenames
             // ignore this line
-            free(VLR_file_name);
-            VLR_file_name = NULL; // mark un-initialized again
+            free(VLR_filename);
+            VLR_filename = NULL; // mark un-initialized again
             goto READ_LINE;
         }
         const char* filename = line + read_offset;
@@ -267,21 +267,21 @@ READ_LINE:
                 // closing / is followed by at least one character
                 // or found an embedded \0
                 // ignore this line
-                free(VLR_file_name);
-                VLR_file_name = NULL; // mark un-initialized again
+                free(VLR_filename);
+                VLR_filename = NULL; // mark un-initialized again
                 goto READ_LINE;
             }
-            VLR_file_name[i] = c;
+            VLR_filename[i] = c;
         }
-        VLR_file_name[filename_length] = '\0'; // otherwise next strcmp calls will read past bound
+        VLR_filename[filename_length] = '\0'; // otherwise next strcmp calls will read past bound
         if (
-            (names_file_name && strcmp(names_file_name, VLR_file_name) == 0) ||
-            (FLR_file_name && strcmp(FLR_file_name, VLR_file_name) == 0)
+            (names_filename && strcmp(names_filename, VLR_filename) == 0) ||
+            (FLR_filename && strcmp(FLR_filename, VLR_filename) == 0)
         ) {
-            // this _file_name_ collides with another _file_name_ in other LABEL
+            // this _filename_ collides with another _filename_ in other LABEL
             // ignore this line
-            free(VLR_file_name);
-            VLR_file_name = NULL; // mark un-initialized again
+            free(VLR_filename);
+            VLR_filename = NULL; // mark un-initialized again
             goto READ_LINE;
         }
         goto READ_LINE; // always jump back to read more lines, config.txt can be reordered
@@ -290,9 +290,9 @@ READ_LINE:
 
 CHECK_LABELS:
     if (
-        names_file_name &&
-        FLR_file_name &&
-        VLR_file_name
+        names_filename &&
+        FLR_filename &&
+        VLR_filename
     ) {
         fclose(config_file);
         free(line);
@@ -304,21 +304,21 @@ CHECK_LABELS:
         "Invalid or incomplete config file '%s'\n",
         CONFIG_FILE
     );
-    if (!names_file_name) {
+    if (!names_filename) {
         fprintf(
             stderr,
             "Missing or invalid assignment for label '%s'\n",
             CONFIG_NAMES_FILE_LABEL
         );
     }
-    if (!FLR_file_name) {
+    if (!FLR_filename) {
         fprintf(
             stderr,
             "Missing or invalid assignment for label '%s'\n",
             CONFIG_FLR_FILE_LABEL
         );
     }
-    if (!VLR_file_name) {
+    if (!VLR_filename) {
         fprintf(
             stderr,
             "Missing or invalid assignment for label '%s'\n",
@@ -336,23 +336,23 @@ CHECK_LABELS:
         "# empty lines have no effect\n"
         "# lines consisting only of whitespaces have no effect\n"
         "# exactly three lines are required, each is formatted as follows:\n"
-        "# LABEL=/_file_name_/\n"
+        "# LABEL=/_filename_/\n"
         "# where LABEL takes value one of:\n"
         "# (1) NAMES_FILE\n"
         "# (2) FLR_FILE\n"
         "# (3) VLR_FILE\n"
-        "# _file_name_ represents a filename, not a filepath\n"
-        "# _file_name_ can not be empty or . or ..\n"
-        "# _file_name_ must not exceed 255 bytes\n"
+        "# _filename_ represents a filename, not a filepath\n"
+        "# _filename_ can not be empty or . or ..\n"
+        "# _filename_ must not exceed 255 bytes\n"
         "# files are stored in directory `data`\n"
         "# do not use whitespaces before LABEL\n"
         "# do not use whitespaces after LABEL\n"
         "# do not use whitespaces before =\n"
         "# do not use whitespaces after =\n"
-        "# do not use whitespaces before /_file_name_/\n"
-        "# do not use whitespaces after /_file_name_/\n"
+        "# do not use whitespaces before /_filename_/\n"
+        "# do not use whitespaces after /_filename_/\n"
         "# do not leave trailing characters after closing /\n"
-        "# two different _file_name_s can not take the same value\n"
+        "# two different _filename_s can not take the same value\n"
         "# duplicate LABEL assignments will be ignored, only first valid assignment is accepted\n"
         "NAMES_FILE=/first-names.txt/\n"
         "FLR_FILE=/FLR.dat/\n"
@@ -361,9 +361,9 @@ CHECK_LABELS:
 READ_CONFIG_CLEANUP_ON_ERROR:
     fclose(config_file);
     free(line);
-    free(names_file_name);
-    free(FLR_file_name);
-    free(VLR_file_name);
+    free(names_filename);
+    free(FLR_filename);
+    free(VLR_filename);
     exit(EXIT_FAILURE);
 }
 

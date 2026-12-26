@@ -101,7 +101,7 @@ int add_VLR(
                 fprintf(
                     stderr,
                     "Failed to read record length byte before end of file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
                 return 1;
             } else {
@@ -118,13 +118,13 @@ int add_VLR(
                 fprintf(
                     stderr,
                     "Failed to read record breadcrumb length before end of file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             } else {
                 fprintf(
                     stderr,
                     "Incomplete record missing breadcrumb length in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             }
             return 1;
@@ -138,13 +138,13 @@ int add_VLR(
                 fprintf(
                     stderr,
                     "Failed to read record ID before end of file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             } else {
                 fprintf(
                     stderr,
                     "Incomplete record missing ID in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             }
             return 1;
@@ -183,7 +183,7 @@ int add_VLR(
                 fprintf(
                     stderr,
                     "Failed to seek over record data bytes in file '%s'",
-                    VLR_file_name
+                    VLR_filename
                 );
                 return 1;
             }
@@ -226,7 +226,7 @@ int add_VLR(
                 fprintf(
                     stderr,
                     "Failed to seek to next record in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
                 return 1;
             }
@@ -244,7 +244,7 @@ INSERT_RECORD:
         fprintf(
             stderr,
             "Failed to write record length byte in file '%s'\n",
-            VLR_file_name
+            VLR_filename
         );
         return 1;
     }
@@ -259,7 +259,7 @@ INSERT_RECORD:
         fprintf(
             stderr,
             "Failed to write record breadcrumb 4 bytes in file '%s'\n",
-            VLR_file_name
+            VLR_filename
         );
         return 1;
     }
@@ -275,7 +275,7 @@ INSERT_RECORD:
         fprintf(
             stderr,
             "Failed to write record ID in file '%s'\n",
-            VLR_file_name
+            VLR_filename
         );
         return 1;
     }
@@ -290,7 +290,7 @@ INSERT_RECORD:
         fprintf(
             stderr,
             "Failed to write record name length byte in file '%s'\n",
-            VLR_file_name
+            VLR_filename
         );
         return 1;
     }
@@ -305,7 +305,7 @@ INSERT_RECORD:
         fprintf(
             stderr,
             "Failed to write record name field in file '%s'\n",
-            VLR_file_name
+            VLR_filename
         );
         return 1;
     }
@@ -320,7 +320,7 @@ INSERT_RECORD:
         fprintf(
             stderr,
             "Failed to write record score field in file '%s'\n",
-            VLR_file_name
+            VLR_filename
         );
         return 1;
     }
@@ -335,7 +335,7 @@ INSERT_RECORD:
         fprintf(
             stderr,
             "Failed to write record year field in file '%s'\n",
-            VLR_file_name
+            VLR_filename
         );
         return 1;
     }
@@ -350,7 +350,7 @@ INSERT_RECORD:
         fprintf(
             stderr,
             "Failed to write record month field in file '%s'\n",
-            VLR_file_name
+            VLR_filename
         );
         return 1;
     }
@@ -365,7 +365,7 @@ INSERT_RECORD:
         fprintf(
             stderr,
             "Failed to write record day field in file '%s'\n",
-            VLR_file_name
+            VLR_filename
         );
         return 1;
     }
@@ -433,7 +433,7 @@ variable_record* access_VLR(
                 fprintf(
                     stderr,
                     "Failed to read record length byte before end of file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             }
             break;
@@ -449,7 +449,7 @@ variable_record* access_VLR(
             fprintf(
                 stderr,
                 "Failed to read record breadcrumb length in file '%s'\n",
-                VLR_file_name
+                VLR_filename
             );
             break;
         }
@@ -464,7 +464,7 @@ variable_record* access_VLR(
             fprintf(
                 stderr,
                 "Failed to read record ID in file '%s'\n",
-                VLR_file_name
+                VLR_filename
             );
             break;
         }
@@ -480,7 +480,7 @@ variable_record* access_VLR(
                 fprintf(
                     stderr,
                     "Failed to read record name length byte in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
                 break;
             }
@@ -496,7 +496,7 @@ variable_record* access_VLR(
                 fprintf(
                     stderr,
                     "Failed to read record name field in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
                 free(requested->name);
                 break;
@@ -512,7 +512,7 @@ variable_record* access_VLR(
                 fprintf(
                     stderr,
                     "Failed to read record score field in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
                 break;
             }
@@ -526,7 +526,7 @@ variable_record* access_VLR(
                 fprintf(
                     stderr,
                     "Failed to read record year field in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
                 break;
             }
@@ -540,7 +540,7 @@ variable_record* access_VLR(
                 fprintf(
                     stderr,
                     "Failed to read record month field in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
                 break;
             }
@@ -555,7 +555,7 @@ variable_record* access_VLR(
                 fprintf(
                     stderr,
                     "Failed to read record day field in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
                 break;
             }
@@ -589,7 +589,7 @@ variable_record* access_VLR(
                 fprintf(
                     stderr,
                     "Failed to seek to next record in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
                 break;
             }
@@ -627,7 +627,7 @@ int delete_VLR(uint32_t id) {
                 fprintf(
                     stderr,
                     "Failed to read record length byte before end of file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
                 return 1;
             } else {
@@ -645,7 +645,7 @@ int delete_VLR(uint32_t id) {
             fprintf(
                 stderr,
                 "Failed to read record breadcrumb length in file '%s'\n",
-                VLR_file_name
+                VLR_filename
             );
             return 1;
         }
@@ -660,7 +660,7 @@ int delete_VLR(uint32_t id) {
             fprintf(
                 stderr,
                 "Failed to read record ID in file '%s'\n",
-                VLR_file_name
+                VLR_filename
             );
             return 1;
         }
@@ -736,7 +736,7 @@ int delete_VLR(uint32_t id) {
                 fprintf(
                     stderr,
                     "Failed to seek to next record in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
                 return 1;
             }
@@ -784,7 +784,7 @@ void display_all_VLR() {
                 fprintf(
                     stderr,
                     "Failed to read record length byte before end of file '%s'",
-                    VLR_file_name
+                    VLR_filename
                 );
                 return;
             } else {
@@ -804,13 +804,13 @@ void display_all_VLR() {
                 fprintf(
                     stderr,
                     "Failed to read record breadcrumb length before end of file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             } else {
                 fprintf(
                     stderr,
                     "Incomplete record missing breadcrumb length in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             }
             return;
@@ -826,13 +826,13 @@ void display_all_VLR() {
                 fprintf(
                     stderr,
                     "Failed to read record ID before end of file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             } else {
                 fprintf(
                     stderr,
                     "Incomplete record missing ID field in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             }
             return;
@@ -850,7 +850,7 @@ void display_all_VLR() {
                 fprintf(
                     stderr,
                     "Failed to seek to next record in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
                 return;
             }
@@ -868,13 +868,13 @@ void display_all_VLR() {
                 fprintf(
                     stderr,
                     "Failed to read record name length before end of file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             } else {
                 fprintf(
                     stderr,
                     "Incomplete record missing name length field in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             }
             return;
@@ -891,13 +891,13 @@ void display_all_VLR() {
                 fprintf(
                     stderr,
                     "Failed to read record name length before end of file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             } else {
                 fprintf(
                     stderr,
                     "Incomplete record missing name length field in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             }
             return;
@@ -916,13 +916,13 @@ void display_all_VLR() {
                 fprintf(
                     stderr,
                     "Failed to read record score before end of file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             } else {
                 fprintf(
                     stderr,
                     "Incomplete record missing score field in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             }
             return;
@@ -939,13 +939,13 @@ void display_all_VLR() {
                 fprintf(
                     stderr,
                     "Failed to read record year before end of file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             } else {
                 fprintf(
                     stderr,
                     "Incomplete record missing year field in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             }
             return;
@@ -962,13 +962,13 @@ void display_all_VLR() {
                 fprintf(
                     stderr,
                     "Failed to read record month before end of file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             } else {
                 fprintf(
                     stderr,
                     "Incomplete record missing month field in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             }
             return;
@@ -985,13 +985,13 @@ void display_all_VLR() {
                 fprintf(
                     stderr,
                     "Failed to read record day before end of file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             } else {
                 fprintf(
                     stderr,
                     "Incomplete record missing day field in file '%s'\n",
-                    VLR_file_name
+                    VLR_filename
                 );
             }
             return;
@@ -1010,7 +1010,7 @@ void display_all_VLR() {
             fprintf(
                 stderr,
                 "Failed to seek to next record in file '%s'\n",
-                VLR_file_name
+                VLR_filename
             );
             return;
         }
@@ -1019,7 +1019,7 @@ void display_all_VLR() {
 }
 
 void generate_FLR() {
-    size_t names_filename_length = strlen(names_file_name);
+    size_t names_filename_length = strlen(names_filename);
     char names_file_path[DATA_DIR_PREFIX_STRING_LEGNTH + names_filename_length + 1];
     names_file_path[DATA_DIR_PREFIX_STRING_LEGNTH + names_filename_length] = '\0';
     strncpy(
@@ -1029,7 +1029,7 @@ void generate_FLR() {
     );
     strncpy(
         &names_file_path[DATA_DIR_PREFIX_STRING_LEGNTH],
-        names_file_name,
+        names_filename,
         names_filename_length
     );
     FILE* names_file = open_regular(names_file_path, O_RDWR, "rb+");
@@ -1037,7 +1037,7 @@ void generate_FLR() {
         fprintf(
             stderr,
             "Failed to read names file '%s': %s\n",
-            names_file_name, strerror(errno)
+            names_filename, strerror(errno)
         );
         return;
     }
@@ -1063,7 +1063,7 @@ void generate_FLR() {
             fprintf(
                 stderr,
                 "Failed to write record to file '%s'\n",
-                FLR_file_name
+                FLR_filename
             );
             free(new_record);
             if (fclose(names_file) == EOF) {
@@ -1093,7 +1093,7 @@ int main() {
     read_config();
     create_data_directory();
 
-    size_t FLR_filename_length = strlen(FLR_file_name);
+    size_t FLR_filename_length = strlen(FLR_filename);
     char FLR_file_path[DATA_DIR_PREFIX_STRING_LEGNTH + FLR_filename_length + 1];
     FLR_file_path[DATA_DIR_PREFIX_STRING_LEGNTH + FLR_filename_length] = '\0';
     strncpy(
@@ -1103,7 +1103,7 @@ int main() {
     );
     strncpy(
         &FLR_file_path[DATA_DIR_PREFIX_STRING_LEGNTH],
-        FLR_file_name,
+        FLR_filename,
         FLR_filename_length
     );
     FLR_file = open_regular(FLR_file_path, O_RDWR, "rb+");
@@ -1129,16 +1129,16 @@ int main() {
     }
 
     VLR_file = fopen(
-        VLR_file_name, "rb+"
+        VLR_filename, "rb+"
     );
     if (!VLR_file) {
         // File does not exist
         printf(
             "Creating file '%s' . . .\n",
-            VLR_file_name
+            VLR_filename
         );
         VLR_file = fopen(
-            VLR_file_name, "wb+"
+            VLR_filename, "wb+"
         );
         if (file_head_breadcrumb != ZERO_BREADCRUMB) {
             fprintf(
@@ -1154,7 +1154,7 @@ int main() {
         fflush(VLR_file);
         printf(
             "Created file '%s'\n\n",
-            VLR_file_name
+            VLR_filename
         );
     } else {
         if (
@@ -2009,7 +2009,7 @@ int main() {
                         fflush(VLR_file);
                         // Open in write mode which truncates
                         VLR_file = fopen(
-                            VLR_file_name, "wb+"
+                            VLR_filename, "wb+"
                         );
                         file_head_breadcrumb = ZERO_BREADCRUMB;
                         fwrite(
@@ -2037,7 +2037,7 @@ EXIT:
         fprintf(
             stderr,
             "Failed to close file '%s'\n",
-            FLR_file_name
+            FLR_filename
         );
         return EXIT_FAILURE;
     }
@@ -2051,7 +2051,7 @@ EXIT:
         fprintf(
             stderr,
             "Failed to close file '%s'\n",
-            VLR_file_name
+            VLR_filename
         );
         return EXIT_FAILURE;
     }
