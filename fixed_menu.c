@@ -1,6 +1,6 @@
 #include "fixed_menu.h"
 
-void erase_FLR_file(void) {
+void erase_FLR_file_menu(void) {
     printf("THIS IS DANGEROUS, are you sure ? \n");
     printf("0 - No\n");
     printf("1 - Yes\n");
@@ -395,7 +395,7 @@ int display_FLR_menu(void) {
             display_all_FLR();
             printf("\n");
         } else if (choice == 6) {
-            erase_FLR_file();
+            erase_FLR_file_menu();
         } else {
             printf("Invalid choice %d\n", choice);
             printf("Please try again\n\n");
