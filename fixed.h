@@ -2,12 +2,11 @@
 #define FIXED_H
 
 #include "common.h"
-#include <linux/btrfs.h>
 
 extern FILE* FLR_file;
 extern char* FLR_filepath;
 
-#define MAX_NAME_FIELD_LENGTH 16 // 15 characters + \0 character
+#define FLR_NAME_FIELD_LENGTH 16 // 15 characters + \0 character
 
 // Fixed length records:
 // ID: 4 bytes
@@ -21,7 +20,7 @@ extern char* FLR_filepath;
 typedef struct {
     // uint8_t, uint16_t, uint32_t are defined in <stdint.h>, line 1
     uint32_t id; // Unsigned 32-bit (4 bytes) integer
-    char name[MAX_NAME_FIELD_LENGTH]; // 16 bytes, MAX_NAME_FIELD_LENGTH is 16, line 6
+    char name[FLR_NAME_FIELD_LENGTH]; // 16 bytes, FLR_NAME_FIELD_LENGTH is 16, line 6
     uint8_t score; // 8-bit (1 byte) unsigned integer
     uint16_t year; // 16-bit (2 bytes) unsigned integer
     uint8_t month; // 8-bit (1 byte) unsigned integer

@@ -204,9 +204,9 @@ int update_FLR_menu(void) {
                     return 0;
                 }
             }
-            int cmp = strncmp(id_record->name, new_name, MAX_NAME_FIELD_LENGTH);
+            int cmp = strncmp(id_record->name, new_name, FLR_NAME_FIELD_LENGTH);
             if (cmp) {
-                strncpy(id_record->name, new_name, MAX_NAME_FIELD_LENGTH);
+                strncpy(id_record->name, new_name, FLR_NAME_FIELD_LENGTH);
                 if (!update_values) update_values = cmp;
             }
         } else if (choice == 3) {
