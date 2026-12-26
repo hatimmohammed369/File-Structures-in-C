@@ -42,5 +42,6 @@ int add_FLR(
 );
 fixed_record* access_FLR(uint32_t id);
 void display_all_FLR();
+void generate_FLR(void);
 
 #endif
