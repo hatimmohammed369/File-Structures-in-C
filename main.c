@@ -1430,51 +1430,7 @@ int main() {
                     free(id_record);
                     printf("\n");
                 } else if (choice == 3) {
-                    // Delete record by ID
-                    printf("Fixed length records -> delete record\n");
-                    int64_t requested_id;
-                    while (true) {
-                        printf("Enter record ID > ");
-                        scanf("%ld", &requested_id);
-                        if (requested_id <= 0) printf("ID must be positive\n");
-                        else break;
-                    }
-                    fixed_record* requested_record =
-                        access_FLR(requested_id);
-                    if (!requested_record) {
-                        fprintf(
-                            stderr,
-                            "Deletion failed, no record with ID %lu exists\n\n",
-                            requested_id
-                        );
-                        free(requested_record);
-                        goto FIXED_LENGTH_RECORDS_MENU;
-                    }
-                    printf("Requested record to be delete:\n");
-                    print_FLR(requested_record);
-                    printf("Confirm record deletion ?\n");
-                    printf("0 - No\n");
-                    printf("1 - Yes\n");
-                    printf("> ");
-                    scanf("%d", &choice);
-                    if (choice == 0) {
-                        printf("Deletion aborted\n\n");
-                        goto FIXED_LENGTH_RECORDS_MENU;
-                    }
-                    // Seek back to beginning of record
-                    fseek(
-                        FLR_file,
-                        -FIXED_LENGTH_RECORD_SIZE,
-                        SEEK_CUR
-                    );
-                    // Set ID field to 0
-                    fwrite(
-                        &DELETED_RECORD_ID, 1,
-                        sizeof(uint32_t), FLR_file
-                    );
-                    // Immediately write to file
-                    fflush(FLR_file);
-                    printf("Record deleted successfully\n\n");
+                    delete_FLR_menu();
                 } else if (choice == 4) {
                     access_FLR_menu();
                 } else if (choice == 5) {

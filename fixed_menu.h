@@ -5,5 +5,6 @@
 
 void erase_FLR_file(void);
 void access_FLR_menu(void);
+void delete_FLR_menu(void);
 
 #endif
