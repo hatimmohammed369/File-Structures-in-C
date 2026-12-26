@@ -14,24 +14,6 @@
 #define VLR_HEADER \
     (sizeof(uint8_t) + sizeof(uint32_t)) // Length byte + breadcrumb 4-bytes unsigned integer
 
-char* read_string() {
-    char *buffer = NULL;
-    size_t capacity;
-    ssize_t nread;
-    if ((nread = getline(&buffer, &capacity, stdin)) != -1) {
-        const char* end = buffer + capacity;
-        for (char* p = buffer; ; p++) {
-            if (*p == '\n') {
-                for (; p != end ; p++) *p = '\0';
-                break;
-            }
-        }
-    } else {
-        free(buffer);
-    }
-    return buffer;
-}
-
 // File structure:
 // FILE HEAD EXTERNAL FRAGMENTATION 4-BYTES COUNTER|RECORD LENGTH BYTE|BREADCRUMB LENGTH 4 BYTES|DATA BYTES|BREADCRUMB BYTES
 static FILE* VLR_file;

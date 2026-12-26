@@ -367,6 +367,24 @@ READ_CONFIG_CLEANUP_ON_ERROR:
     exit(EXIT_FAILURE);
 }
 
+char* read_string(void) {
+    char *buffer = NULL;
+    size_t capacity;
+    ssize_t nread;
+    if ((nread = getline(&buffer, &capacity, stdin)) != -1) {
+        const char* end = buffer + capacity;
+        for (char* p = buffer; ; p++) {
+            if (*p == '\n') {
+                for (; p != end ; p++) *p = '\0';
+                break;
+            }
+        }
+    } else {
+        free(buffer);
+    }
+    return buffer;
+}
+
 void create_data_directory() {
     if (
         mkdir(DATA_DIR, DATA_DIR_MODE) == -1 &&

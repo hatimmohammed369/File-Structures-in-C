@@ -54,6 +54,8 @@ extern char* VLR_filename;
 FILE* open_regular(const char* path, int open_flags, const char* fdopen_mode);
 void read_config();
 
+char* read_string(void);
+
 #define DATA_DIR "data"
 #define DATA_DIR_MODE 0755
 void create_data_directory();
