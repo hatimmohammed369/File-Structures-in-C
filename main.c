@@ -33,7 +33,7 @@ typedef struct {
     uint32_t breadcrumb; // external fragement following this record
     uint32_t id;
     uint8_t name_bytes; // number of characters + 1 (null character)
-    char *name;
+    char* name;
     uint8_t score;
     uint16_t year;
     uint8_t month;
@@ -395,8 +395,8 @@ INSERT_RECORD:
 
 variable_record* access_VLR(
     uint32_t id,
-    long *last_non_deleted_record_breadcrumb_offset,
-    uint32_t *last_non_deleted_record_breadcrumb
+    long* last_non_deleted_record_breadcrumb_offset,
+    uint32_t* last_non_deleted_record_breadcrumb
 ) {
     // Move to fifth byte in file
     // First 4 bytes are external fragmentation at file head
@@ -749,7 +749,7 @@ void display_all_VLR() {
 
     uint32_t id;
     uint8_t name_bytes;
-    char *name;
+    char* name;
     uint8_t score;
     uint16_t year;
     uint8_t month;
@@ -1028,7 +1028,7 @@ void generate_FLR() {
     size_t capacity;
     ssize_t nread;
     int id = 1;
-    fixed_record *new_record = calloc(1, FIXED_LENGTH_RECORD_SIZE);
+    fixed_record* new_record = calloc(1, FIXED_LENGTH_RECORD_SIZE);
     while ((nread = getline(&name, &capacity, names_file)) != -1) {
         new_record->id = id++;
         strncpy(&(new_record->name[0]), name, nread);

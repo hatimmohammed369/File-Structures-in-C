@@ -112,7 +112,7 @@ int add_FLR(
     }
 
     // Write new record
-    fixed_record *new_record = calloc(1, FIXED_LENGTH_RECORD_SIZE);
+    fixed_record* new_record = calloc(1, FIXED_LENGTH_RECORD_SIZE);
     new_record->id = id;
     strncpy(&(new_record->name[0]), name, strlen(name));
     new_record->score = score;
