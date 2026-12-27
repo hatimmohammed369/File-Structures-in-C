@@ -1,48 +1,10 @@
-// Name: Hatim Muhammed Sulaiman Abd-Al-Rahman
-// ID: 19-502
-// Department: Computer Science Mathematics
-
-// breadcrumb: external fragmentation
 #include "fixed_menu.h"
+#include "variable.h"
 
 // FLR: Fixed Length Record(s)
 
-// ------------------------------------------------------------------------
 // VLR: Variable Length Record(s)
-
-#define VLR_FIXED_PARTS 10 // id, name_bytes, score, year, month, day
-#define VLR_HEADER \
-    (sizeof(uint8_t) + sizeof(uint32_t)) // Length byte + breadcrumb 4-bytes unsigned integer
-
-// File structure:
-// FILE HEAD EXTERNAL FRAGMENTATION 4-BYTES COUNTER|RECORD LENGTH BYTE|BREADCRUMB LENGTH 4 BYTES|DATA BYTES|BREADCRUMB BYTES
-static FILE* VLR_file;
-
-// Variable length records:
-// ID: 4 bytes
-// name_bytes: 1 byte (characters + \0)
-// Name: 8 bytes
-// Score: 1 byte
-// Year: 2 bytes
-// Month: 1 byte
-// Day: 1 byte
-// RECORD = 18 BYTES
-#pragma pack(push, 1)
-typedef struct {
-    uint8_t length; // 4 (ID) + 1 (name length byte) + Name field bytes + 1 (score) + 2 (year) + 1 (month) + 1 (day)
-    uint32_t breadcrumb; // external fragement following this record
-    uint32_t id;
-    uint8_t name_bytes; // number of characters + 1 (null character)
-    char* name;
-    uint8_t score;
-    uint16_t year;
-    uint8_t month;
-    uint8_t day;
-} variable_record;
-#pragma pack(pop)
-
-static const uint32_t ZERO_BREADCRUMB = 0;
-static uint32_t file_head_breadcrumb = ZERO_BREADCRUMB;
+// VLR breadcrumb: external fragmentation
 
 // -1 : Can not add record, given already (id) exists
 // 0 : Success
