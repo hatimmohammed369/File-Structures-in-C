@@ -966,51 +966,7 @@ int main() {
     read_config();
     create_data_directory();
     open_FLR_file();
-
-    VLR_file = fopen(
-        VLR_filename, "rb+"
-    );
-    if (!VLR_file) {
-        // File does not exist
-        printf(
-            "Creating file '%s' . . .\n",
-            VLR_filename
-        );
-        VLR_file = fopen(
-            VLR_filename, "wb+"
-        );
-        if (file_head_breadcrumb != ZERO_BREADCRUMB) {
-            fprintf(
-                stderr,
-                "File head breadcrumb is not 0\n"
-            );
-        }
-        fwrite(
-            &file_head_breadcrumb, 1,
-            sizeof(uint32_t), VLR_file
-        );
-        // Immediately write to file
-        fflush(VLR_file);
-        printf(
-            "Created file '%s'\n\n",
-            VLR_filename
-        );
-    } else {
-        if (
-            fread(
-                &file_head_breadcrumb, 1,
-                sizeof(uint32_t), VLR_file
-            ) != sizeof(uint32_t)
-        ) {
-            rewind(VLR_file);
-            fwrite(
-                &file_head_breadcrumb, 1,
-                sizeof(uint32_t), VLR_file
-            );
-            // Immediately write to file
-            fflush(VLR_file);
-        }
-    }
+    open_VLR_file();
 
     while (true) {
     MAIN_MENU:

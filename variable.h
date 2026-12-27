@@ -10,6 +10,7 @@
 // File structure:
 // FILE HEAD EXTERNAL FRAGMENTATION 4-BYTES COUNTER|RECORD LENGTH BYTE|BREADCRUMB LENGTH 4 BYTES|DATA BYTES|BREADCRUMB BYTES
 extern FILE* VLR_file;
+extern char* VLR_filepath;
 
 // Variable length records:
 // ID: 4 bytes
@@ -37,5 +38,6 @@ typedef struct {
 extern const uint32_t ZERO_BREADCRUMB;
 extern uint32_t file_head_breadcrumb;
 
+void open_VLR_file(void);
 
 #endif
