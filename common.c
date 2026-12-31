@@ -392,7 +392,7 @@ int read_string(char* string, ssize_t* string_length) {
     return 0;
 }
 
-void create_data_directory() {
+int create_data_directory(void) {
     if (
         mkdir(DATA_DIR, DATA_DIR_MODE) == -1 &&
         errno != EEXIST
@@ -402,6 +402,7 @@ void create_data_directory() {
             "Failed to create data files directory '%s': %s\n",
             DATA_DIR, strerror(errno)
         );
-        exit(EXIT_FAILURE);
+        return OPERATION_ERROR;
     }
+    return OPERATION_SUCCESSFUL;
 }

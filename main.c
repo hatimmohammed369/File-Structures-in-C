@@ -18,7 +18,10 @@ int main() {
     if (ret == OPERATION_UNSUCCESSFUL || ret == OPERATION_ERROR)
         return EXIT_FAILURE;
 
-    create_data_directory();
+    ret = create_data_directory();
+    if (ret == OPERATION_UNSUCCESSFUL || ret == OPERATION_ERROR)
+        return EXIT_FAILURE;
+
     open_FLR_file();
     open_VLR_file();
     while (true) {
