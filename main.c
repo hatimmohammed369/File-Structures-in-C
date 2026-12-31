@@ -1,10 +1,14 @@
+#include "common.h"
 #include "fixed_menu.h"
 #include "variable_menu.h"
 
 // FLR: Fixed Length Record(s)
-
 // VLR: Variable Length Record(s)
 // VLR breadcrumb: external fragmentation
+
+#define CHOICE_FLR_MENU 1
+#define CHOICE_VLR_MENU 2
+#define CHOICE_EXIT 0
 
 int main() {
     read_config();
@@ -12,6 +16,7 @@ int main() {
     open_FLR_file();
     open_VLR_file();
 
+    int ret;
     while (true) {
     MAIN_MENU:
         printf("Choose your file structure:\n");
@@ -20,16 +25,23 @@ int main() {
         printf("0 - Exit program\n");
         printf("> ");
         scanf("%d", &choice);
-        if (choice == 1 || choice == 2) printf("\n");
+        if (choice == CHOICE_FLR_MENU || choice == CHOICE_VLR_MENU)
+            printf("\n");
 
-        if (choice == 0) goto EXIT;
-        else if (choice == 1) {
-            if (display_FLR_menu() == 0) goto EXIT;
-        } else if (choice == 2) {
-            display_VLR_menu();
-        } else {
-            printf("Invalid choice %d\n", choice);
-            printf("Please try again\n\n");
+        switch (choice) {
+            case CHOICE_EXIT:
+                goto EXIT;
+            case CHOICE_FLR_MENU:
+                ret = display_FLR_menu();
+                if (ret == 0) goto EXIT;
+                break;
+            case CHOICE_VLR_MENU:
+                ret = display_VLR_menu();
+                if (ret == 0) goto EXIT;
+                break;
+            default:
+                printf("Invalid choice %d\n", choice);
+                printf("Please try again\n\n");
         }
     }
 
