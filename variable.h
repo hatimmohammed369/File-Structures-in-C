@@ -55,4 +55,6 @@ int delete_VLR(uint32_t id);
 
 void print_VLR(const variable_record* r);
 
+void display_all_VLR(void);
+
 #endif

@@ -765,3 +765,265 @@ void print_VLR(const variable_record* r) {
     printf("Month: %u\n", r->month);
     printf("Day: %u\n", r->day);
 }
+
+void display_all_VLR(void) {
+    // Move to fifth byte in file
+    // First 4 bytes are external fragmentation at file head
+    fseek(VLR_file, 4L, SEEK_SET);
+
+    printf("################################################################\n");
+    uint8_t length;
+    uint32_t breadcrumb;
+
+    uint32_t id;
+    uint8_t name_bytes;
+    char* name;
+    uint8_t score;
+    uint16_t year;
+    uint8_t month;
+    uint8_t day;
+
+    while (true) {
+        if (
+            fread(
+                &length, 1,
+                sizeof(uint8_t), VLR_file
+            ) != sizeof(uint8_t)
+        ) {
+            if (!feof(VLR_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record length byte before end of file '%s'",
+                    VLR_filename
+                );
+                return;
+            } else {
+                // End of file
+                // stop
+                break;
+            }
+        }
+
+        if (
+            fread(
+                &breadcrumb, 1,
+                sizeof(uint32_t), VLR_file
+            ) != sizeof(uint32_t)
+        ) {
+            if (!feof(VLR_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record breadcrumb length before end of file '%s'\n",
+                    VLR_filename
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing breadcrumb length in file '%s'\n",
+                    VLR_filename
+                );
+            }
+            return;
+        }
+
+        if (
+            fread(
+                &id, 1,
+                sizeof(uint32_t), VLR_file
+            ) != sizeof(uint32_t)
+        ) {
+            if (!feof(VLR_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record ID before end of file '%s'\n",
+                    VLR_filename
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing ID field in file '%s'\n",
+                    VLR_filename
+                );
+            }
+            return;
+        }
+
+        if (id == DELETED_RECORD_ID) {
+            // Seek over data and breadcrumb
+            if (
+                fseek(
+                    VLR_file,
+                    (length-sizeof(uint32_t/*id*/))+breadcrumb,
+                    SEEK_CUR
+                ) != FSEEK_CALL_SUCCESSFUL
+            ) {
+                fprintf(
+                    stderr,
+                    "Failed to seek to next record in file '%s'\n",
+                    VLR_filename
+                );
+                return;
+            }
+            continue;
+        }
+        printf("ID: %u\n", id);
+
+        if (
+            fread(
+                &name_bytes, 1,
+                sizeof(uint8_t), VLR_file
+            ) != sizeof(uint8_t)
+        ) {
+            if (!feof(VLR_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record name length before end of file '%s'\n",
+                    VLR_filename
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing name length field in file '%s'\n",
+                    VLR_filename
+                );
+            }
+            return;
+        }
+        name = calloc(1, name_bytes);
+
+        if (
+            fread(
+                name, 1,
+                name_bytes, VLR_file
+            ) != name_bytes
+        ) {
+            if (!feof(VLR_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record name length before end of file '%s'\n",
+                    VLR_filename
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing name length field in file '%s'\n",
+                    VLR_filename
+                );
+            }
+            return;
+        }
+        name[name_bytes] = '\0';
+        printf("Name: %s\n", name);
+        free(name);
+
+        if (
+            fread(
+                &score, 1,
+                sizeof(uint8_t), VLR_file
+            ) != sizeof(uint8_t)
+        ) {
+            if (!feof(VLR_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record score before end of file '%s'\n",
+                    VLR_filename
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing score field in file '%s'\n",
+                    VLR_filename
+                );
+            }
+            return;
+        }
+        printf("Score: %d\n", score);
+
+        if (
+            fread(
+                &year, 1,
+                sizeof(uint16_t), VLR_file
+            ) != sizeof(uint16_t)
+        ) {
+            if (!feof(VLR_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record year before end of file '%s'\n",
+                    VLR_filename
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing year field in file '%s'\n",
+                    VLR_filename
+                );
+            }
+            return;
+        }
+        printf("Year: %d\n", year);
+
+        if (
+            fread(
+                &month, 1,
+                sizeof(uint8_t), VLR_file
+            ) != sizeof(uint8_t)
+        ) {
+            if (!feof(VLR_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record month before end of file '%s'\n",
+                    VLR_filename
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing month field in file '%s'\n",
+                    VLR_filename
+                );
+            }
+            return;
+        }
+        printf("Month: %d\n", month);
+
+        if (
+            fread(
+                &day, 1,
+                sizeof(uint8_t), VLR_file
+            ) != sizeof(uint8_t)
+        ) {
+            if (!feof(VLR_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record day before end of file '%s'\n",
+                    VLR_filename
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing day field in file '%s'\n",
+                    VLR_filename
+                );
+            }
+            return;
+        }
+        printf("Day: %d\n", day);
+        printf("----------------------------------------------------------------\n");
+
+        // Seek over breadcrumb
+        if (
+            fseek(
+                VLR_file,
+                breadcrumb,
+                SEEK_CUR
+            ) != FSEEK_CALL_SUCCESSFUL
+        ) {
+            fprintf(
+                stderr,
+                "Failed to seek to next record in file '%s'\n",
+                VLR_filename
+            );
+            return;
+        }
+    }
+    printf("################################################################\n");
+}
