@@ -1,5 +1,4 @@
 #include "variable.h"
-#include "common.h"
 
 FILE* VLR_file = NULL;
 char* VLR_filepath = NULL;

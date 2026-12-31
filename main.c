@@ -1,6 +1,4 @@
-#include "common.h"
 #include "fixed_menu.h"
-#include "variable.h"
 #include "variable_menu.h"
 
 // FLR: Fixed Length Record(s)
