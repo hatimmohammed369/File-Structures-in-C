@@ -53,4 +53,6 @@ variable_record* access_VLR(
 
 int delete_VLR(uint32_t id);
 
+void print_VLR(const variable_record* r);
+
 #endif

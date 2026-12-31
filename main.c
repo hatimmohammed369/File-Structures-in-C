@@ -6,15 +6,6 @@
 // VLR: Variable Length Record(s)
 // VLR breadcrumb: external fragmentation
 
-void print_VLR(const variable_record* r) {
-    printf("ID: %u\n", r->id);
-    printf("Name: %s\n", r->name);
-    printf("Score: %u\n", r->score);
-    printf("Year: %u\n", r->year);
-    printf("Month: %u\n", r->month);
-    printf("Day: %u\n", r->day);
-}
-
 void display_all_VLR() {
     // Move to fifth byte in file
     // First 4 bytes are external fragmentation at file head
