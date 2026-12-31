@@ -1,5 +1,6 @@
 #include "common.h"
 #include "fixed_menu.h"
+#include "variable.h"
 #include "variable_menu.h"
 
 // FLR: Fixed Length Record(s)
@@ -57,21 +58,9 @@ int main() {
     }
 
 EXIT:
-    close_FLR_file();
-
-    rewind(VLR_file);
-    fwrite(
-        &file_head_breadcrumb, 1,
-        sizeof(uint32_t), VLR_file
+    return (
+        close_FLR_file() == OPERATION_SUCCESSFUL &&
+        close_VLR_file() == OPERATION_SUCCESSFUL ?
+        EXIT_SUCCESS : EXIT_FAILURE
     );
-    if (fclose(VLR_file) == EOF) {
-        fprintf(
-            stderr,
-            "Failed to close file '%s'\n",
-            VLR_filename
-        );
-        return EXIT_FAILURE;
-    }
-
-    return EXIT_SUCCESS;
 }

@@ -1,4 +1,5 @@
 #include "variable.h"
+#include "common.h"
 
 FILE* VLR_file = NULL;
 char* VLR_filepath = NULL;
@@ -1026,4 +1027,21 @@ void display_all_VLR(void) {
         }
     }
     printf("################################################################\n\n");
+}
+
+int close_VLR_file(void) {
+    rewind(VLR_file);
+    fwrite(
+        &file_head_breadcrumb, 1,
+        sizeof(uint32_t), VLR_file
+    );
+    if (fclose(VLR_file) == EOF) {
+        fprintf(
+            stderr,
+            "Failed to close file '%s'\n",
+            VLR_filename
+        );
+        return OPERATION_ERROR;
+    }
+    return OPERATION_SUCCESSFUL;
 }

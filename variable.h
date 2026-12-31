@@ -57,4 +57,6 @@ void print_VLR(const variable_record* r);
 
 void display_all_VLR(void);
 
+int close_VLR_file(void);
+
 #endif
