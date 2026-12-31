@@ -5,4 +5,6 @@
 
 void erase_VLR_file_menu(void);
 
+void access_VLR_menu(void);
+
 #endif
