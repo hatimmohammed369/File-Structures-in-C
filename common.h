@@ -54,7 +54,8 @@ extern char* FLR_filename;
 extern char* VLR_filename;
 
 FILE* open_regular(const char* path, int open_flags, const char* fdopen_mode);
-void read_config();
+
+int read_config(void);
 
 int read_string(char* string, ssize_t* string_length);
 

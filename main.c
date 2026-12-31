@@ -12,12 +12,15 @@
 #define CHOICE_EXIT 0
 
 int main() {
-    read_config();
+    int ret;
+
+    ret = read_config();
+    if (ret == OPERATION_UNSUCCESSFUL || ret == OPERATION_ERROR)
+        return EXIT_FAILURE;
+
     create_data_directory();
     open_FLR_file();
     open_VLR_file();
-
-    int ret;
     while (true) {
     MAIN_MENU:
         printf("Choose your file structure:\n");

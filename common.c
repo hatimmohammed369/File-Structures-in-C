@@ -53,7 +53,7 @@ FILE* open_regular(const char* path, int open_flags, const char* fdopen_mode) {
     return file_ptr;
 }
 
-void read_config() {
+int read_config(void) {
     FILE* config_file = open_regular(CONFIG_FILE, O_RDONLY, "r");
     if (!config_file) {
         fprintf(
@@ -61,7 +61,7 @@ void read_config() {
             "Failed to open config file '%s': %s\n",
             CONFIG_FILE, strerror(errno)
         );
-        exit(EXIT_FAILURE);
+        return OPERATION_ERROR;
     }
 
     char* line = NULL;
@@ -298,7 +298,7 @@ CHECK_LABELS:
     ) {
         fclose(config_file);
         free(line);
-        return;
+        return OPERATION_SUCCESSFUL;
     }
 
     fprintf(
@@ -366,7 +366,7 @@ READ_CONFIG_CLEANUP_ON_ERROR:
     free(names_filename);
     free(FLR_filename);
     free(VLR_filename);
-    exit(EXIT_FAILURE);
+    return OPERATION_ERROR;
 }
 
 int read_string(char* string, ssize_t* string_length) {
