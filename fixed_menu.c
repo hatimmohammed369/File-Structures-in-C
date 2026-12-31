@@ -393,7 +393,6 @@ int display_FLR_menu(void) {
             access_FLR_menu();
         } else if (choice == 5) {
             display_all_FLR();
-            printf("\n");
         } else if (choice == 6) {
             erase_FLR_file_menu();
         } else {
