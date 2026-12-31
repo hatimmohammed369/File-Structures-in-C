@@ -71,3 +71,352 @@ void open_VLR_file(void) {
         }
     }
 }
+
+// -1 : Can not add record, given already (id) exists
+// 0 : Success
+// else : error
+int add_VLR(
+    uint32_t id, const char* name, uint8_t score,
+    uint16_t year, uint8_t month, uint8_t day
+) {
+    // Move to fifth byte in file
+    // First 4 bytes are external fragmentation at file head
+    fseek(VLR_file, 4L, SEEK_SET);
+
+    size_t name_bytes = strlen(name);
+    uint8_t new_record_length =
+        VLR_FIXED_PARTS + name_bytes;
+    uint8_t current_record_length = 0;
+    uint32_t current_record_breadcrumb = 0;
+    uint32_t new_record_breadcrumb = 0;
+
+    long last_non_deleted_record_breadcrumb_offset = -1;
+    uint32_t last_non_deleted_record_breadcrumb = 0;
+
+    if (file_head_breadcrumb >= VLR_HEADER + new_record_length) {
+        new_record_breadcrumb =
+            file_head_breadcrumb -
+            (VLR_HEADER + new_record_length);
+        goto INSERT_RECORD;
+    }
+
+    while (true) {
+        // 1 - Read record length byte
+        if (
+            fread(&current_record_length, 1, sizeof(uint8_t), VLR_file) !=
+            sizeof(uint8_t)
+        ) {
+            if (!feof(VLR_file)) {
+                // Failed to read record length before end of file
+                fprintf(
+                    stderr,
+                    "Failed to read record length byte before end of file '%s'\n",
+                    VLR_filename
+                );
+                return 1;
+            } else {
+                // End of File
+                // Append new record
+                break;
+            }
+        }
+
+        // 2 - Read breadcrumb length
+        if (fread(&current_record_breadcrumb, 1, sizeof(uint32_t), VLR_file) != sizeof(uint32_t)) {
+            if (!feof(VLR_file)) {
+                // Failed to read record breadcrumb length before end of file
+                fprintf(
+                    stderr,
+                    "Failed to read record breadcrumb length before end of file '%s'\n",
+                    VLR_filename
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing breadcrumb length in file '%s'\n",
+                    VLR_filename
+                );
+            }
+            return 1;
+        }
+
+        // 3 - Read ID field
+        uint32_t current_id;
+        if (fread(&current_id, 1, sizeof(uint32_t), VLR_file) != sizeof(uint32_t)) {
+            if (!feof(VLR_file)) {
+                // Failed to read record ID before end of file
+                fprintf(
+                    stderr,
+                    "Failed to read record ID before end of file '%s'\n",
+                    VLR_filename
+                );
+            } else {
+                fprintf(
+                    stderr,
+                    "Incomplete record missing ID in file '%s'\n",
+                    VLR_filename
+                );
+            }
+            return 1;
+        }
+
+        if (current_id == id) {
+            // Record already exists
+            return -1;
+        } else if (
+            current_id != DELETED_RECORD_ID &&
+            current_record_breadcrumb >= VLR_HEADER + new_record_length
+        ) {
+            new_record_breadcrumb =
+                current_record_breadcrumb -
+                (VLR_HEADER + new_record_length);
+            // Seek back to set breadcrumb to 0
+            fseek(
+                VLR_file,
+                -(sizeof(uint32_t/*ID*/) + sizeof(uint32_t/*to first byte in breadcrumb*/)),
+                SEEK_CUR
+            );
+            fwrite(
+                &ZERO_BREADCRUMB, 1,
+                sizeof(uint32_t), VLR_file
+            );
+            // Immediately write to file
+            fflush(VLR_file);
+            // Seek over all data bytes to first byte in breadcrumb
+            if (
+                fseek(
+                    VLR_file,
+                    current_record_length,
+                    SEEK_CUR
+                ) != FSEEK_CALL_SUCCESSFUL
+            ) {
+                fprintf(
+                    stderr,
+                    "Failed to seek over record data bytes in file '%s'",
+                    VLR_filename
+                );
+                return 1;
+            }
+            break;
+        } else if (
+            current_id == DELETED_RECORD_ID &&
+            new_record_length <= current_record_length + current_record_breadcrumb
+        ) {
+            new_record_breadcrumb =
+                (current_record_length + current_record_breadcrumb) -
+                new_record_length;
+            long steps = 0;
+            // Seek back to overwrite this deleted record
+            steps += sizeof(uint32_t); // Seek over ID
+            steps += sizeof(uint32_t); // Seek over breadcrumb 4 bytes
+            steps += sizeof(uint8_t); // Seek to record length byte
+            steps *= -1; // Seek backwards
+            fseek(VLR_file, steps, SEEK_CUR);
+            break;
+        } else {
+            // No enough space
+            // Seek to next record
+            if (current_id != DELETED_RECORD_ID) {
+                last_non_deleted_record_breadcrumb_offset =
+                    ftell(VLR_file) -
+                    (sizeof(uint32_t/*breadcrumb*/) + sizeof(uint32_t/*ID*/));
+                last_non_deleted_record_breadcrumb = current_record_breadcrumb;
+            }
+            long steps = 0;
+            // Seek over remaining record date bytes
+            steps += (current_record_length - sizeof(uint32_t))/*we consumed ID*/;
+            steps += current_record_breadcrumb; // Seek over breadcrumb
+            if (
+                fseek(
+                    VLR_file,
+                    steps,
+                    SEEK_CUR
+                ) != FSEEK_CALL_SUCCESSFUL
+            ) {
+                fprintf(
+                    stderr,
+                    "Failed to seek to next record in file '%s'\n",
+                    VLR_filename
+                );
+                return 1;
+            }
+        }
+    }
+
+INSERT_RECORD:
+    // Write record length byte
+    if (
+        fwrite(
+            &new_record_length, 1,
+            sizeof(uint8_t), VLR_file
+        ) != sizeof(uint8_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record length byte in file '%s'\n",
+            VLR_filename
+        );
+        return 1;
+    }
+
+    // Write breadcrumb length
+    if (
+        fwrite(
+            &new_record_breadcrumb, 1,
+            sizeof(uint32_t), VLR_file
+        ) != sizeof(uint32_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record breadcrumb 4 bytes in file '%s'\n",
+            VLR_filename
+        );
+        return 1;
+    }
+
+    // Write record data
+    // 1 - ID
+    if (
+        fwrite(
+            &id, 1,
+            sizeof(uint32_t), VLR_file
+        ) != sizeof(uint32_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record ID in file '%s'\n",
+            VLR_filename
+        );
+        return 1;
+    }
+
+    // 2 - Name length field
+    if (
+        fwrite(
+            &name_bytes, 1,
+            sizeof(uint8_t), VLR_file
+        ) != sizeof(uint8_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record name length byte in file '%s'\n",
+            VLR_filename
+        );
+        return 1;
+    }
+
+    // 3 - Name
+    if (
+        fwrite(
+            name, 1,
+            name_bytes, VLR_file
+        ) != name_bytes
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record name field in file '%s'\n",
+            VLR_filename
+        );
+        return 1;
+    }
+
+    // 4 - Score
+    if (
+        fwrite(
+            &score, 1,
+            sizeof(uint8_t), VLR_file
+        ) != sizeof(uint8_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record score field in file '%s'\n",
+            VLR_filename
+        );
+        return 1;
+    }
+
+    // 5 - Year
+    if (
+        fwrite(
+            &year, 1,
+            sizeof(uint16_t), VLR_file
+        ) != sizeof(uint16_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record year field in file '%s'\n",
+            VLR_filename
+        );
+        return 1;
+    }
+
+    // 6 - Month
+    if (
+        fwrite(
+            &month, 1,
+            sizeof(uint8_t), VLR_file
+        ) != sizeof(uint8_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record month field in file '%s'\n",
+            VLR_filename
+        );
+        return 1;
+    }
+
+    // 7 - Day
+    if (
+        fwrite(
+            &day, 1,
+            sizeof(uint8_t), VLR_file
+        ) != sizeof(uint8_t)
+    ) {
+        fprintf(
+            stderr,
+            "Failed to write record day field in file '%s'\n",
+            VLR_filename
+        );
+        return 1;
+    }
+
+    // Reset breadcrumb of last non-deleted record before this new record
+    if (last_non_deleted_record_breadcrumb_offset == -1) {
+        // No non-deleted records preceede this new record
+        // Use 4-bytes file head fragmentation field
+        file_head_breadcrumb = ZERO_BREADCRUMB;
+        rewind(VLR_file);
+        fwrite(
+            &file_head_breadcrumb, 1,
+            sizeof(uint32_t), VLR_file
+        );
+    } else {
+        fseek(
+            VLR_file,
+            last_non_deleted_record_breadcrumb_offset - ftell(VLR_file),
+            SEEK_CUR
+        );
+        uint32_t used =
+            VLR_HEADER +
+            new_record_length +
+            new_record_breadcrumb;
+        uint32_t new_breadcrumb;
+        if (used <= last_non_deleted_record_breadcrumb) {
+            new_breadcrumb =
+                last_non_deleted_record_breadcrumb - used;
+        } else {
+            // Ignore small breadcrumb counts
+            new_breadcrumb = 0;
+        }
+        fwrite(
+            &new_breadcrumb, 1,
+            sizeof(uint32_t), VLR_file
+        );
+    }
+
+    // Immediately write to disk
+    fflush(VLR_file);
+
+    // Successfully added record
+    return 0;
+}
