@@ -6,7 +6,7 @@ char* VLR_filepath = NULL;
 const uint32_t ZERO_BREADCRUMB = 0;
 uint32_t file_head_breadcrumb = ZERO_BREADCRUMB;
 
-void open_VLR_file(void) {
+int open_VLR_file(void) {
     size_t VLR_filename_length = strlen(VLR_filename);
     VLR_filepath = malloc(DATA_DIR_PREFIX_STRING_LEGNTH + VLR_filename_length + 1);
     VLR_filepath[DATA_DIR_PREFIX_STRING_LEGNTH + VLR_filename_length] = '\0';
@@ -34,7 +34,7 @@ void open_VLR_file(void) {
                 "Failed to create file '%s': %s",
                 VLR_filepath, strerror(errno)
             );
-            exit(EXIT_FAILURE);
+            return OPERATION_ERROR;
         }
         if (file_head_breadcrumb != ZERO_BREADCRUMB) {
             fprintf(
@@ -43,6 +43,7 @@ void open_VLR_file(void) {
                 "File head breadcrumb is not 0\n",
                 VLR_filepath
             );
+            return OPERATION_ERROR;
         }
         fwrite(
             &file_head_breadcrumb, 1,
@@ -59,7 +60,7 @@ void open_VLR_file(void) {
             fread(
                 &file_head_breadcrumb, 1,
                 sizeof(uint32_t), VLR_file
-            ) != sizeof(uint32_t)
+            ) <= sizeof(uint32_t)
         ) {
             rewind(VLR_file);
             fwrite(
@@ -68,8 +69,12 @@ void open_VLR_file(void) {
             );
             // Immediately write to file
             fflush(VLR_file);
+        } else {
+            // Probably a corrupt file
+            return OPERATION_ERROR;
         }
     }
+    return OPERATION_SUCCESSFUL;
 }
 
 // -1 : Can not add record, given already (id) exists

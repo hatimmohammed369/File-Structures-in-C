@@ -22,9 +22,12 @@ int main() {
 
     ret = open_FLR_file();
     if (ret == OPERATION_UNSUCCESSFUL || ret == OPERATION_ERROR)
-         return EXIT_FAILURE;
+        return EXIT_FAILURE;
 
-    open_VLR_file();
+    ret = open_VLR_file();
+    if (ret == OPERATION_UNSUCCESSFUL || ret == OPERATION_ERROR)
+        return EXIT_FAILURE;
+
     while (true) {
     MAIN_MENU:
         printf("Choose your file structure:\n");

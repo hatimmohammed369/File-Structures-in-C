@@ -38,7 +38,7 @@ typedef struct {
 extern const uint32_t ZERO_BREADCRUMB;
 extern uint32_t file_head_breadcrumb;
 
-void open_VLR_file(void);
+int open_VLR_file(void);
 
 int add_VLR(
     uint32_t id, const char* name, uint8_t score,
