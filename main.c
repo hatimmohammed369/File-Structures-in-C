@@ -33,15 +33,26 @@ int main() {
                 goto EXIT;
             case CHOICE_FLR_MENU:
                 ret = display_FLR_menu();
-                if (ret == 0) goto EXIT;
-                break;
+                switch (ret) {
+                    case OPERATION_SUCCESSFUL:
+                        goto MAIN_MENU;
+                    case OPERATION_UNSUCCESSFUL:
+                    case OPERATION_ERROR:
+                        goto EXIT;
+                }
             case CHOICE_VLR_MENU:
                 ret = display_VLR_menu();
-                if (ret == 0) goto EXIT;
-                break;
+                switch (ret) {
+                    case OPERATION_SUCCESSFUL:
+                        goto MAIN_MENU;
+                    case OPERATION_UNSUCCESSFUL:
+                    case OPERATION_ERROR:
+                        goto EXIT;
+                }
             default:
                 printf("Invalid choice %d\n", choice);
                 printf("Please try again\n\n");
+                goto MAIN_MENU;
         }
     }
 
