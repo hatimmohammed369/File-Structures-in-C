@@ -11,4 +11,6 @@ void delete_VLR_menu(void);
 
 void update_VLR_menu(void);
 
+void add_VLR_menu(void);
+
 #endif
