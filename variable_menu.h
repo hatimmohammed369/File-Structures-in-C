@@ -13,4 +13,6 @@ void update_VLR_menu(void);
 
 void add_VLR_menu(void);
 
+int display_VLR_menu(void);
+
 #endif
