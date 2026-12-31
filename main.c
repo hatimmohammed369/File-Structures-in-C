@@ -57,14 +57,7 @@ int main() {
     }
 
 EXIT:
-    if (fclose(FLR_file) == EOF) {
-        fprintf(
-            stderr,
-            "Failed to close file '%s'\n",
-            FLR_filename
-        );
-        return EXIT_FAILURE;
-    }
+    close_FLR_file();
 
     rewind(VLR_file);
     fwrite(

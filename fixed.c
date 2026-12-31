@@ -1,4 +1,5 @@
 #include "fixed.h"
+#include "common.h"
 
 FILE* FLR_file = NULL;
 char* FLR_filepath = NULL;
@@ -264,4 +265,16 @@ void generate_FLR(void) {
             names_filepath, strerror(errno)
         );
     }
+}
+
+int close_FLR_file(void) {
+    if (fclose(FLR_file) == EOF) {
+        fprintf(
+            stderr,
+            "Failed to close file '%s'\n",
+            FLR_filename
+        );
+        return OPERATION_ERROR;
+    }
+    return OPERATION_SUCCESSFUL;
 }
