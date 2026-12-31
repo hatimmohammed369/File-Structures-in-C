@@ -51,4 +51,6 @@ variable_record* access_VLR(
     uint32_t* last_non_deleted_record_breadcrumb
 );
 
+int delete_VLR(uint32_t id);
+
 #endif
