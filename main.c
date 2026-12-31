@@ -22,7 +22,10 @@ int main() {
     if (ret == OPERATION_UNSUCCESSFUL || ret == OPERATION_ERROR)
         return EXIT_FAILURE;
 
-    open_FLR_file();
+    ret = open_FLR_file();
+    if (ret == OPERATION_UNSUCCESSFUL || ret == OPERATION_ERROR)
+         return EXIT_FAILURE;
+
     open_VLR_file();
     while (true) {
     MAIN_MENU:

@@ -4,7 +4,7 @@
 FILE* FLR_file = NULL;
 char* FLR_filepath = NULL;
 
-void open_FLR_file() {
+int open_FLR_file(void) {
     size_t FLR_filename_length = strlen(FLR_filename);
     FLR_filepath = malloc(DATA_DIR_PREFIX_STRING_LEGNTH + FLR_filename_length + 1);
     FLR_filepath[DATA_DIR_PREFIX_STRING_LEGNTH + FLR_filename_length] = '\0';
@@ -32,13 +32,14 @@ void open_FLR_file() {
                 "Failed to create file '%s': %s",
                 FLR_filepath, strerror(errno)
             );
-            exit(EXIT_FAILURE);
+            return OPERATION_ERROR;
         }
         printf(
             "Created file '%s'\n\n",
             FLR_filepath
         );
     }
+    return OPERATION_SUCCESSFUL;
 }
 
 void print_FLR(const fixed_record* r) {

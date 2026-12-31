@@ -32,7 +32,7 @@ typedef struct {
 
 #define FIXED_LENGTH_RECORD_SIZE sizeof(fixed_record)
 
-void open_FLR_file(void);
+int open_FLR_file(void);
 
 void print_FLR(const fixed_record* r);
 int add_FLR(
