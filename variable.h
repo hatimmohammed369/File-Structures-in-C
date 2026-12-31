@@ -45,4 +45,10 @@ int add_VLR(
     uint16_t year, uint8_t month, uint8_t day
 );
 
+variable_record* access_VLR(
+    uint32_t id,
+    long* last_non_deleted_record_breadcrumb_offset,
+    uint32_t* last_non_deleted_record_breadcrumb
+);
+
 #endif

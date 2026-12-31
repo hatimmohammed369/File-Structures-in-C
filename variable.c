@@ -420,3 +420,192 @@ INSERT_RECORD:
     // Successfully added record
     return 0;
 }
+
+variable_record* access_VLR(
+    uint32_t id,
+    long* last_non_deleted_record_breadcrumb_offset,
+    uint32_t* last_non_deleted_record_breadcrumb
+) {
+    // Move to fifth byte in file
+    // First 4 bytes are external fragmentation at file head
+    fseek(VLR_file, 4L, SEEK_SET);
+
+    variable_record* requested = calloc(1, sizeof(variable_record));
+    while (true) {
+        // Read record length byte
+        if (
+            fread(
+                &(requested->length), 1,
+                sizeof(uint8_t), VLR_file
+            ) != sizeof(uint8_t)
+        ) {
+            if (!feof(VLR_file)) {
+                fprintf(
+                    stderr,
+                    "Failed to read record length byte before end of file '%s'\n",
+                    VLR_filename
+                );
+            }
+            break;
+        }
+
+        // Read breadcrumb length
+        if (
+            fread(
+                &(requested->breadcrumb), 1,
+                sizeof(uint32_t), VLR_file
+            ) != sizeof(uint32_t)
+        ) {
+            fprintf(
+                stderr,
+                "Failed to read record breadcrumb length in file '%s'\n",
+                VLR_filename
+            );
+            break;
+        }
+
+        // 1 - Read ID
+        if (
+            fread(
+                &(requested->id), 1,
+                sizeof(uint32_t), VLR_file
+            ) != sizeof(uint32_t)
+        ) {
+            fprintf(
+                stderr,
+                "Failed to read record ID in file '%s'\n",
+                VLR_filename
+            );
+            break;
+        }
+
+        if (requested->id == id) {
+            // 2 - Read name length byte
+            if (
+                fread(
+                    &(requested->name_bytes), 1,
+                    sizeof(uint8_t), VLR_file
+                ) != sizeof(uint8_t)
+            ) {
+                fprintf(
+                    stderr,
+                    "Failed to read record name length byte in file '%s'\n",
+                    VLR_filename
+                );
+                break;
+            }
+
+            // 3 - Read name
+            requested->name = calloc(1, requested->name_bytes);
+            if (
+                fread(
+                    requested->name, 1,
+                    requested->name_bytes, VLR_file
+                ) != requested->name_bytes
+            ) {
+                fprintf(
+                    stderr,
+                    "Failed to read record name field in file '%s'\n",
+                    VLR_filename
+                );
+                free(requested->name);
+                break;
+            }
+            requested->name[requested->name_bytes] = '\0';
+
+            if (
+                fread(
+                    &(requested->score), 1,
+                    sizeof(uint8_t), VLR_file
+                ) != sizeof(uint8_t)
+            ) {
+                fprintf(
+                    stderr,
+                    "Failed to read record score field in file '%s'\n",
+                    VLR_filename
+                );
+                break;
+            }
+
+            if (
+                fread(
+                    &(requested->year), 1,
+                    sizeof(uint16_t), VLR_file
+                ) != sizeof(uint16_t)
+            ) {
+                fprintf(
+                    stderr,
+                    "Failed to read record year field in file '%s'\n",
+                    VLR_filename
+                );
+                break;
+            }
+
+            if (
+                fread(
+                    &(requested->month), 1,
+                    sizeof(uint8_t), VLR_file
+                ) != sizeof(uint8_t)
+            ) {
+                fprintf(
+                    stderr,
+                    "Failed to read record month field in file '%s'\n",
+                    VLR_filename
+                );
+                break;
+            }
+
+            // 6 - Read day
+            if (
+                fread(
+                    &(requested->day), 1,
+                    sizeof(uint8_t), VLR_file
+                ) != sizeof(uint8_t)
+            ) {
+                fprintf(
+                    stderr,
+                    "Failed to read record day field in file '%s'\n",
+                    VLR_filename
+                );
+                break;
+            }
+
+            // Successfully read request record
+            return requested;
+        } else {
+            // This record's ID does not match requested ID
+            // Seek to next record
+            // Seek over remaining bytes in this record
+            if (
+                requested->id != DELETED_RECORD_ID &&
+                last_non_deleted_record_breadcrumb_offset &&
+                last_non_deleted_record_breadcrumb
+            ) {
+                *last_non_deleted_record_breadcrumb_offset =
+                    ftell(VLR_file) -
+                    (sizeof(uint32_t/*ID*/) + sizeof(uint32_t/*breadcrumb*/));
+                *last_non_deleted_record_breadcrumb = requested->breadcrumb;
+            }
+            long steps = 0;
+            steps += (requested->length - sizeof(uint32_t/*ID*/));
+            steps += requested->breadcrumb; // Seek over breadcrumb
+            if (
+                fseek(
+                    VLR_file,
+                    steps,
+                    SEEK_CUR
+                ) != FSEEK_CALL_SUCCESSFUL
+            ) {
+                fprintf(
+                    stderr,
+                    "Failed to seek to next record in file '%s'\n",
+                    VLR_filename
+                );
+                break;
+            }
+        }
+    }
+
+    free(requested);
+    return NULL;
+}
