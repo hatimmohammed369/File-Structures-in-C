@@ -375,21 +375,16 @@ status_t read_string(char* string, ssize_t* string_length) {
     if (*string_length == -1) {
         if (errno == ENOMEM) {
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
-            return OPERATION_ERROR;
         } else if (errno != 0) {
             fprintf(
                 stderr,
                 "I/O error occurred while reading '%s': %s\n",
                 CONFIG_FILE, strerror(EIO)
             );
-            return OPERATION_ERROR;
         }
-        string = realloc(string, *string_length + 1);
-        string[*string_length] = '\0';
-    } else {
-        *string_length = 0;
-        return OPERATION_UNSUCCESSFUL;
+        return OPERATION_ERROR;
     }
+    string[*string_length-1] = '\0';
     return OPERATION_SUCCESSFUL;
 }
 
