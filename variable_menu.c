@@ -1,4 +1,6 @@
 #include "variable_menu.h"
+#include <stdlib.h>
+#include <sys/types.h>
 
 void erase_VLR_file_menu(void) {
     printf("THIS IS DANGEROUS, are you sure ? \n");
@@ -292,7 +294,7 @@ UPDATE_VLR_MENU:
             }
         } else if (choice == 2) {
             char* new_name = NULL;
-            ssize_t* new_name_length;
+            ssize_t* new_name_length = malloc(sizeof(ssize_t));
             while (true) {
                 printf("name > ");
                 (void)getchar(); // Skip \n from last call to scanf
@@ -386,7 +388,7 @@ status_t add_VLR_menu(void) {
     }
 
     char* name = NULL;
-    ssize_t* name_length;
+    ssize_t* name_length = malloc(sizeof(ssize_t));
     while (true) {
         printf("name > ");
         (void)getchar(); // Skip \n from last call to scanf

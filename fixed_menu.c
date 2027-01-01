@@ -199,7 +199,7 @@ UPDATE_FLR_MENU:
             }
         } else if (choice == 2) {
             char* new_name = NULL;
-            ssize_t* name_length;
+            ssize_t* name_length = malloc(sizeof(ssize_t));
             while (true) {
                 printf("name (15 characters max) > ");
                 (void)getchar(); // Skip \n from last call to scanf
@@ -292,7 +292,7 @@ status_t add_FLR_menu(void) {
     }
 
     char* name = NULL;
-    ssize_t* name_length;
+    ssize_t* name_length = malloc(sizeof(ssize_t));
     while (true) {
         printf("name (15 characters max) > ");
         (void)getchar(); // Skip \n from last call to scanf
