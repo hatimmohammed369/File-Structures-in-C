@@ -361,7 +361,7 @@ int add_FLR_menu(void) {
     return 1;
 }
 
-int display_FLR_menu(void) {
+status_t display_FLR_menu(void) {
     while (true) {
         printf("Fixed length records data file menu:\n");
         printf("1 - Add record\n");
