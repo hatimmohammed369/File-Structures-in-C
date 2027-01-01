@@ -23,8 +23,9 @@ status_t erase_FLR_file_menu(void) {
     return OPERATION_SUCCESSFUL;
 }
 
-void access_FLR_menu(void) {
+status_t access_FLR_menu(void) {
     // Access record by ID
+    status_t ret;
     printf("Fixed length records -> access record by ID\n");
     int64_t id;
     while (true) {
@@ -38,10 +39,13 @@ void access_FLR_menu(void) {
         printf("Retrieved record with ID '%ld':\n", id);
         print_FLR(retrieved_record);
         free(retrieved_record);
+        ret = OPERATION_SUCCESSFUL;
     } else {
         fprintf(stderr, "No record with ID '%ld'\n", id);
+        ret = OPERATION_UNSUCCESSFUL;
     }
     printf("\n");
+    return ret;
 }
 
 void delete_FLR_menu(void) {
