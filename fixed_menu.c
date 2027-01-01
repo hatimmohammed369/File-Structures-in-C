@@ -269,7 +269,7 @@ int update_FLR_menu(void) {
     return 1;
 }
 
-int add_FLR_menu(void) {
+status_t add_FLR_menu(void) {
     // Add record
     printf("Fixed length records -> add record\n");
 
@@ -286,13 +286,14 @@ int add_FLR_menu(void) {
     while (true) {
         printf("name (15 characters max) > ");
         (void)getchar(); // Skip \n from last call to scanf
-        if (read_string(name, name_length) == 0) {
+        int ret = read_string(name, name_length);
+        if (ret == OPERATION_SUCCESSFUL) {
             if (*name_length == 0) printf("Empty name\n");
             else if (*name_length > 15) printf("Name too long\n");
             else break;
         } else {
             free(name);
-            return 0;
+            return ret;
         }
     }
 
@@ -339,26 +340,27 @@ int add_FLR_menu(void) {
     scanf("%d", &choice);
     if (choice == 0) {
         printf("Insertion aborted\n\n");
-        return 1;
+        return OPERATION_UNSUCCESSFUL;
     }
 
-    int added = add_FLR(
+    status_t added = add_FLR(
         id, name, score,
         (uint16_t)year, month, day
     );
-    if (added == -1) {
-        fprintf(
-            stderr,
-            "Record with ID '%ld' already exists\n",
-            id
-        );
-    } else if (added == 0) {
-        printf("Record added successfully\n");
-    } else {
-        fprintf(stderr, "Failed to add record\n");
+    switch (added) {
+        case OPERATION_UNSUCCESSFUL:
+            fprintf(
+                stderr,
+                "Record with ID '%ld' already exists\n",
+                id
+            );
+        case OPERATION_SUCCESSFUL:
+            printf("Record added successfully\n");
+        case OPERATION_ERROR:
+            fprintf(stderr, "Failed to add record\n");
     }
     printf("\n");
-    return 1;
+    return added;
 }
 
 status_t display_FLR_menu(void) {
