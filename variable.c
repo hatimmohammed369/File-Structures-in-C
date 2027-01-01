@@ -77,10 +77,7 @@ status_t open_VLR_file(void) {
     return OPERATION_SUCCESSFUL;
 }
 
-// -1 : Can not add record, given already (id) exists
-// 0 : Success
-// else : error
-int add_VLR(
+status_t add_VLR(
     uint32_t id, const char* name, uint8_t score,
     uint16_t year, uint8_t month, uint8_t day
 ) {
@@ -118,7 +115,7 @@ int add_VLR(
                     "Failed to read record length byte before end of file '%s'\n",
                     VLR_filename
                 );
-                return 1;
+                return OPERATION_ERROR;
             } else {
                 // End of File
                 // Append new record
@@ -142,7 +139,7 @@ int add_VLR(
                     VLR_filename
                 );
             }
-            return 1;
+            return OPERATION_ERROR;
         }
 
         // 3 - Read ID field
@@ -162,12 +159,12 @@ int add_VLR(
                     VLR_filename
                 );
             }
-            return 1;
+            return OPERATION_ERROR;
         }
 
         if (current_id == id) {
             // Record already exists
-            return -1;
+            return OPERATION_UNSUCCESSFUL;
         } else if (
             current_id != DELETED_RECORD_ID &&
             current_record_breadcrumb >= VLR_HEADER + new_record_length
@@ -200,7 +197,7 @@ int add_VLR(
                     "Failed to seek over record data bytes in file '%s'",
                     VLR_filename
                 );
-                return 1;
+                return OPERATION_ERROR;
             }
             break;
         } else if (
@@ -243,7 +240,7 @@ int add_VLR(
                     "Failed to seek to next record in file '%s'\n",
                     VLR_filename
                 );
-                return 1;
+                return OPERATION_ERROR;
             }
         }
     }
@@ -261,7 +258,7 @@ INSERT_RECORD:
             "Failed to write record length byte in file '%s'\n",
             VLR_filename
         );
-        return 1;
+        return OPERATION_ERROR;
     }
 
     // Write breadcrumb length
@@ -276,7 +273,7 @@ INSERT_RECORD:
             "Failed to write record breadcrumb 4 bytes in file '%s'\n",
             VLR_filename
         );
-        return 1;
+        return OPERATION_ERROR;
     }
 
     // Write record data
@@ -292,7 +289,7 @@ INSERT_RECORD:
             "Failed to write record ID in file '%s'\n",
             VLR_filename
         );
-        return 1;
+        return OPERATION_ERROR;
     }
 
     // 2 - Name length field
@@ -307,7 +304,7 @@ INSERT_RECORD:
             "Failed to write record name length byte in file '%s'\n",
             VLR_filename
         );
-        return 1;
+        return OPERATION_ERROR;
     }
 
     // 3 - Name
@@ -322,7 +319,7 @@ INSERT_RECORD:
             "Failed to write record name field in file '%s'\n",
             VLR_filename
         );
-        return 1;
+        return OPERATION_ERROR;
     }
 
     // 4 - Score
@@ -337,7 +334,7 @@ INSERT_RECORD:
             "Failed to write record score field in file '%s'\n",
             VLR_filename
         );
-        return 1;
+        return OPERATION_ERROR;
     }
 
     // 5 - Year
@@ -352,7 +349,7 @@ INSERT_RECORD:
             "Failed to write record year field in file '%s'\n",
             VLR_filename
         );
-        return 1;
+        return OPERATION_ERROR;
     }
 
     // 6 - Month
@@ -367,7 +364,7 @@ INSERT_RECORD:
             "Failed to write record month field in file '%s'\n",
             VLR_filename
         );
-        return 1;
+        return OPERATION_ERROR;
     }
 
     // 7 - Day
@@ -382,7 +379,7 @@ INSERT_RECORD:
             "Failed to write record day field in file '%s'\n",
             VLR_filename
         );
-        return 1;
+        return OPERATION_ERROR;
     }
 
     // Reset breadcrumb of last non-deleted record before this new record
@@ -423,7 +420,7 @@ INSERT_RECORD:
     fflush(VLR_file);
 
     // Successfully added record
-    return 0;
+    return OPERATION_SUCCESSFUL;
 }
 
 variable_record* access_VLR(

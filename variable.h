@@ -40,7 +40,7 @@ extern uint32_t file_head_breadcrumb;
 
 status_t open_VLR_file(void);
 
-int add_VLR(
+status_t add_VLR(
     uint32_t id, const char* name, uint8_t score,
     uint16_t year, uint8_t month, uint8_t day
 );
