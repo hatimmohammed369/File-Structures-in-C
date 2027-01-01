@@ -6,7 +6,7 @@
 void erase_FLR_file_menu(void);
 void access_FLR_menu(void);
 void delete_FLR_menu(void);
-int update_FLR_menu(void);
+status_t update_FLR_menu(void);
 
 status_t add_FLR_menu(void);
 

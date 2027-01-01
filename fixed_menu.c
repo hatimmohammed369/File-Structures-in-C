@@ -90,7 +90,7 @@ void delete_FLR_menu(void) {
     printf("Record deleted successfully\n\n");
 }
 
-int update_FLR_menu(void) {
+status_t update_FLR_menu(void) {
     // Update record
     printf("Fixed length records -> update record\n");
     int64_t requested_id;
@@ -101,14 +101,17 @@ int update_FLR_menu(void) {
         else break;
     }
     fixed_record* id_record = access_FLR(requested_id);
+    status_t ret;
     if (!id_record) {
         fprintf(stderr, "No record with ID '%ld'\n\n", requested_id);
-        return 1;
+        ret = OPERATION_UNSUCCESSFUL;
+        goto UPDATE_FLR_MENU_RETURN;
     }
     int update_values = 0;
     printf("Retrieved record with ID '%ld':\n", requested_id);
     print_FLR(id_record);
     while (true) {
+UPDATE_FLR_MENU:
         printf("Fixed length record update menu:\n");
         printf("1 - Update field (ID)\n");
         printf("2 - Update field (Name)\n");
@@ -116,15 +119,15 @@ int update_FLR_menu(void) {
         printf("4 - Update field (Year)\n");
         printf("5 - Update field (Month)\n");
         printf("6 - Update field (Day)\n");
-        printf("7 - View new record\n");
-        printf("8 - Finish and update record\n");
-        printf("9 - Previous menu\n");
+        printf("7 - Preview update\n");
+        printf("8 - Apply update\n");
+        printf("0 - Abort update\n");
         printf("> ");
         scanf("%d", &choice);
 
-        if (choice == 9) {
-            free(id_record);
-            return 1;
+        if (choice == 0) {
+            ret = OPERATION_UNSUCCESSFUL;
+            goto UPDATE_FLR_MENU_RETURN;
         } else if (choice == 8) {
             printf("Confirm record update ?\n");
             printf("0 - No\n");
@@ -132,11 +135,9 @@ int update_FLR_menu(void) {
             printf("> ");
             scanf("%d", &choice);
             if (choice == 0) {
-                printf("Update aborted\n\n");
-                free(id_record);
-                return 1;
-            }
-            if (choice && update_values) {
+                printf("\n");
+                goto UPDATE_FLR_MENU;
+            } else if (choice && update_values) {
                 long update_offset =
                     ftell(FLR_file) - FIXED_LENGTH_RECORD_SIZE;
                 uint32_t updated_id = id_record->id;
@@ -166,12 +167,13 @@ int update_FLR_menu(void) {
                     // Immediately write to disk
                     fflush(FLR_file);
                     printf("Record updated successfully\n");
+                    ret = OPERATION_SUCCESSFUL;
                 } else {
                     fprintf(stderr, "Failed to update record\n");
+                    ret = OPERATION_ERROR;
                 }
                 printf("\n");
-                free(id_record);
-                return 1;
+                goto UPDATE_FLR_MENU_RETURN;
             }
         } else if (choice == 7) {
             printf("Pending data:\n");
@@ -194,14 +196,14 @@ int update_FLR_menu(void) {
             while (true) {
                 printf("name (15 characters max) > ");
                 (void)getchar(); // Skip \n from last call to scanf
-                if (read_string(new_name, name_length) == 0) {
+                ret = read_string(new_name, name_length);
+                if (ret == OPERATION_SUCCESSFUL) {
                     if (*name_length == 0) printf("Empty name\n");
                     else if (*name_length > 15) printf("Name too long\n");
                     else break;
                 } else {
-                    free(id_record);
                     free(new_name);
-                    return 0;
+                    goto UPDATE_FLR_MENU_RETURN;
                 }
             }
             int cmp = strncmp(id_record->name, new_name, FLR_NAME_FIELD_LENGTH);
@@ -264,9 +266,10 @@ int update_FLR_menu(void) {
             printf("Please try again\n\n");
         }
     }
+UPDATE_FLR_MENU_RETURN:
     free(id_record);
     printf("\n");
-    return 1;
+    return ret;
 }
 
 status_t add_FLR_menu(void) {
