@@ -296,13 +296,14 @@ UPDATE_VLR_MENU:
             while (true) {
                 printf("name > ");
                 (void)getchar(); // Skip \n from last call to scanf
-                if (read_string(new_name, new_name_length) == 0) {
+                int ret = read_string(new_name, new_name_length);
+                if (ret == OPERATION_SUCCESSFUL) {
                     if (*new_name_length == 0) printf("Empty name\n");
                     else break;
                 } else {
                     free(id_record);
                     free(new_name);
-                    return OPERATION_ERROR;
+                    return ret;
                 }
             }
             if (
