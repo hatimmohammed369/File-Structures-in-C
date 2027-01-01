@@ -67,6 +67,6 @@ int read_string(char* string, ssize_t* string_length);
 
 #define DATA_DIR "data"
 #define DATA_DIR_MODE 0755
-int create_data_directory(void);
+status_t create_data_directory(void);
 
 #endif

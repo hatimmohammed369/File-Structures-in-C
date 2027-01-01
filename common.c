@@ -392,7 +392,7 @@ int read_string(char* string, ssize_t* string_length) {
     return 0;
 }
 
-int create_data_directory(void) {
+status_t create_data_directory(void) {
     if (
         mkdir(DATA_DIR, DATA_DIR_MODE) == -1 &&
         errno != EEXIST
