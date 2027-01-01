@@ -374,7 +374,7 @@ UPDATE_VLR_MENU:
     printf("\n");
 }
 
-void add_VLR_menu(void) {
+status_t add_VLR_menu(void) {
     printf("Variable length records -> add record\n");
 
     int64_t id;
@@ -390,12 +390,13 @@ void add_VLR_menu(void) {
     while (true) {
         printf("name > ");
         (void)getchar(); // Skip \n from last call to scanf
-        if (read_string(name, name_length) == 0) {
+        int ret = read_string(name, name_length);
+        if (ret == OPERATION_SUCCESSFUL) {
             if (*name_length == 0) printf("Empty name\n");
             else break;
         } else {
             free(name);
-            goto EXIT;
+            return ret;
         }
     }
 
@@ -442,7 +443,7 @@ void add_VLR_menu(void) {
     scanf("%d", &choice);
     if (choice == 0) {
         printf("Insertion aborted\n\n");
-        goto VLR_MENU;
+        return OPERATION_UNSUCCESSFUL;
     }
 
     int added = add_VLR(
@@ -461,6 +462,7 @@ void add_VLR_menu(void) {
         fprintf(stderr, "Failed to add record\n");
     }
     printf("\n");
+    return OPERATION_SUCCESSFUL;
 }
 
 status_t display_VLR_menu(void) {
