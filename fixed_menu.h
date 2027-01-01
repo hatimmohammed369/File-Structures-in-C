@@ -3,7 +3,8 @@
 
 #include "fixed.h"
 
-void erase_FLR_file_menu(void);
+status_t erase_FLR_file_menu(void);
+
 void access_FLR_menu(void);
 void delete_FLR_menu(void);
 status_t update_FLR_menu(void);

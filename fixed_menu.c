@@ -1,6 +1,6 @@
 #include "fixed_menu.h"
 
-void erase_FLR_file_menu(void) {
+status_t erase_FLR_file_menu(void) {
     printf("THIS IS DANGEROUS, are you sure ? \n");
     printf("0 - No\n");
     printf("1 - Yes\n");
@@ -15,11 +15,12 @@ void erase_FLR_file_menu(void) {
                 "Failed to erase file '%s': %s",
                 FLR_filepath, strerror(errno)
             );
-            exit(EXIT_FAILURE);
+            return OPERATION_ERROR;
         }
         printf("All fixed length records deleted\n");
     }
     printf("\n");
+    return OPERATION_SUCCESSFUL;
 }
 
 void access_FLR_menu(void) {
