@@ -7,7 +7,7 @@ void erase_VLR_file_menu(void);
 
 void access_VLR_menu(void);
 
-void delete_VLR_menu(void);
+status_t delete_VLR_menu(void);
 
 status_t update_VLR_menu(void);
 

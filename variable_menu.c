@@ -45,7 +45,7 @@ void access_VLR_menu(void) {
     printf("\n");
 }
 
-void delete_VLR_menu(void) {
+status_t delete_VLR_menu(void) {
     // Delete record by ID
     printf("Variable length records -> delete record\n");
     int64_t requested_id;
@@ -70,7 +70,7 @@ void delete_VLR_menu(void) {
             requested_id
         );
         free(requested_record);
-        goto VLR_MENU;
+        return OPERATION_UNSUCCESSFUL;
     }
     printf("Requested record to be deleted:\n");
     print_VLR(requested_record);
@@ -81,7 +81,7 @@ void delete_VLR_menu(void) {
     scanf("%d", &choice);
     if (choice == 0) {
         printf("Deletion aborted\n\n");
-        goto VLR_MENU;
+        return OPERATION_UNSUCCESSFUL;
     }
     // Seek to set ID to 0
     fseek(
