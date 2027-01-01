@@ -25,7 +25,7 @@ int main() {
         return EXIT_FAILURE;
 
     ret = open_VLR_file();
-    if (ret == OPERATION_UNSUCCESSFUL || ret == OPERATION_ERROR)
+    if (ret != OPERATION_SUCCESSFUL)
         return EXIT_FAILURE;
 
     while (true) {

@@ -6,7 +6,7 @@ char* VLR_filepath = NULL;
 const uint32_t ZERO_BREADCRUMB = 0;
 uint32_t file_head_breadcrumb = ZERO_BREADCRUMB;
 
-int open_VLR_file(void) {
+status_t open_VLR_file(void) {
     size_t VLR_filename_length = strlen(VLR_filename);
     VLR_filepath = malloc(DATA_DIR_PREFIX_STRING_LEGNTH + VLR_filename_length + 1);
     VLR_filepath[DATA_DIR_PREFIX_STRING_LEGNTH + VLR_filename_length] = '\0';
