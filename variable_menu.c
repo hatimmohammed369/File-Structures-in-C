@@ -460,7 +460,7 @@ void add_VLR_menu(void) {
     printf("\n");
 }
 
-int display_VLR_menu(void) {
+status_t display_VLR_menu(void) {
     while (true) {
         printf("Variable length records data file menu:\n");
         printf("1 - Add record\n");

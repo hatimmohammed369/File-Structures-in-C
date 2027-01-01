@@ -50,13 +50,10 @@ int main() {
                     goto EXIT;
             case CHOICE_VLR_MENU:
                 ret = display_VLR_menu();
-                switch (ret) {
-                    case OPERATION_SUCCESSFUL:
-                        goto MAIN_MENU;
-                    case OPERATION_UNSUCCESSFUL:
-                    case OPERATION_ERROR:
-                        goto EXIT;
-                }
+                if (ret == OPERATION_SUCCESSFUL)
+                    goto MAIN_MENU;
+                else
+                    goto EXIT;
             default:
                 printf("Invalid choice %d\n", choice);
                 printf("Please try again\n\n");
