@@ -1,4 +1,5 @@
 #include "fixed_menu.h"
+#include "common.h"
 
 status_t erase_FLR_file_menu(void) {
     printf("THIS IS DANGEROUS, are you sure ? \n");
@@ -48,7 +49,7 @@ status_t access_FLR_menu(void) {
     return ret;
 }
 
-void delete_FLR_menu(void) {
+status_t delete_FLR_menu(void) {
     // Delete record by ID
     printf("Fixed length records -> delete record\n");
     int64_t requested_id;
@@ -66,7 +67,7 @@ void delete_FLR_menu(void) {
             requested_id
         );
         free(requested_record);
-        return;
+        return OPERATION_UNSUCCESSFUL;
     }
     printf("Requested record to be delete:\n");
     print_FLR(requested_record);
@@ -77,7 +78,7 @@ void delete_FLR_menu(void) {
     scanf("%d", &choice);
     if (choice == 0) {
         printf("Deletion aborted\n\n");
-        return;
+        return OPERATION_UNSUCCESSFUL;
     }
     // Seek back to beginning of record
     fseek(
@@ -93,6 +94,7 @@ void delete_FLR_menu(void) {
     // Immediately write to file
     fflush(FLR_file);
     printf("Record deleted successfully\n\n");
+    return OPERATION_SUCCESSFUL;
 }
 
 status_t update_FLR_menu(void) {

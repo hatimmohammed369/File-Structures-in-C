@@ -7,7 +7,8 @@ status_t erase_FLR_file_menu(void);
 
 status_t access_FLR_menu(void);
 
-void delete_FLR_menu(void);
+status_t delete_FLR_menu(void);
+
 status_t update_FLR_menu(void);
 
 status_t add_FLR_menu(void);
