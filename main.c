@@ -36,7 +36,7 @@ int main() {
         printf("0 - Exit program\n");
         printf("> ");
         scanf("%d", &choice);
-        if (choice == CHOICE_FLR_MENU || choice == CHOICE_VLR_MENU)
+        if (choice != CHOICE_EXIT)
             printf("\n");
 
         switch (choice) {
