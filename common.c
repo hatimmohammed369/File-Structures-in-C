@@ -369,27 +369,28 @@ READ_CONFIG_CLEANUP_ON_ERROR:
     return OPERATION_ERROR;
 }
 
-int read_string(char* string, ssize_t* string_length) {
+status_t read_string(char* string, ssize_t* string_length) {
     size_t capacity = 0;
     *string_length = getline(&string, &capacity, stdin);
     if (*string_length == -1) {
         if (errno == ENOMEM) {
             fprintf(stderr, "Fatal error: failed to allocate memory\n");
-            return 1;
+            return OPERATION_ERROR;
         } else if (errno != 0) {
             fprintf(
                 stderr,
                 "I/O error occurred while reading '%s': %s\n",
                 CONFIG_FILE, strerror(EIO)
             );
-            return 1;
+            return OPERATION_ERROR;
         }
         string = realloc(string, *string_length + 1);
         string[*string_length] = '\0';
     } else {
         *string_length = 0;
+        return OPERATION_UNSUCCESSFUL;
     }
-    return 0;
+    return OPERATION_SUCCESSFUL;
 }
 
 status_t create_data_directory(void) {
