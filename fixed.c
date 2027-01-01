@@ -174,7 +174,7 @@ fixed_record* access_FLR(uint32_t id) {
     return NULL;
 }
 
-void display_all_FLR() {
+void display_all_FLR(void) {
     rewind(FLR_file);
     printf("################################################################\n");
     fixed_record r;
@@ -264,7 +264,7 @@ void generate_FLR(void) {
     }
 }
 
-int close_FLR_file(void) {
+status_t close_FLR_file(void) {
     if (fclose(FLR_file) == EOF) {
         fprintf(
             stderr,

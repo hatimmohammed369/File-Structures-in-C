@@ -35,14 +35,18 @@ typedef struct {
 status_t open_FLR_file(void);
 
 void print_FLR(const fixed_record* r);
+
 status_t add_FLR(
     uint32_t id, const char* name, uint8_t score,
     uint16_t year, uint8_t month, uint8_t day
 );
+
 fixed_record* access_FLR(uint32_t id);
-void display_all_FLR();
+
+void display_all_FLR(void);
+
 void generate_FLR(void);
 
-int close_FLR_file(void);
+status_t close_FLR_file(void);
 
 #endif
