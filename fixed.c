@@ -3,7 +3,7 @@
 FILE* FLR_file = NULL;
 char* FLR_filepath = NULL;
 
-int open_FLR_file(void) {
+status_t open_FLR_file(void) {
     size_t FLR_filename_length = strlen(FLR_filename);
     FLR_filepath = malloc(DATA_DIR_PREFIX_STRING_LEGNTH + FLR_filename_length + 1);
     FLR_filepath[DATA_DIR_PREFIX_STRING_LEGNTH + FLR_filename_length] = '\0';
