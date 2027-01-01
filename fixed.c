@@ -50,10 +50,7 @@ void print_FLR(const fixed_record* r) {
     printf("Day: %u\n", r->day);
 }
 
-// -1 : Can not add record, given already (id) exists
-// 0 : Success
-// else : error
-int add_FLR(
+status_t add_FLR(
     uint32_t id, const char* name, uint8_t score,
     uint16_t year, uint8_t month, uint8_t day
 ) {
@@ -74,7 +71,7 @@ int add_FLR(
                     "Failed to read record ID before end of file '%s'\n",
                     FLR_filename
                 );
-                return 1;
+                return OPERATION_ERROR;
             } else {
                 // End of File
                 // Append new record
@@ -85,7 +82,7 @@ int add_FLR(
         // Successfully read ID
         if (current_id == id) {
             // Can not add record, given already (id) exists
-            return -1;
+            return OPERATION_UNSUCCESSFUL;
         } else if (current_id == DELETED_RECORD_ID) {
             // Overwrite this record
             // Seek to record head
@@ -107,7 +104,7 @@ int add_FLR(
                     "Failed to seek to next record in file '%s'\n",
                     FLR_filename
                 );
-                return 1;
+                return OPERATION_ERROR;
             }
         }
     }
@@ -132,7 +129,7 @@ int add_FLR(
             FLR_filename
         );
         free(new_record);
-        return 1;
+        return OPERATION_ERROR;
     }
 
     free(new_record);
@@ -140,7 +137,7 @@ int add_FLR(
     fflush(FLR_file);
     // Record added successfully
 
-    return 0;
+    return OPERATION_SUCCESSFUL;
 }
 
 fixed_record* access_FLR(uint32_t id) {

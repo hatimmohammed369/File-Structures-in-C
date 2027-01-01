@@ -35,7 +35,7 @@ typedef struct {
 status_t open_FLR_file(void);
 
 void print_FLR(const fixed_record* r);
-int add_FLR(
+status_t add_FLR(
     uint32_t id, const char* name, uint8_t score,
     uint16_t year, uint8_t month, uint8_t day
 );
