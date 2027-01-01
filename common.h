@@ -55,16 +55,18 @@ extern char* VLR_filename;
 
 FILE* open_regular(const char* path, int open_flags, const char* fdopen_mode);
 
-int read_config(void);
+typedef enum {
+    OPERATION_SUCCESSFUL = 0,
+    OPERATION_UNSUCCESSFUL = -1,
+    OPERATION_ERROR = 1,
+} status_t ;
+
+status_t read_config(void);
 
 int read_string(char* string, ssize_t* string_length);
 
 #define DATA_DIR "data"
 #define DATA_DIR_MODE 0755
 int create_data_directory(void);
-
-#define OPERATION_SUCCESSFUL 0
-#define OPERATION_UNSUCCESSFUL -1
-#define OPERATION_ERROR 1
 
 #endif

@@ -53,7 +53,7 @@ FILE* open_regular(const char* path, int open_flags, const char* fdopen_mode) {
     return file_ptr;
 }
 
-int read_config(void) {
+status_t read_config(void) {
     FILE* config_file = open_regular(CONFIG_FILE, O_RDONLY, "r");
     if (!config_file) {
         fprintf(
