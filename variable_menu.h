@@ -9,7 +9,7 @@ void access_VLR_menu(void);
 
 void delete_VLR_menu(void);
 
-void update_VLR_menu(void);
+status_t update_VLR_menu(void);
 
 void add_VLR_menu(void);
 

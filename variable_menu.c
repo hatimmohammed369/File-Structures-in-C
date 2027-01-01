@@ -131,7 +131,7 @@ void delete_VLR_menu(void) {
     printf("Record deleted successfully\n\n");
 }
 
-void update_VLR_menu(void) {
+status_t update_VLR_menu(void) {
     // Update record
     printf("Variable length records -> update record\n");
     int64_t requested_id;
@@ -145,7 +145,7 @@ void update_VLR_menu(void) {
         access_VLR(requested_id, NULL, NULL);
     if (!id_record) {
         fprintf(stderr, "No record with ID '%ld'\n\n", requested_id);
-        goto VLR_MENU;
+        return OPERATION_UNSUCCESSFUL;
     }
     long update_offset =
         ftell(VLR_file) -
@@ -156,6 +156,7 @@ void update_VLR_menu(void) {
     printf("Retrieved record with ID '%ld':\n", requested_id);
     print_VLR(id_record);
     while (true) {
+UPDATE_VLR_MENU:
         printf("Variable length record update menu:\n");
         printf("1 - Update field (ID)\n");
         printf("2 - Update field (Name)\n");
@@ -163,19 +164,15 @@ void update_VLR_menu(void) {
         printf("4 - Update field (Year)\n");
         printf("5 - Update field (Month)\n");
         printf("6 - Update field (Day)\n");
-        printf("7 - View new record\n");
-        printf("8 - Finish and update record\n");
-        printf("9 - Previous menu\n");
-        printf("0 - Exit program\n");
+        printf("7 - Preview update\n");
+        printf("8 - Apply update\n");
+        printf("0 - Abort update\n");
         printf("> ");
         scanf("%d", &choice);
         if (choice == 0) {
+            free(id_record->name);
             free(id_record);
-            goto EXIT;
-        } else if (choice == 9) {
-            printf("\n");
-            free(id_record);
-            goto VLR_MENU;
+            return OPERATION_UNSUCCESSFUL;
         } else if (choice == 8) {
             printf("Confirm record update ?\n");
             printf("0 - No\n");
@@ -183,21 +180,21 @@ void update_VLR_menu(void) {
             printf("> ");
             scanf("%d", &choice);
             if (choice == 0) {
-                printf("Update aborted\n\n");
-                free(id_record);
-                goto VLR_MENU;
-            }
-            if (choice && update_values) {
+                printf("\n");
+                goto UPDATE_VLR_MENU;
+            } else if (choice && update_values) {
                 uint32_t updated_id = id_record->id;
                 uint8_t updated_record_size =
                     VLR_FIXED_PARTS +
                     id_record->name_bytes;
+                int ret;
                 if (requested_id != updated_id && access_VLR(updated_id, NULL, NULL)) {
                     fprintf(
                         stderr,
                         "New ID %u already exists, update aborted\n",
                         updated_id
                     );
+                    ret = OPERATION_UNSUCCESSFUL;
                 } else if (updated_record_size <= old_length + old_breadcrumb) {
                     // Update in place
                     long current_offset = ftell(VLR_file);
@@ -251,6 +248,7 @@ void update_VLR_menu(void) {
                     // Immediately write to file
                     fflush(VLR_file);
                     printf("Record updated successfully\n");
+                    ret = OPERATION_SUCCESSFUL;
                 } else {
                     // New updated record is too large, delete old then insert new
                     int step = delete_VLR(requested_id);
@@ -262,16 +260,20 @@ void update_VLR_menu(void) {
                         );
                         if (step == 0) {
                             printf("Record updated successfully\n");
+                            ret = OPERATION_SUCCESSFUL;
                         } else {
                             fprintf(stderr, "Failed to update record\n");
+                            ret = OPERATION_ERROR;
                         }
                     } else {
                         fprintf(stderr, "Failed to update record\n");
+                        ret = OPERATION_ERROR;
                     }
                 }
+                free(id_record->name);
                 free(id_record);
                 printf("\n");
-                goto VLR_MENU;
+                return ret;
             }
         } else if (choice == 7) {
             printf("Pending data:\n");
@@ -300,7 +302,7 @@ void update_VLR_menu(void) {
                 } else {
                     free(id_record);
                     free(new_name);
-                    goto EXIT;
+                    return OPERATION_ERROR;
                 }
             }
             if (
