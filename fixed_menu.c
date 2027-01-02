@@ -379,33 +379,38 @@ status_t display_FLR_menu(void) {
         printf("5 - Display all records\n");
         printf("6 - Delete all records\n");
         printf("7 - Generate random data\n");
-        printf("8 - Previous menu\n");
-        printf("0 - Exit program\n");
+        printf("8 - Main menu\n");
         printf("> ");
         scanf("%d", &choice);
         if (0 < choice && choice <= 7) printf("\n");
 
-        if (choice == 0) {
-            return 0;
-        } else if (choice == 7) {
-            generate_FLR();
-        } else if (choice == 8) {
-            return 1;
-        } else if (choice == 1) {
-            if (add_FLR_menu() == 0) return 0;
-        } else if (choice == 2) {
-            if (update_FLR_menu() == 0) return 0;
-        } else if (choice == 3) {
-            delete_FLR_menu();
-        } else if (choice == 4) {
-            access_FLR_menu();
-        } else if (choice == 5) {
-            display_all_FLR();
-        } else if (choice == 6) {
-            erase_FLR_file_menu();
-        } else {
-            printf("Invalid choice %d\n", choice);
-            printf("Please try again\n");
+        switch (choice) {
+            case 1:
+                add_FLR_menu();
+                break;
+            case 2:
+                update_FLR_menu();
+                break;
+            case 3:
+                delete_FLR_menu();
+                break;
+            case 4:
+                access_FLR_menu();
+                break;
+            case 5:
+                display_all_FLR();
+                break;
+            case 6:
+                erase_FLR_file_menu();
+                break;
+            case 7:
+                generate_FLR();
+                break;
+            case 8:
+                return OPERATION_SUCCESSFUL;
+            default:
+                printf("Invalid choice %d\n", choice);
+                printf("Please try again\n");
         }
     }
 }
