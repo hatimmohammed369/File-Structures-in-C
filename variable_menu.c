@@ -20,7 +20,6 @@ void erase_VLR_file_menu(void) {
         fflush(VLR_file);
         printf("All variable length records deleted\n");
     }
-    printf("\n");
 }
 
 void access_VLR_menu(void) {
@@ -42,7 +41,6 @@ void access_VLR_menu(void) {
     } else {
         fprintf(stderr, "No record with ID '%ld'\n", id);
     }
-    printf("\n");
 }
 
 status_t delete_VLR_menu(void) {
@@ -180,7 +178,6 @@ UPDATE_VLR_MENU:
             printf("> ");
             scanf("%d", &choice);
             if (choice == 0) {
-                printf("\n");
                 goto UPDATE_VLR_MENU;
             } else if (choice && update_values) {
                 uint32_t updated_id = id_record->id;
@@ -272,7 +269,6 @@ UPDATE_VLR_MENU:
                 }
                 free(id_record->name);
                 free(id_record);
-                printf("\n");
                 return ret;
             }
         } else if (choice == 7) {
@@ -371,7 +367,6 @@ UPDATE_VLR_MENU:
             printf("Please try again\n\n");
         }
     }
-    printf("\n");
 }
 
 status_t add_VLR_menu(void) {
@@ -461,7 +456,6 @@ status_t add_VLR_menu(void) {
     } else {
         fprintf(stderr, "Failed to add record\n");
     }
-    printf("\n");
     return OPERATION_SUCCESSFUL;
 }
 

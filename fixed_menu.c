@@ -19,7 +19,6 @@ status_t erase_FLR_file_menu(void) {
         }
         printf("All fixed length records deleted\n");
     }
-    printf("\n");
     return OPERATION_SUCCESSFUL;
 }
 
@@ -44,7 +43,6 @@ status_t access_FLR_menu(void) {
         fprintf(stderr, "No record with ID '%ld'\n", id);
         ret = OPERATION_UNSUCCESSFUL;
     }
-    printf("\n");
     return ret;
 }
 
@@ -141,7 +139,6 @@ UPDATE_FLR_MENU:
             printf("> ");
             scanf("%d", &choice);
             if (choice == 0) {
-                printf("\n");
                 goto UPDATE_FLR_MENU;
             } else if (choice && update_values) {
                 long update_offset =
@@ -178,7 +175,6 @@ UPDATE_FLR_MENU:
                     fprintf(stderr, "Failed to update record\n");
                     ret = OPERATION_ERROR;
                 }
-                printf("\n");
                 goto UPDATE_FLR_MENU_RETURN;
             }
         } else if (choice == 7) {
@@ -274,7 +270,6 @@ UPDATE_FLR_MENU:
     }
 UPDATE_FLR_MENU_RETURN:
     free(id_record);
-    printf("\n");
     return ret;
 }
 
@@ -371,7 +366,6 @@ status_t add_FLR_menu(void) {
             fprintf(stderr, "Failed to add record\n");
             break;
     }
-    printf("\n");
     return added;
 }
 
