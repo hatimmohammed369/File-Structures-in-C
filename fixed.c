@@ -34,7 +34,7 @@ status_t open_FLR_file(void) {
             return OPERATION_ERROR;
         }
         printf(
-            "Created file '%s'\n\n",
+            "Created file '%s'\n",
             FLR_filepath
         );
     }
@@ -195,7 +195,7 @@ void display_all_FLR(void) {
             printf("----------------------------------------------------------------\n");
         }
     }
-    printf("################################################################\n\n");
+    printf("################################################################\n");
 }
 
 void generate_FLR(void) {

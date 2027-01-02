@@ -56,7 +56,7 @@ int main() {
                     goto EXIT;
             default:
                 printf("Invalid choice %d\n", choice);
-                printf("Please try again\n\n");
+                printf("Please try again\n");
                 goto MAIN_MENU;
         }
     }

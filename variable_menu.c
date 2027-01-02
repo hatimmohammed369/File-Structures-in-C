@@ -64,7 +64,7 @@ status_t delete_VLR_menu(void) {
     if (!requested_record) {
         fprintf(
             stderr,
-            "Deletion failed, no record with ID %lu exists\n\n",
+            "Deletion failed, no record with ID %lu exists\n",
             requested_id
         );
         free(requested_record);
@@ -78,7 +78,7 @@ status_t delete_VLR_menu(void) {
     printf("> ");
     scanf("%d", &choice);
     if (choice == 0) {
-        printf("Deletion aborted\n\n");
+        printf("Deletion aborted\n");
         return OPERATION_UNSUCCESSFUL;
     }
     // Seek to set ID to 0
@@ -126,7 +126,7 @@ status_t delete_VLR_menu(void) {
     }
     // Immediately write to disk
     fflush(VLR_file);
-    printf("Record deleted successfully\n\n");
+    printf("Record deleted successfully\n");
 }
 
 status_t update_VLR_menu(void) {
@@ -142,7 +142,7 @@ status_t update_VLR_menu(void) {
     variable_record* id_record =
         access_VLR(requested_id, NULL, NULL);
     if (!id_record) {
-        fprintf(stderr, "No record with ID '%ld'\n\n", requested_id);
+        fprintf(stderr, "No record with ID '%ld'\n", requested_id);
         return OPERATION_UNSUCCESSFUL;
     }
     long update_offset =
@@ -365,7 +365,7 @@ UPDATE_VLR_MENU:
             }
         } else {
             printf("Invalid choice %d\n", choice);
-            printf("Please try again\n\n");
+            printf("Please try again\n");
         }
     }
 }
@@ -438,7 +438,7 @@ status_t add_VLR_menu(void) {
     printf("> ");
     scanf("%d", &choice);
     if (choice == 0) {
-        printf("Insertion aborted\n\n");
+        printf("Insertion aborted\n");
         return OPERATION_UNSUCCESSFUL;
     }
 
@@ -493,7 +493,7 @@ status_t display_VLR_menu(void) {
             erase_VLR_file_menu();
         } else {
             printf("Invalid choice %d\n", choice);
-            printf("Please try again\n\n");
+            printf("Please try again\n");
         }
     }
 }

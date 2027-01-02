@@ -60,7 +60,7 @@ status_t delete_FLR_menu(void) {
     if (!requested_record) {
         fprintf(
             stderr,
-            "Deletion failed, no record with ID %lu exists\n\n",
+            "Deletion failed, no record with ID %lu exists\n",
             requested_id
         );
         free(requested_record);
@@ -74,7 +74,7 @@ status_t delete_FLR_menu(void) {
     printf("> ");
     scanf("%d", &choice);
     if (choice == 0) {
-        printf("Deletion aborted\n\n");
+        printf("Deletion aborted\n");
         return OPERATION_UNSUCCESSFUL;
     }
     // Seek back to beginning of record
@@ -90,7 +90,7 @@ status_t delete_FLR_menu(void) {
     );
     // Immediately write to file
     fflush(FLR_file);
-    printf("Record deleted successfully\n\n");
+    printf("Record deleted successfully\n");
     return OPERATION_SUCCESSFUL;
 }
 
@@ -107,7 +107,7 @@ status_t update_FLR_menu(void) {
     fixed_record* id_record = access_FLR(requested_id);
     status_t ret;
     if (!id_record) {
-        fprintf(stderr, "No record with ID '%ld'\n\n", requested_id);
+        fprintf(stderr, "No record with ID '%ld'\n", requested_id);
         ret = OPERATION_UNSUCCESSFUL;
         goto UPDATE_FLR_MENU_RETURN;
     }
@@ -265,7 +265,7 @@ UPDATE_FLR_MENU:
             }
         } else {
             printf("Invalid choice %d\n", choice);
-            printf("Please try again\n\n");
+            printf("Please try again\n");
         }
     }
 UPDATE_FLR_MENU_RETURN:
@@ -343,7 +343,7 @@ status_t add_FLR_menu(void) {
     printf("> ");
     scanf("%d", &choice);
     if (choice == 0) {
-        printf("Insertion aborted\n\n");
+        printf("Insertion aborted\n");
         return OPERATION_UNSUCCESSFUL;
     }
 
@@ -405,7 +405,7 @@ status_t display_FLR_menu(void) {
             erase_FLR_file_menu();
         } else {
             printf("Invalid choice %d\n", choice);
-            printf("Please try again\n\n");
+            printf("Please try again\n");
         }
     }
 }

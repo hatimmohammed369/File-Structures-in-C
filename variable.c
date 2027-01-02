@@ -52,7 +52,7 @@ status_t open_VLR_file(void) {
         // Immediately write to file
         fflush(VLR_file);
         printf(
-            "Created file '%s'\n\n",
+            "Created file '%s'\n",
             VLR_filepath
         );
     } else {
@@ -1028,7 +1028,7 @@ void display_all_VLR(void) {
             return;
         }
     }
-    printf("################################################################\n\n");
+    printf("################################################################\n");
 }
 
 int close_VLR_file(void) {
