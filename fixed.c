@@ -56,6 +56,7 @@ status_t add_FLR(
 ) {
     // Move to beginning of file
     rewind(FLR_file);
+    long last_deleted_record_offset = -1;
     uint32_t current_id;
     while (true) {
         if (
@@ -83,14 +84,11 @@ status_t add_FLR(
         if (current_id == id) {
             // Can not add record, given already (id) exists
             return OPERATION_UNSUCCESSFUL;
-        } else if (current_id == DELETED_RECORD_ID) {
-            // Overwrite this record
-            // Seek to record head
-            // Move sizeof(uint32_t) steps backwards
-            fseek(FLR_file, -sizeof(uint32_t), SEEK_CUR);
-            break;
         } else {
-            // This record is not deleted
+            if (current_id == DELETED_RECORD_ID) {
+                // Deleted record, potential insertion offset
+                last_deleted_record_offset = ftell(FLR_file) - sizeof(uint32_t);
+            }
             // Seek to next record
             if (
                 fseek(
@@ -107,6 +105,11 @@ status_t add_FLR(
                 return OPERATION_ERROR;
             }
         }
+    }
+
+    if (last_deleted_record_offset != -1) {
+        // Seek to last deleted record offset
+        fseek(FLR_file, last_deleted_record_offset - ftell(FLR_file), SEEK_CUR);
     }
 
     // Write new record
