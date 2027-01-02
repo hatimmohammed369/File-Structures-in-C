@@ -309,7 +309,7 @@ UPDATE_VLR_MENU:
             ) {
                 id_record->name_length = *new_name_length;
                 free(id_record->name);
-                id_record->name = realloc(id_record->name_length);
+                id_record->name = realloc(id_record->name, id_record->name_length);
                 id_record->name[*new_name_length-1] = '\0';
                 strncpy(id_record->name, new_name, *new_name_length);
                 update_values = 1;
