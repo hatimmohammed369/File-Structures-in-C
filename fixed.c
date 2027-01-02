@@ -113,6 +113,8 @@ status_t add_FLR(
     fixed_record* new_record = malloc(FLR_SIZE);
     new_record->id = id;
     strncpy(&(new_record->name[0]), name, name_length);
+    for (size_t i = name_length; i < FLR_NAME_FIELD_LENGTH; i++)
+        new_record->name[i] = '\0';
     new_record->score = score;
     new_record->year = year;
     new_record->month = month;
