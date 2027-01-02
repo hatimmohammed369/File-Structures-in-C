@@ -37,7 +37,7 @@ status_t open_FLR_file(void);
 void print_FLR(const fixed_record* r);
 
 status_t add_FLR(
-    uint32_t id, const char* name, uint8_t score,
+    uint32_t id, const char* name, size_t name_length, uint8_t score,
     uint16_t year, uint8_t month, uint8_t day
 );
 

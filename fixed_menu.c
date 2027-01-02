@@ -348,7 +348,7 @@ status_t add_FLR_menu(void) {
     }
 
     status_t added = add_FLR(
-        id, name, score,
+        id, name, *name_length, score,
         (uint16_t)year, month, day
     );
     switch (added) {
