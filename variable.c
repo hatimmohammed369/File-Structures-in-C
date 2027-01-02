@@ -78,14 +78,13 @@ status_t open_VLR_file(void) {
 }
 
 status_t add_VLR(
-    uint32_t id, const char* name, uint8_t score,
-    uint16_t year, uint8_t month, uint8_t day
+    uint32_t id, const char* name, size_t name_length,
+    uint8_t score, uint16_t year, uint8_t month, uint8_t day
 ) {
     // Move to fifth byte in file
     // First 4 bytes are external fragmentation at file head
     fseek(VLR_file, 4L, SEEK_SET);
 
-    size_t name_length = strlen(name);
     uint8_t new_record_length =
         VLR_FIXED_PARTS + name_length;
     uint8_t current_record_length = 0;

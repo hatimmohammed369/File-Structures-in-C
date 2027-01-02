@@ -252,7 +252,7 @@ UPDATE_VLR_MENU:
                     int step = delete_VLR(requested_id);
                     if (step == 0) {
                         step = add_VLR(
-                            id_record->id, id_record->name,
+                            id_record->id, id_record->name, id_record->name_length,
                             id_record->score, id_record->year,
                             id_record->month, id_record->day
                         );
@@ -309,7 +309,7 @@ UPDATE_VLR_MENU:
             ) {
                 id_record->name_length = *new_name_length;
                 free(id_record->name);
-                id_record->name = malloc(id_record->name_length);
+                id_record->name = realloc(id_record->name_length);
                 id_record->name[*new_name_length-1] = '\0';
                 strncpy(id_record->name, new_name, *new_name_length);
                 update_values = 1;
@@ -444,8 +444,8 @@ status_t add_VLR_menu(void) {
     }
 
     int added = add_VLR(
-        id, name, score,
-        (uint16_t)year, month, day
+        id, name, *name_length,
+        score, (uint16_t)year, month, day
     );
     if (added == -1) {
         fprintf(
