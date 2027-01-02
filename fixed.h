@@ -30,7 +30,7 @@ typedef struct {
 // #pragma is used to disable (compiler padding) such that
 // a object of fixed_record is EXACTLY 25 bytes long
 
-#define FIXED_LENGTH_RECORD_SIZE sizeof(fixed_record)
+#define FLR_SIZE sizeof(fixed_record)
 
 status_t open_FLR_file(void);
 

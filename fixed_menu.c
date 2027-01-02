@@ -80,7 +80,7 @@ status_t delete_FLR_menu(void) {
     // Seek back to beginning of record
     fseek(
         FLR_file,
-        -FIXED_LENGTH_RECORD_SIZE,
+        -FLR_SIZE,
         SEEK_CUR
     );
     // Set ID field to 0
@@ -142,7 +142,7 @@ UPDATE_FLR_MENU:
                 goto UPDATE_FLR_MENU;
             } else if (choice && update_values) {
                 long update_offset =
-                    ftell(FLR_file) - FIXED_LENGTH_RECORD_SIZE;
+                    ftell(FLR_file) - FLR_SIZE;
                 uint32_t updated_id = id_record->id;
                 if (updated_id != requested_id && access_FLR(updated_id)) {
                     // New ID already exists, abort update
@@ -163,8 +163,8 @@ UPDATE_FLR_MENU:
                 if (
                     fwrite(
                         id_record, 1,
-                        FIXED_LENGTH_RECORD_SIZE, FLR_file
-                    ) == FIXED_LENGTH_RECORD_SIZE
+                        FLR_SIZE, FLR_file
+                    ) == FLR_SIZE
                 ) {
                     // Write succeeded
                     // Immediately write to disk

@@ -95,7 +95,7 @@ status_t add_FLR(
             if (
                 fseek(
                     FLR_file,
-                    FIXED_LENGTH_RECORD_SIZE - sizeof(uint32_t),
+                    FLR_SIZE - sizeof(uint32_t),
                     SEEK_CUR
                 ) != FSEEK_CALL_SUCCESSFUL
             ) {
@@ -110,7 +110,7 @@ status_t add_FLR(
     }
 
     // Write new record
-    fixed_record* new_record = calloc(1, FIXED_LENGTH_RECORD_SIZE);
+    fixed_record* new_record = calloc(1, FLR_SIZE);
     new_record->id = id;
     strncpy(&(new_record->name[0]), name, name_length);
     new_record->score = score;
@@ -120,8 +120,8 @@ status_t add_FLR(
     if (
         fwrite(
             new_record, 1,
-            FIXED_LENGTH_RECORD_SIZE, FLR_file
-        ) != FIXED_LENGTH_RECORD_SIZE
+            FLR_SIZE, FLR_file
+        ) != FLR_SIZE
     ) {
         fprintf(
             stderr,
@@ -143,13 +143,13 @@ status_t add_FLR(
 fixed_record* access_FLR(uint32_t id) {
     // Move to beginning of file
     rewind(FLR_file);
-    fixed_record* current = calloc(1, FIXED_LENGTH_RECORD_SIZE);
+    fixed_record* current = calloc(1, FLR_SIZE);
     while (true) {
         if (
             fread(
                 current, 1,
-                FIXED_LENGTH_RECORD_SIZE, FLR_file
-            ) == FIXED_LENGTH_RECORD_SIZE
+                FLR_SIZE, FLR_file
+            ) == FLR_SIZE
         ) {
             if (current->id == id) {
                 // Search succeeded, return data record
@@ -181,8 +181,8 @@ void display_all_FLR(void) {
     while (
         fread(
             &r, 1,
-            FIXED_LENGTH_RECORD_SIZE, FLR_file
-        ) == FIXED_LENGTH_RECORD_SIZE
+            FLR_SIZE, FLR_file
+        ) == FLR_SIZE
     ) {
         if (r.id != DELETED_RECORD_ID) {
             // Display only non-deleted records
@@ -221,7 +221,7 @@ void generate_FLR(void) {
     size_t capacity;
     ssize_t nread;
     int id = 1;
-    fixed_record* new_record = calloc(1, FIXED_LENGTH_RECORD_SIZE);
+    fixed_record* new_record = calloc(1, FLR_SIZE);
     while ((nread = getline(&name, &capacity, names_file)) != -1) {
         new_record->id = id++;
         strncpy(&(new_record->name[0]), name, nread);
@@ -232,8 +232,8 @@ void generate_FLR(void) {
         if (
             fwrite(
                 new_record, 1,
-                FIXED_LENGTH_RECORD_SIZE, FLR_file
-            ) != FIXED_LENGTH_RECORD_SIZE
+                FLR_SIZE, FLR_file
+            ) != FLR_SIZE
         ) {
             fprintf(
                 stderr,
