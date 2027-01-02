@@ -63,7 +63,7 @@ typedef enum {
 
 status_t read_config(void);
 
-status_t read_string(char* string, ssize_t* string_length);
+status_t read_string(char** string, ssize_t* string_length);
 
 #define DATA_DIR "data"
 #define DATA_DIR_MODE 0755

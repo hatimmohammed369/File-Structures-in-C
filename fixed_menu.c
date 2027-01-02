@@ -1,5 +1,4 @@
 #include "fixed_menu.h"
-#include "common.h"
 
 status_t erase_FLR_file_menu(void) {
     printf("THIS IS DANGEROUS, are you sure ? \n");
@@ -203,7 +202,7 @@ UPDATE_FLR_MENU:
             while (true) {
                 printf("name (15 characters max) > ");
                 (void)getchar(); // Skip \n from last call to scanf
-                ret = read_string(new_name, name_length);
+                ret = read_string(&new_name, name_length);
                 if (ret == OPERATION_SUCCESSFUL) {
                     if (*name_length == 0) printf("Empty name\n");
                     else if (*name_length > 15) printf("Name too long\n");
@@ -296,7 +295,7 @@ status_t add_FLR_menu(void) {
     while (true) {
         printf("name (15 characters max) > ");
         (void)getchar(); // Skip \n from last call to scanf
-        int ret = read_string(name, name_length);
+        int ret = read_string(&name, name_length);
         if (ret == OPERATION_SUCCESSFUL) {
             if (*name_length == 0) printf("Empty name\n");
             else if (*name_length > 15) printf("Name too long\n");
