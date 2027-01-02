@@ -364,10 +364,13 @@ status_t add_FLR_menu(void) {
                 "Record with ID '%ld' already exists\n",
                 id
             );
+            break;
         case OPERATION_SUCCESSFUL:
             printf("Record added successfully\n");
+            break;
         case OPERATION_ERROR:
             fprintf(stderr, "Failed to add record\n");
+            break;
     }
     printf("\n");
     return added;
