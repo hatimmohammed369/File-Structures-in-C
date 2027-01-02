@@ -127,6 +127,7 @@ status_t delete_VLR_menu(void) {
     // Immediately write to disk
     fflush(VLR_file);
     printf("Record deleted successfully\n");
+    return OPERATION_SUCCESSFUL;
 }
 
 status_t update_VLR_menu(void) {
