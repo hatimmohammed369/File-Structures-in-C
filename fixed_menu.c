@@ -1,7 +1,7 @@
 #include "fixed_menu.h"
 
 status_t erase_FLR_file_menu(void) {
-    printf("THIS IS DANGEROUS, are you sure ? \n");
+    printf("THIS CAN NOT BE UNDONE, are you sure ? \n");
     printf("0 - No\n");
     printf("1 - Yes\n");
     printf("> ");
@@ -123,7 +123,7 @@ UPDATE_FLR_MENU:
         printf("4 - Update field (Year)\n");
         printf("5 - Update field (Month)\n");
         printf("6 - Update field (Day)\n");
-        printf("7 - Preview update\n");
+        printf("7 - Review update\n");
         printf("8 - Apply update\n");
         printf("0 - Abort update\n");
         printf("> ");
