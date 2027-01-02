@@ -85,9 +85,9 @@ status_t add_VLR(
     // First 4 bytes are external fragmentation at file head
     fseek(VLR_file, 4L, SEEK_SET);
 
-    size_t name_bytes = strlen(name);
+    size_t name_length = strlen(name);
     uint8_t new_record_length =
-        VLR_FIXED_PARTS + name_bytes;
+        VLR_FIXED_PARTS + name_length;
     uint8_t current_record_length = 0;
     uint32_t current_record_breadcrumb = 0;
     uint32_t new_record_breadcrumb = 0;
@@ -295,7 +295,7 @@ INSERT_RECORD:
     // 2 - Name length field
     if (
         fwrite(
-            &name_bytes, 1,
+            &name_length, 1,
             sizeof(uint8_t), VLR_file
         ) != sizeof(uint8_t)
     ) {
@@ -311,8 +311,8 @@ INSERT_RECORD:
     if (
         fwrite(
             name, 1,
-            name_bytes, VLR_file
-        ) != name_bytes
+            name_length, VLR_file
+        ) != name_length
     ) {
         fprintf(
             stderr,
@@ -485,7 +485,7 @@ variable_record* access_VLR(
             // 2 - Read name length byte
             if (
                 fread(
-                    &(requested->name_bytes), 1,
+                    &(requested->name_length), 1,
                     sizeof(uint8_t), VLR_file
                 ) != sizeof(uint8_t)
             ) {
@@ -498,13 +498,13 @@ variable_record* access_VLR(
             }
 
             // 3 - Read name
-            requested->name = malloc(requested->name_bytes);
-            requested->name[requested->name_bytes-1] = '\0';
+            requested->name = malloc(requested->name_length);
+            requested->name[requested->name_length-1] = '\0';
             if (
                 fread(
                     requested->name, 1,
-                    requested->name_bytes, VLR_file
-                ) != requested->name_bytes
+                    requested->name_length, VLR_file
+                ) != requested->name_length
             ) {
                 fprintf(
                     stderr,
@@ -778,7 +778,7 @@ void display_all_VLR(void) {
     uint32_t breadcrumb;
 
     uint32_t id;
-    uint8_t name_bytes;
+    uint8_t name_length;
     char* name;
     uint8_t score;
     uint16_t year;
@@ -872,7 +872,7 @@ void display_all_VLR(void) {
 
         if (
             fread(
-                &name_bytes, 1,
+                &name_length, 1,
                 sizeof(uint8_t), VLR_file
             ) != sizeof(uint8_t)
         ) {
@@ -891,14 +891,14 @@ void display_all_VLR(void) {
             }
             return;
         }
-        name = malloc(name_bytes);
-        name[name_bytes-1] = '\0';
+        name = malloc(name_length);
+        name[name_length-1] = '\0';
 
         if (
             fread(
                 name, 1,
-                name_bytes, VLR_file
-            ) != name_bytes
+                name_length, VLR_file
+            ) != name_length
         ) {
             if (!feof(VLR_file)) {
                 fprintf(
@@ -915,7 +915,7 @@ void display_all_VLR(void) {
             }
             return;
         }
-        name[name_bytes] = '\0';
+        name[name_length] = '\0';
         printf("Name: %s\n", name);
         free(name);
 

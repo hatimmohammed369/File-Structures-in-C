@@ -184,7 +184,7 @@ UPDATE_VLR_MENU:
                 uint32_t updated_id = id_record->id;
                 uint8_t updated_record_size =
                     VLR_FIXED_PARTS +
-                    id_record->name_bytes;
+                    id_record->name_length;
                 int ret;
                 if (requested_id != updated_id && access_VLR(updated_id, NULL, NULL)) {
                     fprintf(
@@ -220,12 +220,12 @@ UPDATE_VLR_MENU:
                         sizeof(uint32_t), VLR_file
                     );
                     fwrite(
-                        &(id_record->name_bytes), 1,
+                        &(id_record->name_length), 1,
                         sizeof(uint8_t), VLR_file
                     );
                     fwrite(
                         id_record->name, 1,
-                        id_record->name_bytes, VLR_file
+                        id_record->name_length, VLR_file
                     );
                     fwrite(
                         &(id_record->score), 1,
@@ -304,12 +304,12 @@ UPDATE_VLR_MENU:
                 }
             }
             if (
-                id_record->name_bytes != *new_name_length ||
-                strncmp(id_record->name, new_name, id_record->name_bytes)
+                id_record->name_length != *new_name_length ||
+                strncmp(id_record->name, new_name, id_record->name_length)
             ) {
-                id_record->name_bytes = *new_name_length;
+                id_record->name_length = *new_name_length;
                 free(id_record->name);
-                id_record->name = malloc(id_record->name_bytes);
+                id_record->name = malloc(id_record->name_length);
                 id_record->name[*new_name_length-1] = '\0';
                 strncpy(id_record->name, new_name, *new_name_length);
                 update_values = 1;
