@@ -308,7 +308,8 @@ UPDATE_VLR_MENU:
             ) {
                 id_record->name_bytes = *new_name_length;
                 free(id_record->name);
-                id_record->name = calloc(1, id_record->name_bytes);
+                id_record->name = malloc(id_record->name_bytes);
+                id_record->name[*new_name_length-1] = '\0';
                 strncpy(id_record->name, new_name, *new_name_length);
                 update_values = 1;
             }

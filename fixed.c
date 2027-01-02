@@ -110,7 +110,7 @@ status_t add_FLR(
     }
 
     // Write new record
-    fixed_record* new_record = calloc(1, FLR_SIZE);
+    fixed_record* new_record = malloc(FLR_SIZE);
     new_record->id = id;
     strncpy(&(new_record->name[0]), name, name_length);
     new_record->score = score;
@@ -143,7 +143,7 @@ status_t add_FLR(
 fixed_record* access_FLR(uint32_t id) {
     // Move to beginning of file
     rewind(FLR_file);
-    fixed_record* current = calloc(1, FLR_SIZE);
+    fixed_record* current = malloc(FLR_SIZE);
     while (true) {
         if (
             fread(
@@ -221,7 +221,7 @@ void generate_FLR(void) {
     size_t capacity;
     ssize_t nread;
     int id = 1;
-    fixed_record* new_record = calloc(1, FLR_SIZE);
+    fixed_record* new_record = malloc(FLR_SIZE);
     while ((nread = getline(&name, &capacity, names_file)) != -1) {
         new_record->id = id++;
         strncpy(&(new_record->name[0]), name, nread);

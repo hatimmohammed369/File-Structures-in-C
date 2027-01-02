@@ -432,7 +432,7 @@ variable_record* access_VLR(
     // First 4 bytes are external fragmentation at file head
     fseek(VLR_file, 4L, SEEK_SET);
 
-    variable_record* requested = calloc(1, sizeof(variable_record));
+    variable_record* requested = malloc(sizeof(variable_record));
     while (true) {
         // Read record length byte
         if (
@@ -498,7 +498,8 @@ variable_record* access_VLR(
             }
 
             // 3 - Read name
-            requested->name = calloc(1, requested->name_bytes);
+            requested->name = malloc(requested->name_bytes);
+            requested->name[requested->name_bytes-1] = '\0';
             if (
                 fread(
                     requested->name, 1,
@@ -513,7 +514,6 @@ variable_record* access_VLR(
                 free(requested->name);
                 break;
             }
-            requested->name[requested->name_bytes] = '\0';
 
             if (
                 fread(
@@ -891,7 +891,8 @@ void display_all_VLR(void) {
             }
             return;
         }
-        name = calloc(1, name_bytes);
+        name = malloc(name_bytes);
+        name[name_bytes-1] = '\0';
 
         if (
             fread(
